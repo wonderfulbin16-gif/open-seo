@@ -316,10 +316,17 @@ export async function research(
   }
 
   const seedKeyword = uniqueKeywords[0];
-  const wildcardError = keywordWildcardError(seedKeyword, input.locationCode);
+  const wildcardError = keywordWildcardError(
+    seedKeyword,
+    input.locationCode,
+    input.languageCode,
+  );
   if (wildcardError) throw new AppError("VALIDATION_ERROR", wildcardError);
   const wildcard = hasKeywordWildcard(seedKeyword);
-  const provider = getKeywordDataProvider(input.locationCode);
+  const provider = getKeywordDataProvider(
+    input.locationCode,
+    input.languageCode,
+  );
   // Labs source modes, clickstream, and synonym filtering don't exist for
   // Google-Ads-served countries; normalize them so equivalent requests share
   // one cache entry. Local volume replaces the clickstream volume, so a local

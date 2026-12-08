@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { cn } from "cn";
@@ -38,14 +39,22 @@ export function WebsiteOnboardingStep({
   onSkip: () => void;
   suggestedDomain?: string;
 }) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="o-ob-title">What’s your website?</h1>
-        <p className="o-ob-lede">We’ll start a site audit for you.</p>
+        <h1 className="o-ob-title">
+          {t("What’s your website?", "你的网站是什么？")}
+        </h1>
+        <p className="o-ob-lede">
+          {t(
+            "We’ll start a site audit for you.",
+            "我们会为你启动一次网站审计。",
+          )}
+        </p>
       </div>
       {project ? (
         <WebsiteForm
@@ -58,7 +67,7 @@ export function WebsiteOnboardingStep({
       ) : projectsQuery.isError ? (
         <LoadError
           error={projectsQuery.error}
-          fallback="Couldn't load your project."
+          fallback={t("Couldn't load your project.", "无法加载项目。")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -85,6 +94,7 @@ function WebsiteForm({
   onNext: () => void;
   onSkip: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const saveMutation = useMutation({
     mutationFn: (values: z.infer<typeof websiteSchema>) =>
@@ -143,7 +153,7 @@ function WebsiteForm({
         <form.AppField name="domain">
           {(field) => (
             <field.TextField
-              label="Website"
+              label={t("Website", "网站")}
               placeholder="example.com"
               maxLength={255}
             />
@@ -152,7 +162,7 @@ function WebsiteForm({
         <Collapsible>
           <CollapsibleTrigger className="o-ob-disclosure">
             <CaretDownIcon aria-hidden />
-            Choose default country &amp; language
+            {t("Choose default country & language", "选择默认国家或地区及语言")}
           </CollapsibleTrigger>
           <CollapsibleContent keepMounted className="pt-4">
             <form.Field name="market">
@@ -168,7 +178,7 @@ function WebsiteForm({
         <WizardFooter
           className="o-ob-foot-tight"
           onSkip={onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("Skip for now", "暂时跳过")}
           continueAction={
             <form.Subscribe
               selector={(state) => ({
@@ -190,7 +200,8 @@ function WebsiteForm({
                       submitting && "invisible",
                     )}
                   >
-                    Save and continue <ArrowRightIcon aria-hidden />
+                    {t("Save and continue", "保存并继续")}{" "}
+                    <ArrowRightIcon aria-hidden />
                   </span>
                   {submitting ? (
                     <span className="absolute inset-0 flex items-center justify-center">

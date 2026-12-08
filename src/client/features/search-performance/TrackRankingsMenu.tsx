@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -32,6 +33,7 @@ export function TrackRankingsMenu({
   /** A quiet button in the selection dock, or a secondary one in the drawer. */
   trigger?: "dock" | "button";
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const configsQuery = useQuery({
     queryKey: ["rankTrackingConfigs", projectId],
@@ -96,7 +98,7 @@ export function TrackRankingsMenu({
       >
         {add.isPending ? <Spinner size="xs" /> : <ChartLineIcon aria-hidden />}
         <span className={trigger === "dock" ? "o-t" : undefined}>
-          Track rankings
+          {t("Track rankings", "跟踪排名")}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -113,13 +115,15 @@ export function TrackRankingsMenu({
             }
           >
             {configsQuery.isLoading
-              ? "Loading rank trackers…"
-              : "Set up rank tracking first"}
+              ? t("Loading rank trackers…", "正在加载排名跟踪器…")
+              : t("Set up rank tracking first", "请先设置排名跟踪")}
           </DropdownMenuItem>
         ) : (
           // Base UI needs a label inside a group.
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Add to rank tracker</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {t("Add to rank tracker", "添加到排名跟踪器")}
+            </DropdownMenuLabel>
             {configs.map((config) => (
               <DropdownMenuItem
                 key={config.id}

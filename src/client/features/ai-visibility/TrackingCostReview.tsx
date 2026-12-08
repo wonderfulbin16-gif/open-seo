@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -97,6 +98,7 @@ export function TrackingCostReview({
   onClose: () => void;
   onStarted: (run: AiRun | null) => void;
 }) {
+  const { t } = useLocale();
   const [scheduleInterval, setScheduleInterval] = useState<AiScheduleInterval>(
     tracker.scheduleInterval,
   );
@@ -159,16 +161,16 @@ export function TrackingCostReview({
       busy={start.isPending}
       title={
         mode === "check"
-          ? "Run now"
+          ? t("Run now", "立即运行")
           : tracker.enabled
-            ? "Change tracking schedule"
-            : "Schedule tracking"
+            ? t("Change tracking schedule", "更改跟踪计划")
+            : t("Schedule tracking", "设置跟踪计划")
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" disabled={start.isPending} onClick={onClose}>
-            Cancel
+            {t("Cancel", "取消")}
           </Btn>
           <Btn
             variant="primary"
@@ -183,10 +185,10 @@ export function TrackingCostReview({
             onClick={() => start.mutate()}
           >
             {mode === "check"
-              ? "Run now"
+              ? t("Run now", "立即运行")
               : tracker.enabled
-                ? "Save schedule"
-                : "Start tracking"}
+                ? t("Save schedule", "保存计划")
+                : t("Start tracking", "开始跟踪")}
           </Btn>
         </>
       }
@@ -219,7 +221,9 @@ export function TrackingCostReview({
             )}
             <Field>
               <FieldLabel>
-                {mode === "schedule" ? "Cost per run" : "Cost"}
+                {mode === "schedule"
+                  ? t("Cost per run", "单次运行费用")
+                  : t("Cost", "费用")}
               </FieldLabel>
               <span className="text-2xl font-semibold tabular-nums">
                 {aiMoney(runCostUsd)}
@@ -231,7 +235,10 @@ export function TrackingCostReview({
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>
-                  Your scheduled tracking doesn't change.
+                  {t(
+                    "Your scheduled tracking doesn't change.",
+                    "现有定时跟踪计划保持原样。",
+                  )}
                 </FieldDescription>
               )}
             </Field>

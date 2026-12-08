@@ -1,4 +1,7 @@
-import { isLabsLocationCode } from "./keyword-locations";
+import {
+  getKeywordDataProvider,
+  isLabsLocationCode,
+} from "./keyword-locations";
 
 /**
  * Wildcard seeds like "best * for dogs", where `*` stands for any word or
@@ -21,6 +24,7 @@ export function wildcardAnchor(seed: string): string {
 export function keywordWildcardError(
   seed: string,
   locationCode: number,
+  languageCode?: string,
 ): string | null {
   if (!hasKeywordWildcard(seed)) return null;
   if (!wildcardAnchor(seed)) {
@@ -28,6 +32,9 @@ export function keywordWildcardError(
   }
   if (!isLabsLocationCode(locationCode)) {
     return "Wildcard search isn't available for this country.";
+  }
+  if (getKeywordDataProvider(locationCode, languageCode) === "google_ads") {
+    return "Wildcard search isn't available for this data language.";
   }
   return null;
 }

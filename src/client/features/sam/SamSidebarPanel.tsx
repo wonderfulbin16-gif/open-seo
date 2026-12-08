@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ const BETA_NOTICE_DISMISSED_KEY = "sam-beta-notice-dismissed";
 // browser; localStorage is read in an effect so SSR and the first client
 // render stay identical.
 function BetaNotice() {
+  const { t } = useLocale();
   const [dismissed, setDismissed] = useState(true);
   useEffect(() => {
     setDismissed(localStorage.getItem(BETA_NOTICE_DISMISSED_KEY) === "1");
@@ -30,10 +32,10 @@ function BetaNotice() {
   return (
     <div className="o-sam-beta mx-2 mb-2 p-3 text-xs">
       <div className="flex items-center justify-between">
-        <span className="o-badge">Beta</span>
+        <span className="o-badge">{t("Beta", "测试版")}</span>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("Dismiss", "关闭")}
           className={cn(btnClass("quiet", "sm"), "o-icon-btn -my-1 -mr-1")}
           onClick={() => {
             localStorage.setItem(BETA_NOTICE_DISMISSED_KEY, "1");
@@ -44,11 +46,13 @@ function BetaNotice() {
         </button>
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">
-        For more powerful AI workflows, use the OpenSEO MCP with your own agent
-        like Claude Code or Hermes.
+        {t(
+          "For more powerful AI workflows, use the OpenSEO MCP with your own agent like Claude Code or Hermes.",
+          "如果需要更复杂的 AI 工作流程，可以在 Claude Code 或 Hermes 等智能体中使用 OpenSEO MCP。",
+        )}
       </p>
       <Link to="/ai" className="o-ws-link mt-1.5 inline-block">
-        Set up the MCP →
+        {t("Set up the MCP →", "配置 MCP →")}
       </Link>
     </div>
   );
@@ -57,15 +61,17 @@ function BetaNotice() {
 // Compact age label for the session list (PostHog-style "3h" / "12d").
 // Timestamps come back as UTC from both backends: D1 as "YYYY-MM-DD HH:MM:SS"
 // (no zone marker), Postgres as ISO-8601 with a trailing Z.
-function ageLabel(timestamp: string): string {
+function ageLabel(timestamp: string, locale: string): string {
   const iso = timestamp.includes("T") ? timestamp : `${timestamp}Z`;
   const then = new Date(iso.replace(" ", "T")).getTime();
   if (Number.isNaN(then)) return "";
   const minutes = Math.max(0, Math.floor((Date.now() - then) / 60_000));
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60)
+    return locale === "zh-CN" ? `${minutes} 分钟` : `${minutes}m`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  return `${Math.floor(hours / 24)}d`;
+  if (hours < 24) return locale === "zh-CN" ? `${hours} 小时` : `${hours}h`;
+  const days = Math.floor(hours / 24);
+  return locale === "zh-CN" ? `${days} 天` : `${days}d`;
 }
 
 /** The chat list's rows while the chats load. */
@@ -95,6 +101,7 @@ export function SamSidebarPanel({
   projectId: string;
   onNavigate?: () => void;
 }) {
+  const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const location = useLocation();
   const activeSessionId = (location.search as { s?: string }).s;
@@ -124,7 +131,10 @@ export function SamSidebarPanel({
   if (!optedIn) {
     return (
       <p className="px-4 py-6 text-center text-xs text-muted-foreground">
-        Your chats will show here once you opt in to the beta.
+        {t(
+          "Your chats will show here once you opt in to the beta.",
+          "加入测试后，你的对话会显示在此处。",
+        )}
       </p>
     );
   }
@@ -142,20 +152,23 @@ export function SamSidebarPanel({
           pending={createSession.isPending}
           onClick={() => createSession.mutate()}
         >
-          New chat
+          {t("New chat", "新建对话")}
         </Btn>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
         <QueryState
           query={sessionsQuery}
-          errorFallback="Failed to load chats."
+          errorFallback={t("Failed to load chats.", "无法加载对话。")}
           loading={<SamChatListSkeleton />}
         >
           {(loadedSessions) =>
             loadedSessions.length === 0 ? (
               <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-                No chats yet. Start a new one.
+                {t(
+                  "No chats yet. Start a new one.",
+                  "暂无对话，可以开始新对话。",
+                )}
               </p>
             ) : (
               loadedSessions.map((session) => {
@@ -180,11 +193,11 @@ export function SamSidebarPanel({
                     button takes the place of the age when it shows. */}
                     <div className="grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
                       <span className="pointer-events-none text-xs text-muted-foreground/75 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0 pointer-coarse:opacity-0">
-                        {ageLabel(session.updatedAt)}
+                        {ageLabel(session.updatedAt, locale)}
                       </span>
                       <button
                         type="button"
-                        aria-label="Archive chat"
+                        aria-label={t("Archive chat", "归档对话")}
                         className={cn(
                           btnClass("quiet", "sm"),
                           "o-icon-btn reveal-on-hover",

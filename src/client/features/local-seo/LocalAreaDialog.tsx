@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
 import { useAppForm } from "@/client/components/form/useAppForm";
@@ -26,6 +27,7 @@ export function LocalAreaDialog({
   keywordCount: number;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const current = {
     area: localAreaOf(tracker),
@@ -64,8 +66,11 @@ export function LocalAreaDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Change area"
-      description="New checks search this area. Earlier results keep the points they searched."
+      title={t("Change area", "更改区域")}
+      description={t(
+        "New checks search this area. Earlier results keep the points they searched.",
+        "后续检查将在此区域搜索，历史结果保留当时的搜索点位。",
+      )}
       onClose={onClose}
       busy={save.isPending}
       note={
@@ -85,7 +90,7 @@ export function LocalAreaDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           <form.Subscribe
             selector={(state) => !state.values.area || state.isDefaultValue}
@@ -98,7 +103,7 @@ export function LocalAreaDialog({
                 disabled={disabled || save.isPending}
               >
                 {save.isPending ? <Spinner size="xs" /> : null}
-                Save area
+                {t("Save area", "保存区域")}
               </button>
             )}
           </form.Subscribe>

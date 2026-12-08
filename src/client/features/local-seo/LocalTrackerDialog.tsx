@@ -1,10 +1,10 @@
-import { lazy, Suspense, useState } from "react";
+import { useLocale } from "@/client/lib/locale";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
 import {
   WarningIcon,
-  ArrowLeftIcon,
   MagnifyingGlassMinusIcon,
   StorefrontIcon,
 } from "@phosphor-icons/react";
@@ -30,11 +30,9 @@ import {
   FieldBlock,
   KeywordList,
 } from "./LocalFields";
-import { LocalListingChoices, type Listing } from "./LocalListingChoices";
+import { LocalListingSelection, type Listing } from "./LocalListingChoices";
 import { plural } from "./LocalParts";
 import { LOCAL_AREAS, type LocalArea } from "./localAreas";
-
-const ListingMap = lazy(() => import("./LocalListingMap"));
 
 export function LocalTrackerDialog({
   projectId,
@@ -71,6 +69,7 @@ function ListingLookup({
   onClose: () => void;
   onSelect: (listing: Listing) => void;
 }) {
+  const { t } = useLocale();
   const market = useProjectMarket(projectId);
   const countryCode = market ? getIsoCountryCode(market.locationCode) : "us";
   usePrewarmSerpLocations(countryCode, Boolean(market));
@@ -103,66 +102,34 @@ function ListingLookup({
 
   if (listings)
     return (
-      <GlassDialog
-        className="o-area-local-seo"
-        size="wide"
-        title="Which listing is yours?"
-        description={`${listings.length} Google Maps listings match.`}
+      <LocalListingSelection
+        projectId={projectId}
+        listings={listings}
+        selected={selected}
         onClose={onClose}
-        actions={
-          <>
-            <button
-              type="button"
-              className="o-btn o-btn-quiet"
-              onClick={() => lookup.reset()}
-            >
-              <ArrowLeftIcon aria-hidden />
-              Search again
-            </button>
-            <button
-              type="button"
-              className="o-btn o-btn-primary"
-              onClick={() => onSelect(listings[selected])}
-            >
-              Use this listing
-            </button>
-          </>
-        }
-      >
-        <div className="o-ls-pick">
-          <LocalListingChoices
-            listings={listings}
-            selected={selected}
-            onSelectedChange={setSelected}
-          />
-          <div className="o-ls-well o-ls-well-pick">
-            <Suspense fallback={null}>
-              <ListingMap
-                projectId={projectId}
-                listings={listings}
-                selected={selected}
-                onSelectedChange={setSelected}
-              />
-            </Suspense>
-          </div>
-        </div>
-      </GlassDialog>
+        onReset={() => lookup.reset()}
+        onSelect={onSelect}
+        onSelectedChange={setSelected}
+      />
     );
 
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Add a business"
+      title={t("Add a business", "添加商家")}
       onClose={onClose}
       note={
         lookup.isPending
-          ? "Searching Google Maps. This usually takes a few seconds."
+          ? t(
+              "Searching Google Maps. This usually takes a few seconds.",
+              "正在搜索 Google 地图，通常需要几秒钟。",
+            )
           : undefined
       }
       actions={
         <>
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           <button
             type="submit"
@@ -171,7 +138,7 @@ function ListingLookup({
             disabled={lookup.isPending}
           >
             {lookup.isPending ? <Spinner size="xs" /> : null}
-            Find listing
+            {t("Find listing", "查找商家信息")}
           </button>
         </>
       }
@@ -183,7 +150,7 @@ function ListingLookup({
               const error = field.state.meta.errors[0]?.message;
               return (
                 <FieldBlock
-                  label="Business name"
+                  label={t("Business name", "商家名称")}
                   htmlFor="local-business-name"
                   error={error}
                 >
@@ -225,7 +192,7 @@ function ListingLookup({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            <b>Couldn't look up this business.</b>{" "}
+            <b>{t("Couldn't look up this business.", "无法查询此商家。")}</b>{" "}
             {getStandardErrorMessage(
               lookup.error,
               "Please try again in a moment.",
@@ -237,8 +204,10 @@ function ListingLookup({
         <p className="o-notice o-ls-strip">
           <MagnifyingGlassMinusIcon aria-hidden />
           <span>
-            No Google Maps listing found. Check that the name matches the
-            listing and the city is right.
+            {t(
+              "No Google Maps listing found. Check that the name matches the listing and the city is right.",
+              "未找到 Google 地图商家。请检查名称是否与商家信息一致，城市是否正确。",
+            )}
           </span>
         </p>
       ) : null}
@@ -257,6 +226,7 @@ function TrackerSettings({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const { t } = useLocale();
   const { business, suggestedKeywords } = listing;
   const queryClient = useQueryClient();
   const create = useMutation({
@@ -293,7 +263,7 @@ function TrackerSettings({
     <GlassDialog
       className="o-area-local-seo"
       size="wide"
-      title="Set up tracking"
+      title={t("Set up tracking", "设置跟踪")}
       description={
         <>
           <b className="o-ls-biz-name">{business.title}</b>
@@ -324,7 +294,7 @@ function TrackerSettings({
             disabled={create.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           <button
             type="submit"
@@ -333,7 +303,7 @@ function TrackerSettings({
             disabled={create.isPending}
           >
             {create.isPending ? <Spinner size="xs" /> : null}
-            Save business
+            {t("Save business", "保存商家")}
           </button>
         </>
       }
@@ -344,9 +314,12 @@ function TrackerSettings({
             <form.Field name="keywords">
               {(field) => (
                 <KeywordList
-                  label="Keywords to track"
+                  label={t("Keywords to track", "要跟踪的关键词")}
                   placeholder="e.g. pizza delivery"
-                  description="The searches customers use to find this business."
+                  description={t(
+                    "The searches customers use to find this business.",
+                    "客户查找此商家时使用的搜索词。",
+                  )}
                   max={MAX_LOCAL_KEYWORDS}
                   maxLength={MAX_LOCAL_KEYWORD_LENGTH}
                   value={field.state.value}
@@ -376,7 +349,10 @@ function TrackerSettings({
                       note={
                         business.address
                           ? undefined
-                          : "This listing has no public address, so Google's location for it may differ."
+                          : t(
+                              "This listing has no public address, so Google's location for it may differ.",
+                              "该商家没有公开地址，Google 显示的位置可能有偏差。",
+                            )
                       }
                     />
                   )}

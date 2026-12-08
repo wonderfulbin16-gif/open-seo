@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { PackageIcon } from "@phosphor-icons/react";
 import { CopyButton } from "@/client/components/optic";
@@ -23,6 +24,7 @@ export function AgentSetupPanel({
   /** Shown under the copy button, e.g. what to do after copying. */
   children?: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <>
       <div className="o-ob-plugin">
@@ -32,7 +34,9 @@ export function AgentSetupPanel({
           </span>
           <div>
             <p className="o-ob-plugin-name">OpenSEO plugin</p>
-            <p className="o-ob-plugin-meta">MCP connection + SEO skills</p>
+            <p className="o-ob-plugin-meta">
+              {t("MCP connection + SEO skills", "MCP 连接与 SEO 技能")}
+            </p>
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -41,8 +45,8 @@ export function AgentSetupPanel({
             size="lg"
             className="w-full"
             value={prompt}
-            label="Copy setup prompt"
-            successMessage="Setup prompt copied"
+            label={t("Copy setup prompt", "复制设置提示词")}
+            successMessage={t("Setup prompt copied", "已复制设置提示词")}
             onCopy={onCopy}
           />
           {actions ? (
@@ -58,7 +62,7 @@ export function AgentSetupPanel({
           rel="noreferrer"
           className="o-auth-link o-auth-link-quiet"
         >
-          Manual setup
+          {t("Manual setup", "手动设置")}
         </a>
       </div>
     </>

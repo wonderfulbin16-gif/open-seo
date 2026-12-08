@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -21,12 +22,13 @@ export function EditAccessModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t } = useLocale();
   const saveMutation = useMutation({
     mutationFn: (projectIds: string[] | null) =>
       setMemberAccess({ data: { memberId: member.id, projectIds } }),
     onSuccess: () => {
       captureClientEvent("team:member_access_change");
-      toast.success("Access updated");
+      toast.success(t("Access updated", "已更新权限"));
       onSaved();
       onClose();
     },
@@ -41,7 +43,7 @@ export function EditAccessModal({
 
   return (
     <GlassDialog
-      title="Edit access"
+      title={t("Edit access", "编辑权限")}
       description={
         <span data-ph-mask>{member.user.name || member.user.email}</span>
       }
@@ -64,7 +66,7 @@ export function EditAccessModal({
               onClick={onClose}
               disabled={saveMutation.isPending}
             >
-              Cancel
+              {t("Cancel", "取消")}
             </Btn>
             <form.Subscribe
               selector={(state) => [
@@ -79,7 +81,7 @@ export function EditAccessModal({
                   disabled={noProjectsPicked}
                   pending={isSubmitting}
                 >
-                  Save
+                  {t("Save", "保存")}
                 </Btn>
               )}
             </form.Subscribe>

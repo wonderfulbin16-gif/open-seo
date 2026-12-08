@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
@@ -122,11 +123,12 @@ export function FilterSheet({
   onApply: () => void;
   onClearAll: () => void;
 }) {
+  const { t } = useLocale();
   const id = useId();
   const isWeb = draft.type === "web";
   const hasQuery = draft.queryText.trim() !== "";
   const countryItems = [
-    { value: "", label: "All countries" },
+    { value: "", label: t("All countries", "所有国家或地区") },
     ...(draft.country && !countries.some((row) => row.key === draft.country)
       ? [{ value: draft.country, label: countryName(draft.country) }]
       : []),
@@ -153,15 +155,15 @@ export function FilterSheet({
       }}
     >
       <div className="o-pop-h">
-        <b>Filter the report</b>
-        <span>Applies when you close</span>
+        <b>{t("Filter the report", "筛选报告")}</b>
+        <span>{t("Applies when you close", "关闭后生效")}</span>
       </div>
       <div className="sp-sheet-body">
         <div className="sp-frow">
-          <span className="sp-flabel">Search type</span>
+          <span className="sp-flabel">{t("Search type", "搜索类型")}</span>
           <Seg
             block
-            label="Search type"
+            label={t("Search type", "搜索类型")}
             value={draft.type}
             onChange={(type) => onChange({ type })}
             options={SEARCH_PERFORMANCE_TYPES.map((type) => ({
@@ -172,14 +174,14 @@ export function FilterSheet({
         </div>
         {draft.type === "discover" ? null : (
           <div className="sp-frow">
-            <span className="sp-flabel">Device</span>
+            <span className="sp-flabel">{t("Device", "设备")}</span>
             <Seg
               block
-              label="Device"
+              label={t("Device", "设备")}
               value={draft.device}
               onChange={(device) => onChange({ device })}
               options={[
-                { value: "all" as const, label: "All" },
+                { value: "all" as const, label: t("All", "全部") },
                 ...GSC_DEVICES.map((device) => ({
                   value: device,
                   label: DEVICE_LABELS[device],
@@ -190,7 +192,7 @@ export function FilterSheet({
         )}
         <div className="sp-frow">
           <span className="sp-flabel" id={`${id}-country`}>
-            Country
+            {t("Country", "国家或地区")}
           </span>
           <Select
             items={countryItems}
@@ -221,15 +223,15 @@ export function FilterSheet({
         </div>
         {isWeb && (brandAvailable || draft.brand !== "all") ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Queries</span>
+            <span className="sp-flabel">{t("Queries", "查询词")}</span>
             <div className="sp-fcontrol">
               <Seg
                 block
-                label="Branded queries"
+                label={t("Branded queries", "品牌相关查询")}
                 value={hasQuery ? "all" : draft.brand}
                 onChange={(brand) => onChange({ brand })}
                 options={[
-                  { value: "all" as const, label: "All" },
+                  { value: "all" as const, label: t("All", "全部") },
                   ...GSC_BRANDED_CLASSIFICATIONS.map((brand) => ({
                     value: brand,
                     label: BRAND_LABELS[brand],
@@ -239,8 +241,10 @@ export function FilterSheet({
               />
               {hasQuery ? (
                 <p className="sp-fhint">
-                  Google can't split a query filter by brand, so this is off
-                  while the query filter below is set.
+                  {t(
+                    "Google can't split a query filter by brand, so this is off while the query filter below is set.",
+                    "Google 无法对已筛选的查询进一步区分品牌词。设置下方查询筛选后，将停用此选项。",
+                  )}
                 </p>
               ) : null}
             </div>
@@ -250,10 +254,10 @@ export function FilterSheet({
         <div className="sp-sheet-sep" />
 
         <div className="sp-frow">
-          <span className="sp-flabel">Page URL</span>
+          <span className="sp-flabel">{t("Page URL", "页面网址")}</span>
           <div className="sp-text-filter">
             <Seg
-              label="Page URL match"
+              label={t("Page URL match", "页面网址匹配方式")}
               value={draft.pageMatch}
               onChange={(pageMatch) => onChange({ pageMatch })}
               options={MATCH_OPTIONS}
@@ -264,7 +268,7 @@ export function FilterSheet({
                 value={draft.pageText}
                 maxLength={4096}
                 placeholder="/blog or a full URL"
-                aria-label="Page URL filter"
+                aria-label={t("Page URL filter", "页面网址筛选")}
                 onChange={(event) => onChange({ pageText: event.target.value })}
               />
             </span>
@@ -272,10 +276,10 @@ export function FilterSheet({
         </div>
         {isWeb ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Query</span>
+            <span className="sp-flabel">{t("Query", "查询词")}</span>
             <div className="sp-text-filter">
               <Seg
-                label="Query match"
+                label={t("Query match", "查询词匹配方式")}
                 value={draft.queryMatch}
                 onChange={(queryMatch) => onChange({ queryMatch })}
                 options={MATCH_OPTIONS}
@@ -285,8 +289,8 @@ export function FilterSheet({
                 <input
                   value={draft.queryText}
                   maxLength={4096}
-                  placeholder="A word or a whole query"
-                  aria-label="Query filter"
+                  placeholder={t("A word or a whole query", "单个词或完整查询")}
+                  aria-label={t("Query filter", "查询词筛选")}
                   onChange={(event) =>
                     onChange({ queryText: event.target.value })
                   }
@@ -296,8 +300,10 @@ export function FilterSheet({
           </div>
         ) : null}
         <p className="sp-fhint sp-fnote">
-          Contains ignores case and matches anywhere, including a subfolder.
-          Exactly compares the full URL or query, including case.
+          {t(
+            "Contains ignores case and matches anywhere, including a subfolder. Exactly compares the full URL or query, including case.",
+            "「包含」不区分大小写，可以匹配任意位置，包括子目录。「完全匹配」会比较完整网址或查询，并区分大小写。",
+          )}
         </p>
       </div>
       <div className="o-filter-foot">
@@ -307,10 +313,10 @@ export function FilterSheet({
           disabled={!hasAny}
           onClick={onClearAll}
         >
-          Clear all
+          {t("Clear all", "清除全部")}
         </button>
         <button type="submit" className="o-btn o-btn-primary o-sm">
-          Apply filters
+          {t("Apply filters", "应用筛选")}
         </button>
       </div>
     </form>

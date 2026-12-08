@@ -72,6 +72,7 @@ import type {
 type Props = {
   projectId: string;
   routeState: DomainOverviewRouteState;
+  usesEnglishFallback?: boolean;
   navigate: (args: {
     search: (prev: Record<string, unknown>) => Record<string, unknown>;
     replace: boolean;
@@ -448,6 +449,7 @@ const NO_SELECTION = new Map<string, KeywordRow>();
 export function DomainOverviewPage({
   projectId,
   routeState,
+  usesEnglishFallback,
   navigate,
   onShowRecentSearches,
 }: Props) {
@@ -678,13 +680,23 @@ export function DomainOverviewPage({
           )
         }
         band={
-          <DomainSearchBar
-            controlsForm={state.controlsForm}
-            inputRef={inputRef}
-            onSubmit={state.handleSearchSubmit}
-            onDomainChange={state.handleDomainChange}
-            onScopeChange={state.handleScopeChange}
-          />
+          <>
+            <DomainSearchBar
+              controlsForm={state.controlsForm}
+              inputRef={inputRef}
+              onSubmit={state.handleSearchSubmit}
+              onDomainChange={state.handleDomainChange}
+              onScopeChange={state.handleScopeChange}
+            />
+            {usesEnglishFallback ? (
+              <p className="o-search-note">
+                {t(
+                  "Domain Overview uses US English data for this market.",
+                  "此市场的域名概览使用美国英语数据。",
+                )}
+              </p>
+            ) : null}
+          </>
         }
         dock={
           overview && routeState.tab === "keywords" ? (

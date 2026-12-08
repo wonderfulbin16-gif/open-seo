@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ export function PromptResearchPage({
   projectId: string;
   keyword: string | undefined;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const trackerQuery = useAiVisibilityTracker(projectId);
   const state = trackerQuery.data;
@@ -46,7 +48,7 @@ export function PromptResearchPage({
 
   const head = keyword ? (
     <PageHead
-      title="Prompt Research"
+      title={t("Prompt Research", "提示词研究")}
       tabs={
         <span className="o-chip av-kw-chip">
           <span className="av-kw-chip-text" title={keyword}>
@@ -55,7 +57,10 @@ export function PromptResearchPage({
           <button
             type="button"
             className="o-x"
-            aria-label="Close this keyword and show all keywords"
+            aria-label={t(
+              "Close this keyword and show all keywords",
+              "关闭此关键词并显示全部关键词",
+            )}
             onClick={() =>
               void navigate({
                 to: "/p/$projectId/ai-visibility/research",
@@ -69,7 +74,13 @@ export function PromptResearchPage({
       }
     />
   ) : (
-    <PageHead title="Prompt Research" description={DESCRIPTION} />
+    <PageHead
+      title={t("Prompt Research", "提示词研究")}
+      description={t(
+        DESCRIPTION,
+        "查找人们会向 AI 提出的行业问题，以及回答引用的网站。",
+      )}
+    />
   );
   const band = state?.configured ? (
     <KeywordSearch
@@ -85,7 +96,7 @@ export function PromptResearchPage({
       <PageFrame head={head}>
         <Panel>
           <AiLoadFailed
-            title="Prompt Research didn't load"
+            title={t("Prompt Research didn't load", "无法加载提示词研究")}
             error={trackerQuery.error}
             retry={() => void trackerQuery.refetch()}
             retrying={trackerQuery.isFetching}
@@ -105,14 +116,17 @@ export function PromptResearchPage({
         <Panel>
           <SectionMessage
             icon={BinocularsIcon}
-            title="Prompt research starts with a tracker"
+            title={t(
+              "Prompt research starts with a tracker",
+              "请先设置跟踪器，再研究提示词",
+            )}
             actions={
               <Link
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
                 className="o-btn o-btn-primary"
               >
-                Set up prompt tracking
+                {t("Set up prompt tracking", "设置提示词跟踪")}
               </Link>
             }
           />
@@ -139,6 +153,7 @@ export function PromptResearchPage({
 
 /** Keywords worth researching: your tracked topics and the ones you saved. */
 function KeywordList({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const query = useQuery(aiResearchKeywordsQueryOptions(projectId));
   const data = query.data;
   let body: ReactNode;
@@ -156,7 +171,10 @@ function KeywordList({ projectId }: { projectId: string }) {
   else if (!query.data.keywords.length)
     body = (
       <p className="av-tiles-empty">
-        Add topics to your tracker or keywords here, or search a keyword above.
+        {t(
+          "Add topics to your tracker or keywords here, or search a keyword above.",
+          "可向跟踪器添加主题，也可在这里添加关键词或在上方搜索关键词。",
+        )}
       </p>
     );
   else
@@ -175,7 +193,9 @@ function KeywordList({ projectId }: { projectId: string }) {
                 <b>{keyword}</b>
               </span>
               {query.data.trackedTopics.includes(keyword) ? (
-                <span className="o-note">Tracked topic</span>
+                <span className="o-note">
+                  {t("Tracked topic", "已跟踪的主题")}
+                </span>
               ) : null}
               <CaretRightIcon className="o-chev" aria-hidden />
             </Link>
@@ -187,7 +207,7 @@ function KeywordList({ projectId }: { projectId: string }) {
     <Panel className="av-kw-panel" labelledBy="av-kw-title">
       <div className="o-sub-head">
         <h2 className="o-sub-title" id="av-kw-title">
-          Your keywords
+          {t("Your keywords", "你的关键词")}
           {data ? <span className="o-hint">{data.keywords.length}</span> : null}
         </h2>
         {data ? (
@@ -237,6 +257,7 @@ function KeywordSearch({
   keyword: string | undefined;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(keyword ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -244,7 +265,7 @@ function KeywordSearch({
     <form
       noValidate
       role="search"
-      aria-label="Prompt research"
+      aria-label={t("Prompt research", "提示词研究")}
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.trim()) {
@@ -272,8 +293,11 @@ function KeywordSearch({
               setDraft(event.target.value);
               setError(null);
             }}
-            placeholder="Enter a keyword, like payroll software"
-            aria-label="Keyword"
+            placeholder={t(
+              "Enter a keyword, like payroll software",
+              "输入关键词，例如工资管理软件",
+            )}
+            aria-label={t("Keyword", "关键词")}
             aria-invalid={error ? true : undefined}
             aria-describedby={
               error ? "ai-keyword-research-error" : "ai-keyword-research-cost"
@@ -285,7 +309,7 @@ function KeywordSearch({
         </label>
         <div className="o-search-tools">
           <button type="submit" className="o-btn o-btn-primary">
-            Research
+            {t("Research", "研究")}
           </button>
         </div>
       </div>
@@ -301,7 +325,10 @@ function KeywordSearch({
       ) : (
         <p id="ai-keyword-research-cost" className="o-search-note">
           <InfoIcon aria-hidden />
-          About $0.25 in credits per keyword.
+          {t(
+            "About $0.25 in credits per keyword.",
+            "每个关键词大约消耗相当于 0.25 美元的积分。",
+          )}
         </p>
       )}
     </form>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import type { GridColumn } from "@/client/components/optic";
 import { safeHttpUrl } from "@/shared/safe-url";
@@ -61,6 +62,7 @@ export function PageLink({ url }: { url: string }) {
 
 /** A page as the row's name, with a way out to the page itself on hover. */
 function PageKey({ url }: { url: string }) {
+  const { t } = useLocale();
   const href = safeHttpUrl(url);
   return (
     <span className="sp-key-line">
@@ -74,7 +76,7 @@ function PageKey({ url }: { url: string }) {
           target="_blank"
           rel="noreferrer"
           aria-label={`Open ${url}`}
-          title="Open the page"
+          title={t("Open the page", "打开页面")}
           tabIndex={-1}
           onClick={(event) => event.stopPropagation()}
         >

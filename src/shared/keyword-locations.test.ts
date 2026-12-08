@@ -6,6 +6,7 @@ import {
   getIsoCountryCode,
   getKeywordDataProvider,
   getLanguageCode,
+  getLanguageOptions,
   isLabsLocationCode,
   isSupportedLanguageCode,
   isSupportedLocationCode,
@@ -23,6 +24,18 @@ describe("keyword locations", () => {
     // Labs rejects unknown codes upstream.
     expect(getKeywordDataProvider(999999)).toBe("labs");
     expect(isSupportedLocationCode(999999)).toBe(false);
+  });
+
+  it("offers Simplified Chinese for the US project market without changing its default", () => {
+    expect(getLanguageOptions(2840).map((language) => language.code)).toEqual([
+      "zh-CN",
+      "en",
+      "es",
+    ]);
+    expect(getLanguageCode(2840)).toBe("en");
+    expect(getKeywordDataProvider(2840, "zh-CN")).toBe("google_ads");
+    expect(getKeywordDataProvider(2840, "en")).toBe("labs");
+    expect(getKeywordDataProvider(2702, "zh-CN")).toBe("labs");
   });
 
   it("accepts every supported language code and rejects unknown ones", () => {
@@ -92,6 +105,12 @@ describe("resolveLabsMarket", () => {
     ).toEqual({ locationCode: 2704, languageCode: "vi" });
   });
 
+  it("uses English for an implicit Labs request from a US Chinese project", () => {
+    expect(
+      resolveLabsMarket({}, { locationCode: 2840, languageCode: "zh-CN" }),
+    ).toEqual({ locationCode: 2840, languageCode: "en" });
+  });
+
   it("falls back to the US when the project market is Google-Ads-served", () => {
     // Iceland has no Labs data. The caller never picked it, so a Labs-only
     // tool must not fail on it.
@@ -119,6 +138,10 @@ describe("resolveLabsMarket", () => {
 });
 
 describe("resolveKeywordDataLanguage", () => {
+  it("preserves Simplified Chinese for keyword volumes in the US", () => {
+    expect(resolveKeywordDataLanguage(2840, "zh-CN")).toBe("zh-CN");
+  });
+
   it("falls back to the country default for a SERP-only pair", () => {
     expect(resolveKeywordDataLanguage(2840, "es")).toBe("es");
     // Rank tracking can track English in Czechia; Labs would charge and fail.

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -90,6 +91,7 @@ export function KeywordList({
   max: number;
   maxLength: number;
 }) {
+  const { t } = useLocale();
   const id = useId();
   // The row "Add keyword" just created, so typing can start right away.
   const [addedRow, setAddedRow] = useState<number | null>(null);
@@ -161,7 +163,7 @@ export function KeywordList({
         }}
       >
         <PlusIcon aria-hidden />
-        Add keyword
+        {t("Add keyword", "添加关键词")}
       </button>
     </FieldBlock>
   );
@@ -180,8 +182,9 @@ export function CityField({
   countryCode: string;
   error?: string;
 }) {
+  const { t } = useLocale();
   return (
-    <FieldBlock label="City" error={error}>
+    <FieldBlock label={t("City", "城市")} error={error}>
       <div
         className={cn(
           "o-field o-ls-city",
@@ -193,7 +196,7 @@ export function CityField({
           value={value}
           onChange={onChange}
           countryCode={countryCode}
-          label="City"
+          label={t("City", "城市")}
           trigger={<button type="button" className="o-ls-city-btn" />}
           renderClear={({ onClick, label }) => (
             <button
@@ -219,9 +222,10 @@ export function AreaPicker({
   value: LocalArea | null;
   onChange: (area: LocalArea) => void;
 }) {
+  const { t } = useLocale();
   const unit = useDistanceUnit();
   return (
-    <FieldBlock label="Area to check">
+    <FieldBlock label={t("Area to check", "待检查区域")}>
       <RadioGroup
         className="o-ls-areas"
         value={value}
@@ -266,12 +270,16 @@ export function CenterField({
   note?: string;
   className?: string;
 }) {
+  const { t } = useLocale();
   return (
     <FieldBlock
-      label="Grid center"
+      label={t("Grid center", "网格中心")}
       hint={
         <>
-          Drag the pin, or click the map, to move the grid.
+          {t(
+            "Drag the pin, or click the map, to move the grid.",
+            "拖动标记或点击地图来移动网格。",
+          )}
           {note ? <span className="o-ls-note-line">{note}</span> : null}
         </>
       }

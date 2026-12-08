@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -8,13 +9,17 @@ const ROLE_CHOICES = [
   {
     value: "admin",
     title: "Admin",
+    zhTitle: "管理员",
     description:
       "Can access every project, invite teammates, and add projects.",
+    zhDescription: "可访问所有项目、邀请成员和添加项目。",
   },
   {
     value: "member",
     title: "Member",
+    zhTitle: "成员",
     description: "Can access only selected projects.",
+    zhDescription: "仅可访问选定的项目。",
   },
 ] as const;
 
@@ -63,6 +68,7 @@ export function ProjectAccessPicker({
   value: string[] | null;
   onChange: (projectIds: string[] | null) => void;
 }) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const [search, setSearch] = useState("");
   const allProjects = projectsQuery.data ?? [];
@@ -82,8 +88,12 @@ export function ProjectAccessPicker({
   // project name would widen the dialog.
   return (
     <fieldset className="o-ws-access">
-      <legend>Role</legend>
-      <div role="radiogroup" aria-label="Role" className="o-ws-choices">
+      <legend>{t("Role", "角色")}</legend>
+      <div
+        role="radiogroup"
+        aria-label={t("Role", "角色")}
+        className="o-ws-choices"
+      >
         {ROLE_CHOICES.map((choice) => {
           const on = role === choice.value;
           return (
@@ -101,8 +111,8 @@ export function ProjectAccessPicker({
                 {on ? <CheckIcon /> : null}
               </span>
               <span>
-                <b>{choice.title}</b>
-                <small>{choice.description}</small>
+                <b>{t(choice.title, choice.zhTitle)}</b>
+                <small>{t(choice.description, choice.zhDescription)}</small>
               </span>
             </button>
           );
@@ -115,8 +125,8 @@ export function ProjectAccessPicker({
               <MagnifyingGlassIcon aria-hidden />
               <input
                 type="search"
-                aria-label="Search projects"
-                placeholder="Find project…"
+                aria-label={t("Search projects", "搜索项目")}
+                placeholder={t("Find project…", "查找项目…")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -124,7 +134,9 @@ export function ProjectAccessPicker({
           ) : null}
           <div className="o-ws-picklist">
             {shownProjects.length === 0 ? (
-              <p className="o-ws-faint o-ws-pick-empty">No matching projects</p>
+              <p className="o-ws-faint o-ws-pick-empty">
+                {t("No matching projects", "找不到匹配的项目")}
+              </p>
             ) : (
               <PickBox
                 checked={shownPicked === shownProjects.length}
@@ -138,8 +150,9 @@ export function ProjectAccessPicker({
                 }}
               >
                 <span className="o-ws-pick-all">
-                  Select all
-                  {query ? " shown" : ""}
+                  {query
+                    ? t("Select all shown", "全选显示的项目")
+                    : t("Select all", "全选")}
                 </span>
               </PickBox>
             )}
@@ -164,8 +177,11 @@ export function ProjectAccessPicker({
           </div>
           <p className="o-ws-hint">
             {value.length === 0
-              ? "Pick at least one project."
-              : `${value.length} of ${allProjects.length} selected`}
+              ? t("Pick at least one project.", "请至少选择一个项目。")
+              : t(
+                  `${value.length} of ${allProjects.length} selected`,
+                  `已选择 ${value.length} 个项目，共 ${allProjects.length} 个`,
+                )}
           </p>
         </div>
       )}

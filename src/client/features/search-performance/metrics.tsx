@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -138,11 +139,15 @@ export function Delta({ change }: { change: Change | null }) {
 
 /** A change in clicks with its sign: +137, −21. */
 export function ClickChange({ change }: { change: number | null }) {
+  const { t } = useLocale();
   if (change === null)
     return (
       <span
         className="o-nil"
-        title="Not among the previous period's top rows, so its change is unknown"
+        title={t(
+          "Not among the previous period's top rows, so its change is unknown",
+          "未出现在上一周期的前列，无法计算变化",
+        )}
       >
         –
       </span>

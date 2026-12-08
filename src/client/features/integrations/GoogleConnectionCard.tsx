@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import * as React from "react";
 import {
   useMutation,
@@ -51,6 +52,7 @@ export function GoogleConnectionCard({
   onDismiss?: () => void;
   dismissing?: boolean;
 }) {
+  const { t } = useLocale();
   const config = googleProviders[provider];
   const { Logo } = config;
   const queryClient = useQueryClient();
@@ -119,7 +121,7 @@ export function GoogleConnectionCard({
         (current: GoogleConnection | undefined) =>
           current ? { ...current, ...saved } : current,
       );
-      toast.success(`${config.name} connected`);
+      toast.success(t(`${config.name} connected`, `已连接 ${config.name}`));
       afterChange();
     },
   });
@@ -127,7 +129,12 @@ export function GoogleConnectionCard({
     meta: { errorToast: false },
     mutationFn: () => config.disconnect(projectId),
     onSuccess: () => {
-      toast.success(`${config.name} disconnected from this project`);
+      toast.success(
+        t(
+          `${config.name} disconnected from this project`,
+          `此项目已断开与 ${config.name} 的连接`,
+        ),
+      );
       queryClient.setQueryData(
         connectionKey,
         (current: GoogleConnection | undefined) =>
@@ -148,7 +155,7 @@ export function GoogleConnectionCard({
       onClick={onDismiss}
       disabled={dismissing || changingConnection}
     >
-      Dismiss
+      {t("Dismiss", "关闭")}
     </Btn>
   ) : null;
   const handleConnect = () => void linkAccount(window.location.href);
@@ -172,7 +179,9 @@ export function GoogleConnectionCard({
       <header className="o-ws-gcard-head">
         <Logo className="o-ws-gcard-logo" />
         <h2 className="o-panel-title" id={titleId}>
-          {start && !connected ? `Connect ${config.title}` : config.title}
+          {start && !connected
+            ? t(`Connect ${config.title}`, `连接 ${config.title}`)
+            : config.title}
         </h2>
         <ConnectionStatus
           hidden={connectionQuery.isPending || connectionUnavailable}
@@ -186,7 +195,7 @@ export function GoogleConnectionCard({
         {connectionQuery.isPending ? (
           <div
             role="status"
-            aria-label="Loading connection"
+            aria-label={t("Loading connection", "正在加载连接")}
             className="o-ws-gcard-wait"
           >
             <span className="o-ghost" style={{ width: "62%" }} />
@@ -197,7 +206,10 @@ export function GoogleConnectionCard({
             <span className="o-ws-note-text">
               {getStandardErrorMessage(
                 connectionQuery.error,
-                "Couldn't check this project's connection.",
+                t(
+                  "Couldn't check this project's connection.",
+                  "无法检查此项目的连接。",
+                ),
               )}
             </span>
             <span className="o-ws-note-action">
@@ -208,7 +220,7 @@ export function GoogleConnectionCard({
                 pending={connectionQuery.isFetching}
                 onClick={() => void connectionQuery.refetch()}
               >
-                Retry
+                {t("Retry", "重试")}
               </Btn>
             </span>
           </div>
@@ -260,7 +272,7 @@ export function GoogleConnectionCard({
                       setPropertyMutation.reset();
                     }}
                   >
-                    Cancel
+                    {t("Cancel", "取消")}
                   </Btn>
                   {connected ? null : dismissButton}
                 </>
@@ -272,7 +284,19 @@ export function GoogleConnectionCard({
         ) : (
           <GoogleProjectEmptyState
             name={config.name}
-            pitch={prominent ? config.pitch : undefined}
+            pitch={
+              prominent
+                ? {
+                    ...config.pitch,
+                    title: t(
+                      config.pitch.title,
+                      provider === "gsc"
+                        ? "查看用户如何在 Google 找到你的网站"
+                        : "查看自然搜索流量和转化情况",
+                    ),
+                  }
+                : undefined
+            }
             start={start}
             hasGrant={hasGrant}
             canManage={canManage}
@@ -286,22 +310,29 @@ export function GoogleConnectionCard({
         <ConnectionChangeError error={changeError} />
         {connectionQuery.isSuccess && !needsGoogleOAuthSetup && !canManage ? (
           <p className="o-ws-gcard-hint">
-            Ask an organization owner or admin to change this project&rsquo;s
-            connection.
+            {t(
+              "Ask an organization owner or admin to change this project’s connection.",
+              "请联系组织所有者或管理员更改此项目的连接。",
+            )}
           </p>
         ) : null}
       </div>
       {footer}
       {confirmingDisconnect ? (
         <ConfirmAction
-          title={`Disconnect ${config.name}?`}
-          confirmLabel="Disconnect"
+          title={t(
+            `Disconnect ${config.name}?`,
+            `断开与 ${config.name} 的连接？`,
+          )}
+          confirmLabel={t("Disconnect", "断开连接")}
           pending={disconnectMutation.isPending}
           onClose={() => setConfirmingDisconnect(false)}
           onConfirm={() => disconnectMutation.mutate()}
         >
-          This project stops showing {config.name} data. Your Google account
-          stays linked, so you can choose the property again any time.
+          {t(
+            `This project stops showing ${config.name} data. Your Google account stays linked, so you can choose the property again any time.`,
+            `此项目将停止显示 ${config.name} 的数据。你可以随时通过已关联的 Google 账号重新选择资源。`,
+          )}
         </ConfirmAction>
       ) : null}
     </Panel>
@@ -348,6 +379,7 @@ function ConnectionStatus({
   connected: boolean;
   setupRequired: boolean;
 }) {
+  const { t } = useLocale();
   // The pitch already says it isn't connected.
   if (hidden || (prominent && !linked && !setupRequired)) return null;
   const connected = linked && !setupRequired;
@@ -357,10 +389,10 @@ function ConnectionStatus({
       data-tone={connected ? "ok" : setupRequired ? "warn" : undefined}
     >
       {connected
-        ? "Connected"
+        ? t("Connected", "已连接")
         : setupRequired
-          ? "Setup required"
-          : "Not connected"}
+          ? t("Setup required", "待配置")
+          : t("Not connected", "未连接")}
     </span>
   );
 }

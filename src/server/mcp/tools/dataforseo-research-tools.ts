@@ -33,6 +33,7 @@ import { resolveLabsMarket, resolveMarket } from "@/shared/keyword-locations";
 import {
   assertLabsLocationCode,
   assertLanguageForLocation,
+  assertKeywordLanguageForLocation,
 } from "@/server/lib/market";
 import {
   DEFAULT_LOCATION_CODE,
@@ -1205,7 +1206,7 @@ export const getKeywordMetricsTool = {
     const { locationCode, languageCode } = resolveMarket(args, context.project);
     // Assert against the RESOLVED pair: an explicit language with an omitted
     // location must validate against the project's default location.
-    assertLanguageForLocation(locationCode, languageCode);
+    assertKeywordLanguageForLocation(locationCode, languageCode);
     if (args.locationName) {
       await assertLocalResearchLocation(locationCode, args.locationName);
     }

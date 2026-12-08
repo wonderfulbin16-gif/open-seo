@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   useCallback,
   useEffect,
@@ -40,6 +41,7 @@ export function LocalPointResults({
   center: { latitude: number; longitude: number };
   businessTitle: string;
 }) {
+  const { t } = useLocale();
   const unit = useDistanceUnit();
   // Fade the last row while more of the list is below, so it reads as
   // scrollable, like Keyword Research's top results.
@@ -64,16 +66,18 @@ export function LocalPointResults({
   return (
     <PointColumn hint={searchedFrom(point, center, unit)}>
       {point.status === LocalPointStatus.Pending ? (
-        <PointMessage title="Not searched yet">
-          Who Google Maps lists from this point appears here when its search
-          finishes.
+        <PointMessage title={t("Not searched yet", "尚未搜索")}>
+          {t(
+            "Who Google Maps lists from this point appears here when its search finishes.",
+            "搜索结束后，此处将显示 Google 地图在此点位返回的商家。",
+          )}
         </PointMessage>
       ) : point.status === LocalPointStatus.Failed ? (
-        <PointMessage title="This search failed">
-          No ranking was saved for this point.
+        <PointMessage title={t("This search failed", "搜索失败")}>
+          {t("No ranking was saved for this point.", "此点位没有保存的排名。")}
         </PointMessage>
       ) : results.length === 0 ? (
-        <PointMessage title="No businesses listed here" />
+        <PointMessage title={t("No businesses listed here", "暂无商家")} />
       ) : (
         <div
           ref={scroller}
@@ -81,7 +85,10 @@ export function LocalPointResults({
           data-more={more ? "" : undefined}
           onScroll={syncMore}
         >
-          <ol className="o-ls-results" aria-label="Google Maps results">
+          <ol
+            className="o-ls-results"
+            aria-label={t("Google Maps results", "Google 地图结果")}
+          >
             {results.map((result) => {
               const own = isOwn(result);
               return (
@@ -125,11 +132,12 @@ export function PointColumn({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <aside className="o-serp o-ls-point" aria-labelledby="ls-point-title">
       <div className="o-sub-head">
         <h3 className="o-sub-title" id="ls-point-title">
-          Results here
+          {t("Results here", "此点位结果")}
           {hint ? <span className="o-hint">{hint}</span> : null}
         </h3>
       </div>

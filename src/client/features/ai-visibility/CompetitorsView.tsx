@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UsersIcon } from "@phosphor-icons/react";
@@ -56,6 +57,7 @@ export function CompetitorsView({
   collecting: boolean;
   views: ReactNode;
 }) {
+  const { t } = useLocale();
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
   const engines = selected ?? state.engines;
   // Narrow panels drop the per-model columns, then citations and position.
@@ -95,12 +97,15 @@ export function CompetitorsView({
         <h3>
           {competitors.length
             ? `${competitors.length} ${competitors.length === 1 ? "competitor" : "competitors"} saved`
-            : "No competitors saved yet"}
+            : t("No competitors saved yet", "暂无已保存的竞争对手")}
         </h3>
         <p>
           {competitors.length
             ? `${competitors.map((brand) => brand.name).join(", ")}. Run your prompts to see how often AI answers name and cite each one.`
-            : "Add the brands you compete with in project context, then run your prompts to compare."}
+            : t(
+                "Add the brands you compete with in project context, then run your prompts to compare.",
+                "在项目上下文中添加竞争品牌，然后运行提示词进行对比。",
+              )}
         </p>
       </div>
     );
@@ -116,12 +121,20 @@ export function CompetitorsView({
     body = (
       <div className="o-msg o-msg-divider o-compact">
         <h3>
-          {collecting ? "Collecting answers" : "No answers match this filter"}
+          {collecting
+            ? t("Collecting answers", "正在收集回答")
+            : t("No answers match this filter", "没有回答符合筛选条件")}
         </h3>
         <p>
           {collecting
-            ? "Brands appear here as answers arrive."
-            : "Choose more AI models to compare brands."}
+            ? t(
+                "Brands appear here as answers arrive.",
+                "收到回答后，此处将显示品牌。",
+              )
+            : t(
+                "Choose more AI models to compare brands.",
+                "请选择更多 AI 模型来比较品牌。",
+              )}
         </p>
       </div>
     );
@@ -130,27 +143,41 @@ export function CompetitorsView({
       <div
         className="o-tbl av-ctbl"
         role="table"
-        aria-label="Brands in AI answers"
+        aria-label={t("Brands in AI answers", "AI 回答中的品牌")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
-          <Th>Brand</Th>
-          <Th help="This brand's share of every tracked brand's mentions">
-            Share of voice
+          <Th>{t("Brand", "品牌")}</Th>
+          <Th
+            help={t(
+              "This brand's share of every tracked brand's mentions",
+              "该品牌在所有已跟踪品牌的提及量中所占的比例",
+            )}
+          >
+            {t("Share of voice", "声量份额")}
           </Th>
-          <Th end help="Answers that name the brand">
-            Mentioned
+          <Th end help={t("Answers that name the brand", "提及品牌名称的回答")}>
+            {t("Mentioned", "已提及")}
           </Th>
           {columns.detail ? (
             <>
-              <Th end help="Answers that cite the brand's site">
-                Cited
+              <Th
+                end
+                help={t(
+                  "Answers that cite the brand's site",
+                  "引用品牌网站的回答",
+                )}
+              >
+                {t("Cited", "已引用")}
               </Th>
               <Th
                 end
-                help="Where answers name the brand, on average (1 = first)"
+                help={t(
+                  "Where answers name the brand, on average (1 = first)",
+                  "品牌在回答中被提及的平均位置（1 表示最先提及）",
+                )}
               >
-                Avg. position
+                {t("Avg. position", "平均排名")}
               </Th>
             </>
           ) : null}
@@ -158,7 +185,10 @@ export function CompetitorsView({
             <Th
               key={engine}
               end
-              help={`Mentioned in ${AI_ENGINE_LABELS[engine]}`}
+              help={t(
+                `Mentioned in ${AI_ENGINE_LABELS[engine]}`,
+                `被 ${AI_ENGINE_LABELS[engine]} 提及`,
+              )}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>
@@ -185,7 +215,7 @@ export function CompetitorsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Competitors
+          {t("Competitors", "竞争对手")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -194,19 +224,22 @@ export function CompetitorsView({
           params={{ projectId }}
           className="o-btn o-btn-secondary o-sm"
         >
-          Manage competitors
+          {t("Manage competitors", "管理竞争对手")}
         </Link>
       </header>
       {runId && state.engines.length > 1 ? (
         <div className="av-toolbar">
           <EngineFilter
-            label="Filter AI models"
+            label={t("Filter AI models", "筛选 AI 模型")}
             engines={state.engines}
             value={engines}
             onChange={setSelected}
           />
           <span className="av-toolbar-note">
-            Non-branded prompts in the latest run
+            {t(
+              "Non-branded prompts in the latest run",
+              "上次运行中的非品牌相关提示词",
+            )}
           </span>
         </div>
       ) : null}
@@ -256,6 +289,7 @@ function BrandRow({
   detail: boolean;
   perEngine: Map<AiEngine, Map<string, AiBrandSummary>>;
 }) {
+  const { t } = useLocale();
   const share = pct(brand.mentions, total) ?? 0;
   return (
     <div
@@ -268,7 +302,9 @@ function BrandRow({
         <span className="av-brand">
           <Favicon domain={brand.domain} />
           <span className="av-brand-name">{aiBrandLabel(brand)}</span>
-          {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+          {brand.own ? (
+            <span className="av-pill av-pill-you">{t("You", "你")}</span>
+          ) : null}
         </span>
       </span>
       <span className="o-cell" role="cell">

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { sort as sortRows } from "remeda";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ import { formatCreatedBy, reportsQueryKey, useDeleteReport } from "./shared";
 const FILTER_FROM = 8;
 
 export function ReportsListPage({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const [pendingDelete, setPendingDelete] = useState<ReportListItem | null>(
     null,
   );
@@ -63,7 +65,7 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your reports"
+          title={t("Couldn't load your reports", "无法加载你的报告")}
           actions={
             <RetryButton
               pending={reportsQuery.isFetching}
@@ -71,7 +73,10 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
             />
           }
         >
-          {getStandardErrorMessage(reportsQuery.error, "Something went wrong.")}
+          {getStandardErrorMessage(
+            reportsQuery.error,
+            t("Something went wrong.", "出现错误，请重试。"),
+          )}
         </SectionMessage>
       </Panel>
     );
@@ -95,8 +100,11 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
       <PageFrame
         head={
           <PageHead
-            title="Reports"
-            description="What your agents found, written up as reports you can read, share and print."
+            title={t("Reports", "报告")}
+            description={t(
+              "What your agents found, written up as reports you can read, share and print.",
+              "查看智能体整理的研究报告，也可以分享或打印。",
+            )}
             actions={
               <Link
                 className="o-btn o-btn-secondary"
@@ -104,7 +112,7 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
                 params={{ projectId }}
               >
                 <LayoutIcon aria-hidden />
-                Templates
+                {t("Templates", "模板")}
               </Link>
             }
           />
@@ -149,6 +157,7 @@ function ReportsPanel({
   onRetry: () => void;
   onDelete: (report: ReportListItem) => void;
 }) {
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<GridSort>({
@@ -181,7 +190,7 @@ function ReportsPanel({
   const columns: GridColumn<ReportListItem>[] = [
     {
       id: "title",
-      header: "Title",
+      header: t("Title", "标题"),
       width: "minmax(240px, 1fr)",
       sortable: true,
       cell: (report) => (
@@ -201,10 +210,13 @@ function ReportsPanel({
           {report.shareToken ? (
             <span
               className="o-rp-public"
-              title="Anyone with the link can read it"
+              title={t(
+                "Anyone with the link can read it",
+                "拥有链接的任何人均可阅读",
+              )}
             >
               <GlobeIcon aria-hidden />
-              Public
+              {t("Public", "公开")}
             </span>
           ) : null}
         </span>
@@ -212,7 +224,7 @@ function ReportsPanel({
     },
     {
       id: "kind",
-      header: "Type",
+      header: t("Type", "类型"),
       width: "minmax(150px, 240px)",
       sortable: true,
       hideBelow: 560,
@@ -222,7 +234,11 @@ function ReportsPanel({
         return (
           <span
             className="o-rp-kind"
-            title={kind.template ? "Written from a template" : undefined}
+            title={
+              kind.template
+                ? t("Written from a template", "使用模板生成")
+                : undefined
+            }
           >
             {kind.template ? <LayoutIcon aria-hidden /> : null}
             {kind.label}
@@ -232,7 +248,7 @@ function ReportsPanel({
     },
     {
       id: "by",
-      header: "Created by",
+      header: t("Created by", "创建者"),
       width: "minmax(130px, 220px)",
       hideBelow: 820,
       cell: (report) => (
@@ -241,7 +257,7 @@ function ReportsPanel({
     },
     {
       id: "updated",
-      header: "Updated",
+      header: t("Updated", "更新时间"),
       width: "128px",
       align: "end",
       sortable: true,
@@ -249,9 +265,9 @@ function ReportsPanel({
         <time
           className="o-rp-when"
           dateTime={report.updatedAt}
-          title={fullDate(report.updatedAt)}
+          title={fullDate(report.updatedAt, locale)}
         >
-          {formatRelativeTime(report.updatedAt)}
+          {formatRelativeTime(report.updatedAt, locale)}
         </time>
       ),
     },
@@ -261,10 +277,13 @@ function ReportsPanel({
     <Panel className="o-results" labelledBy="reports-title">
       <PanelHead
         id="reports-title"
-        title="All reports"
+        title={t("All reports", "全部报告")}
         count={
           filtered
-            ? `${fmtInt(rows.length)} of ${fmtInt(reports.length)}`
+            ? t(
+                `${fmtInt(rows.length)} of ${fmtInt(reports.length)}`,
+                `${fmtInt(rows.length)} / ${fmtInt(reports.length)}`,
+              )
             : fmtInt(reports.length)
         }
       >
@@ -276,8 +295,11 @@ function ReportsPanel({
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            Couldn't refresh the list.{" "}
-            {getStandardErrorMessage(refetchError, "Something went wrong.")}
+            {t("Couldn't refresh the list.", "无法刷新列表。")}{" "}
+            {getStandardErrorMessage(
+              refetchError,
+              t("Something went wrong.", "出现错误，请重试。"),
+            )}
           </span>
           <RetryButton pending={refetching} onClick={onRetry} />
         </div>
@@ -285,7 +307,10 @@ function ReportsPanel({
       {rows.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title={`No reports match “${query.trim()}”`}
+          title={t(
+            `No reports match “${query.trim()}”`,
+            `没有与“${query.trim()}”匹配的报告`,
+          )}
           divider
           actions={
             <button
@@ -293,13 +318,13 @@ function ReportsPanel({
               className="o-btn o-btn-secondary o-sm"
               onClick={() => setQuery("")}
             >
-              Clear filter
+              {t("Clear filter", "清除筛选")}
             </button>
           }
         />
       ) : (
         <DataGrid
-          label="Reports"
+          label={t("Reports", "报告")}
           columns={columns}
           rows={rows}
           getRowId={(report) => report.id}
@@ -319,16 +344,19 @@ function ReportsPanel({
                 href={`/r/${report.id}`}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Open ${report.title} in a new tab`}
-                title="Open in a new tab"
+                aria-label={t(
+                  `Open ${report.title} in a new tab`,
+                  `在新标签页打开${report.title}`,
+                )}
+                title={t("Open in a new tab", "在新标签页打开")}
               >
                 <ArrowSquareOutIcon aria-hidden />
               </a>
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label={`Delete ${report.title}`}
-                title="Delete"
+                aria-label={t(`Delete ${report.title}`, `删除${report.title}`)}
+                title={t("Delete", "删除")}
                 onClick={() => onDelete(report)}
               >
                 <TrashIcon aria-hidden />
@@ -340,7 +368,8 @@ function ReportsPanel({
       {reports.length >= REPORT_APP_LIST_LIMIT ? (
         <footer className="o-res-foot">
           <span>
-            Showing the {fmtInt(REPORT_APP_LIST_LIMIT)} most recent reports.
+            {t("Showing the", "显示")} {fmtInt(REPORT_APP_LIST_LIMIT)}{" "}
+            {t("most recent reports.", "份最新报告。")}
           </span>
         </footer>
       ) : null}
@@ -355,14 +384,15 @@ function FilterField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-field o-rp-filter">
       <MagnifyingGlassIcon aria-hidden />
       <input
         type="search"
         value={value}
-        placeholder="Filter by title or type"
-        aria-label="Filter reports"
+        placeholder={t("Filter by title or type", "按标题或类型筛选")}
+        aria-label={t("Filter reports", "筛选报告")}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && value) {
@@ -375,7 +405,7 @@ function FilterField({
         <button
           type="button"
           className="o-rp-clear"
-          aria-label="Clear filter"
+          aria-label={t("Clear filter", "清除筛选")}
           onClick={() => onChange("")}
         >
           <XIcon aria-hidden />

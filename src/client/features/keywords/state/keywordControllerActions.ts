@@ -73,6 +73,7 @@ export function buildKeywordSearchKey(params: {
   mode: KeywordMode;
   clickstream: boolean;
   groupKeywords: boolean;
+  languageCode?: string;
 }) {
   return [
     parseKeywordInput(params.keyword).join(""),
@@ -82,6 +83,7 @@ export function buildKeywordSearchKey(params: {
     params.mode,
     params.clickstream ? "cs" : "",
     params.groupKeywords ? "grouped" : "",
+    params.languageCode,
   ].join("|");
 }
 

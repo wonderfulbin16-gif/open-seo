@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import { divIcon, type LatLng, type Marker as LeafletMarker } from "leaflet";
 import { MapContainer, Marker, useMapEvents } from "react-leaflet";
@@ -48,6 +49,7 @@ export default function LocalCenterMap({
   spacingKm: number;
   onCenterChange: (center: LocalCenter) => void;
 }) {
+  const { t } = useLocale();
   const marker = useRef<LeafletMarker>(null);
   const points = buildLocalGrid(center, gridSize, spacingKm);
   return (
@@ -57,7 +59,10 @@ export default function LocalCenterMap({
       scrollWheelZoom={false}
       attributionControl={false}
       className="o-ls-leaflet o-ls-leaflet-edit"
-      aria-label="Grid center on a Google Maps basemap"
+      aria-label={t(
+        "Grid center on a Google Maps basemap",
+        "Google 地图上的网格中心",
+      )}
     >
       <GoogleMapsTiles projectId={projectId} />
       <MoveOnClick onMove={onCenterChange} />
@@ -75,7 +80,7 @@ export default function LocalCenterMap({
         position={[center.latitude, center.longitude]}
         icon={centerIcon}
         draggable
-        title="Grid center: drag to move"
+        title={t("Grid center: drag to move", "拖动以移动网格中心")}
         zIndexOffset={1000}
         eventHandlers={{
           dragend: () => {

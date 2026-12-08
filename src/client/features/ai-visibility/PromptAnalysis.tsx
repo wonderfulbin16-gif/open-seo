@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import {
   ClockCounterClockwiseIcon,
@@ -42,6 +43,7 @@ export function PromptAnalysis({
   history: Awaited<ReturnType<typeof getAiVisibilityResults>>;
   canRun: boolean;
 }) {
+  const { t } = useLocale();
   const [period, setPeriod] = useState(() => promptPeriod());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [allBrands, setAllBrands] = useState(false);
@@ -98,11 +100,17 @@ export function PromptAnalysis({
           <span className="o-ic">
             <ChatCenteredTextIcon aria-hidden />
           </span>
-          <h3>No answers yet</h3>
+          <h3>{t("No answers yet", "暂无回答")}</h3>
           <p>
             {canRun
-              ? "Use Run now to collect what each AI model answers, who it names and what it cites."
-              : "This prompt has no answers. Resume it to collect them on the next run."}
+              ? t(
+                  "Use Run now to collect what each AI model answers, who it names and what it cites.",
+                  "点击「立即运行」，收集各 AI 模型的回答、提及的品牌和引用来源。",
+                )
+              : t(
+                  "This prompt has no answers. Resume it to collect them on the next run.",
+                  "此提示词尚无回答。恢复后可在下次运行时收集回答。",
+                )}
           </p>
         </div>
       </Panel>
@@ -118,14 +126,14 @@ export function PromptAnalysis({
         <div className="av-psum-top">
           <div className="o-ov-head">
             <h2 className="o-sr" id="av-psum-title">
-              Answers in this period
+              {t("Answers in this period", "此期间的回答")}
             </h2>
             <PromptDateRange value={period} onChange={setPeriod} />
           </div>
           {executions.length ? (
             <dl className="o-metrics">
               <div className="o-metric">
-                <dt>Mentioned</dt>
+                <dt>{t("Mentioned", "已提及")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.mentions, own.answers) ?? 0}%` : "–"}
@@ -138,7 +146,7 @@ export function PromptAnalysis({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Cited</dt>
+                <dt>{t("Cited", "已引用")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.citations, own.answers) ?? 0}%` : "–"}
@@ -152,9 +160,12 @@ export function PromptAnalysis({
               </div>
               <div
                 className="o-metric"
-                title="Where answers mention you, on average (1 = mentioned first)"
+                title={t(
+                  "Where answers mention you, on average (1 = mentioned first)",
+                  "你在回答中被提及的平均位置（1 表示最先提及）",
+                )}
               >
-                <dt>Avg. position</dt>
+                <dt>{t("Avg. position", "平均排名")}</dt>
                 <dd>
                   {own?.positionCount ? (
                     <>
@@ -169,7 +180,7 @@ export function PromptAnalysis({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Share of voice</dt>
+                <dt>{t("Share of voice", "声量份额")}</dt>
                 <dd>
                   <span className="o-v">
                     {own && totalMentions
@@ -186,12 +197,15 @@ export function PromptAnalysis({
         </div>
         {executions.length ? (
           <div className="av-brands">
-            <h3 className="o-sub-title">Brands</h3>
-            <div role="table" aria-label="Brands in these answers">
+            <h3 className="o-sub-title">{t("Brands", "品牌")}</h3>
+            <div
+              role="table"
+              aria-label={t("Brands in these answers", "这些回答中的品牌")}
+            >
               <div className="av-brands-row av-brands-th" role="row">
-                <span role="columnheader">Brand</span>
-                <span role="columnheader">Mentioned in</span>
-                <span role="columnheader">Cited in</span>
+                <span role="columnheader">{t("Brand", "品牌")}</span>
+                <span role="columnheader">{t("Mentioned in", "提及于")}</span>
+                <span role="columnheader">{t("Cited in", "引用于")}</span>
               </div>
               {shownBrands.map((brand) => (
                 <div
@@ -204,7 +218,9 @@ export function PromptAnalysis({
                     <Favicon domain={brand.domain} />
                     <span>{aiBrandLabel(brand)}</span>
                     {brand.own ? (
-                      <span className="av-pill av-pill-you">You</span>
+                      <span className="av-pill av-pill-you">
+                        {t("You", "你")}
+                      </span>
                     ) : null}
                   </span>
                   <span role="cell">
@@ -223,7 +239,7 @@ export function PromptAnalysis({
                 onClick={() => setAllBrands(!allBrands)}
               >
                 {allBrands
-                  ? "Show fewer"
+                  ? t("Show fewer", "收起")
                   : `Show ${summaries.length - VISIBLE_BRANDS} more`}
               </button>
             ) : null}
@@ -233,11 +249,17 @@ export function PromptAnalysis({
             <span className="o-ic">
               <ClockCounterClockwiseIcon aria-hidden />
             </span>
-            <h3>No answers in this period</h3>
+            <h3>{t("No answers in this period", "此期间没有回答")}</h3>
             <p>
               {periodIsValid(period)
-                ? "Choose a longer period to see this prompt's answers."
-                : "Choose a start date on or before the end date."}
+                ? t(
+                    "Choose a longer period to see this prompt's answers.",
+                    "请选择更长的时段查看此提示词的回答。",
+                  )
+                : t(
+                    "Choose a start date on or before the end date.",
+                    "开始日期不能晚于结束日期。",
+                  )}
             </p>
             <div className="o-actions">
               <button
@@ -245,18 +267,21 @@ export function PromptAnalysis({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => setPeriod(promptPeriod(PromptRange.All))}
               >
-                Show all history
+                {t("Show all history", "显示全部历史记录")}
               </button>
             </div>
           </div>
         )}
       </section>
       {selected ? (
-        <section className="o-panel o-thick o-cast" aria-label="Answers">
+        <section
+          className="o-panel o-thick o-cast"
+          aria-label={t("Answers", "回答")}
+        >
           {showGrid ? (
             <div className="av-answers-top">
               <div className="o-sub-head">
-                <h2 className="o-sub-title">Answers</h2>
+                <h2 className="o-sub-title">{t("Answers", "回答")}</h2>
                 <ResultLegend />
               </div>
               <AnswerGrid
@@ -277,8 +302,10 @@ export function PromptAnalysis({
       ) : null}
       {history.truncated ? (
         <p className="av-foot-note">
-          History covers the latest 50 project runs. Older answers aren't in
-          these numbers.
+          {t(
+            "History covers the latest 50 project runs. Older answers aren't in these numbers.",
+            "历史记录涵盖项目最近 50 次运行。统计不含更早的回答。",
+          )}
         </p>
       ) : null}
     </>

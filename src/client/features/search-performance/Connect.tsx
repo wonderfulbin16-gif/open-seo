@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   ArrowsDownUpIcon,
   ChartLineIcon,
@@ -28,13 +29,17 @@ const FEATURES = [
  * account, then choose a property), over what this page will show.
  */
 export function ConnectSearchConsole({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   return (
     <GoogleConnectionCard
       provider="gsc"
       projectId={projectId}
       start
       footer={
-        <ul className="sp-start-features" aria-label="What you'll see here">
+        <ul
+          className="sp-start-features"
+          aria-label={t("What you'll see here", "这里会显示什么")}
+        >
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <li key={title}>
               <Icon aria-hidden />

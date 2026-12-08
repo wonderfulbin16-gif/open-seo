@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
@@ -19,6 +20,7 @@ export function AgentSetup({
   onFinish: () => void;
   onBack: () => void;
 }) {
+  const { t } = useLocale();
   const prompt = getAgentSetupPrompt(window.location.origin);
   const [copied, setCopied] = useState(false);
   // Once the user copies the prompt or opens an agent listing, Go to dashboard
@@ -46,7 +48,7 @@ export function AgentSetup({
   return (
     <div>
       <div className="mb-8">
-        <h1 className="o-ob-title">Set up your agent</h1>
+        <h1 className="o-ob-title">{t("Set up your agent", "设置 AI 助手")}</h1>
         <p className="o-ob-lede">{AGENT_SETUP_DESCRIPTION}</p>
         <AgentList />
       </div>
@@ -82,11 +84,14 @@ export function AgentSetup({
         {connected ? (
           <p role="status" className="o-ob-plugin-ok">
             <CheckIcon aria-hidden />
-            Connected
+            {t("Connected", "已连接")}
           </p>
         ) : copied ? (
           <p className="o-ob-plugin-note">
-            Paste it into your agent and approve the connection.
+            {t(
+              "Paste it into your agent and approve the connection.",
+              "将其粘贴到 AI 助手中，然后批准连接。",
+            )}
           </p>
         ) : null}
       </AgentSetupPanel>
@@ -98,7 +103,8 @@ export function AgentSetup({
               variant={startedSetup ? "primary" : "quiet"}
               onClick={onFinish}
             >
-              Go to dashboard <ArrowRightIcon aria-hidden />
+              {t("Go to dashboard", "前往项目概览")}{" "}
+              <ArrowRightIcon aria-hidden />
             </Btn>
           }
         />

@@ -109,13 +109,18 @@ export function SearchBar({ controller, inputRef }: Props) {
       </controlsForm.Field>
       <controlsForm.Subscribe selector={(state) => state.values.locationCode}>
         {(locationCode) =>
-          isLabsLocationCode(locationCode) ? null : (
+          controller.usesLabsData(locationCode) ? null : (
             <p className="o-search-note" role="status">
               <InfoIcon aria-hidden />
-              {t(
-                "Keyword data for this country comes from Google Ads. Volume, CPC and trends are available. Difficulty and intent are not.",
-                "此国家或地区的关键词数据来自 Google Ads，可查看搜索量、每次点击费用及趋势。",
-              )}
+              {isLabsLocationCode(locationCode)
+                ? t(
+                    "Keyword data for this language comes from Google Ads. Search volume, CPC and trends are available.",
+                    "此数据语言的关键词数据来自 Google Ads，可查看搜索量、每次点击费用及趋势。",
+                  )
+                : t(
+                    "Keyword data for this country comes from Google Ads. Volume, CPC and trends are available. Difficulty and intent are not.",
+                    "此国家或地区的关键词数据来自 Google Ads，可查看搜索量、每次点击费用及趋势。",
+                  )}
             </p>
           )
         }

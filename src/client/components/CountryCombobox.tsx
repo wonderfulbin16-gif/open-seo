@@ -7,6 +7,11 @@ import {
   ComboboxList,
 } from "@/client/components/ui/combobox";
 import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
+import { useLocale } from "@/client/lib/locale";
+
+const CHINESE_COUNTRY_NAMES = new Intl.DisplayNames("zh-CN", {
+  type: "region",
+});
 
 type LocationOption = (typeof LOCATION_OPTIONS)[number];
 
@@ -35,15 +40,25 @@ export function CountryCombobox({
   /** Defaults to the full country list. */
   options?: readonly LocationOption[];
 }) {
+  const { locale, t } = useLocale();
   const country = options.find((option) => option.code === value) ?? null;
+  const labelFor = (option: LocationOption) =>
+    locale === "zh-CN"
+      ? (CHINESE_COUNTRY_NAMES.of(
+          option.shortLabel === "UK" ? "GB" : option.shortLabel,
+        ) ?? option.label)
+      : option.label;
 
   return (
     <Combobox
       items={options}
       value={country}
-      itemToStringLabel={(option) => option.label}
+      itemToStringLabel={labelFor}
       autoHighlight
-      filter={matchesCountry}
+      filter={(option, query) =>
+        matchesCountry(option, query) ||
+        (locale === "zh-CN" && labelFor(option).includes(query.trim()))
+      }
       onValueChange={(option) => {
         if (option) onChange(option.code);
       }}
@@ -51,14 +66,16 @@ export function CountryCombobox({
       <ComboboxInput
         id={id}
         className="w-full"
-        placeholder="Search countries"
+        placeholder={t("Search countries", "搜索国家或地区")}
       />
       <ComboboxContent>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>
+          {t("No countries match.", "没有匹配的国家或地区。")}
+        </ComboboxEmpty>
         <ComboboxList>
           {(option: LocationOption) => (
             <ComboboxItem key={option.code} value={option}>
-              {option.label}
+              {labelFor(option)}
             </ComboboxItem>
           )}
         </ComboboxList>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -66,6 +67,7 @@ export function LocalKeywordMap({
   onCheck: (() => void) | null;
   onManageKeywords: (() => void) | null;
 }) {
+  const { t } = useLocale();
   const { tracker, estimate } = data;
   const unit = useDistanceUnit();
   const query = useQuery({
@@ -105,7 +107,7 @@ export function LocalKeywordMap({
         <div className="o-ov-top">
           <div className="o-ov-head">
             <h2 id="ls-kw-title" title={keyword?.keyword}>
-              {keyword ? keyword.keyword : "Search area"}
+              {keyword ? keyword.keyword : t("Search area", "搜索区域")}
             </h2>
             <CheckTag
               areaLabel={keyword ? null : localAreaLabel(tracker, unit)}
@@ -121,7 +123,7 @@ export function LocalKeywordMap({
                   onSearchChange({ view: search.view, keyword: keyword.id })
                 }
               >
-                Back to latest
+                {t("Back to latest", "返回最新结果")}
               </button>
             ) : null}
           </div>
@@ -159,7 +161,7 @@ export function LocalKeywordMap({
                 onClick={() => void query.refetch()}
               >
                 <ArrowClockwiseIcon aria-hidden />
-                Try again
+                {t("Try again", "重试")}
               </button>
             </p>
           ) : null}
@@ -179,7 +181,7 @@ export function LocalKeywordMap({
             <h3 className="o-sub-title">
               {preview && !selectedScan
                 ? plural(points.length, "search point")
-                : "Rank at each point"}
+                : t("Rank at each point", "各点位的排名")}
             </h3>
             {preview && !selectedScan ? null : (
               <RankLegend points={preview ? [] : points} />
@@ -206,7 +208,7 @@ export function LocalKeywordMap({
       {!keyword ? (
         <PointColumn>
           <PointMessage
-            title="Add keywords to check"
+            title={t("Add keywords to check", "添加要检查的关键词")}
             actions={
               onManageKeywords ? (
                 <button
@@ -214,18 +216,21 @@ export function LocalKeywordMap({
                   className="o-btn o-btn-secondary o-sm"
                   onClick={onManageKeywords}
                 >
-                  Add keywords
+                  {t("Add keywords", "添加关键词")}
                 </button>
               ) : null
             }
           >
-            Enter the searches customers use to find this business.
+            {t(
+              "Enter the searches customers use to find this business.",
+              "输入客户查找此商家时使用的搜索词。",
+            )}
           </PointMessage>
         </PointColumn>
       ) : !selectedScan ? (
         <PointColumn>
           <PointMessage
-            title="No rankings yet"
+            title={t("No rankings yet", "暂无排名")}
             actions={
               onCheck ? (
                 <button
@@ -233,7 +238,7 @@ export function LocalKeywordMap({
                   className="o-btn o-btn-secondary o-sm"
                   onClick={onCheck}
                 >
-                  Check rankings
+                  {t("Check rankings", "检查排名")}
                 </button>
               ) : null
             }
@@ -257,8 +262,8 @@ export function LocalKeywordMap({
       ) : (
         <PointColumn>
           {query.isError ? (
-            <PointMessage title="Results didn't load">
-              Try again above.
+            <PointMessage title={t("Results didn't load", "无法加载结果")}>
+              {t("Try again above.", "请在上方重试。")}
             </PointMessage>
           ) : (
             <PointGhostRows />
@@ -279,19 +284,23 @@ function CheckTag({
   scan: Scan | undefined;
   historical: boolean;
 }) {
+  const { t } = useLocale();
   if (areaLabel) return <span className="o-tag">{areaLabel}</span>;
-  if (!scan) return <span className="o-tag">Not checked yet</span>;
+  if (!scan)
+    return <span className="o-tag">{t("Not checked yet", "尚未检查")}</span>;
   // The head's meter is the check's one progress sign; this only says why
   // the numbers aren't final yet.
   if (isLocalScanActive(scan.status))
-    return <span className="o-tag">Checking now</span>;
+    return <span className="o-tag">{t("Checking now", "正在检查")}</span>;
   return (
     <span className="o-tag">
       {historical ? (
         <ClockCounterClockwiseIcon aria-hidden className="o-ls-tag-ic" />
       ) : null}
-      {historical ? "Earlier check" : "Latest results"} ·{" "}
-      {checkTime(scan.createdAt)}
+      {historical
+        ? t("Earlier check", "上一次检查")
+        : t("Latest results", "最新结果")}{" "}
+      · {checkTime(scan.createdAt)}
     </span>
   );
 }
@@ -305,22 +314,23 @@ function ScanMetrics({
   /** The numbers so far, from the points searched until now. */
   running: boolean;
 }) {
+  const { t } = useLocale();
   // Before its first point finishes, a running check has no numbers yet.
   const summary = scanSummary?.completed ? scanSummary : null;
   return (
     <dl className="o-metrics">
       <Metric
-        label="Average rank"
+        label={t("Average rank", "平均排名")}
         value={summary?.averageRank?.toFixed(1)}
         unit={summary?.averageRank == null ? null : "where found"}
       />
       <Metric
-        label="In the top 3"
+        label={t("In the top 3", "进入前 3 名")}
         value={summary?.top3Percent == null ? null : `${summary.top3Percent}%`}
         unit={summary?.top3Percent == null ? null : "of points"}
       />
       <Metric
-        label="Found at"
+        label={t("Found at", "发现位置")}
         value={summary ? fmtInt(summary.found) : null}
         unit={
           summary

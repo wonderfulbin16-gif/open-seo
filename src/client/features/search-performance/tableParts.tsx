@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { sort } from "remeda";
 import {
@@ -52,23 +53,26 @@ export function OpenPager({
   hasNext: boolean;
   onPage: (page: number) => void;
 }) {
+  const { t } = useLocale();
   if (page <= 1 && !hasNext) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("Previous page", "上一页")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
         <CaretLeftIcon aria-hidden />
       </button>
-      <span className="o-pg">Page {fmtInt(page)}</span>
+      <span className="o-pg">
+        {t("Page", "页面")} {fmtInt(page)}
+      </span>
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("Next page", "下一页")}
         disabled={!hasNext}
         onClick={() => onPage(page + 1)}
       >
@@ -93,19 +97,20 @@ export function Footer({
   pager: ReactNode;
   busy: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <footer className="o-res-foot">
       <span className="o-tnum sp-foot-range">
         {range}
-        {busy ? <Spinner size="xs" label="Loading" /> : null}
+        {busy ? <Spinner size="xs" label={t("Loading", "正在加载")} /> : null}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows", "行数")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page", "每页行数")}
               value={pageSize}
               onChange={onPageSize}
               options={SEARCH_PERFORMANCE_PAGE_SIZES.map((size) => ({
@@ -153,6 +158,7 @@ export function ErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
@@ -166,7 +172,7 @@ export function ErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-        Try again
+        {t("Try again", "重试")}
       </button>
     </div>
   );

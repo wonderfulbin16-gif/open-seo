@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   ArchiveIcon,
   DotsThreeIcon,
@@ -33,6 +34,7 @@ export function PromptActionsMenu({
   onTogglePause: () => void;
   onArchive: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -50,7 +52,9 @@ export function PromptActionsMenu({
         {onEdit && (
           <DropdownMenuItem onClick={onEdit}>
             <PencilSimpleIcon />
-            {kind === "topic" ? "Rename topic" : "Edit prompt"}
+            {kind === "topic"
+              ? t("Rename topic", "重命名主题")
+              : t("Edit prompt", "编辑提示词")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -66,7 +70,7 @@ export function PromptActionsMenu({
           onClick={onArchive}
         >
           <ArchiveIcon />
-          Archive {kind}
+          {t("Archive", "归档")} {kind}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

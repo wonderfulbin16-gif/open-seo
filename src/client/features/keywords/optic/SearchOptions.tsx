@@ -10,7 +10,6 @@ import {
   RESULT_LIMITS,
   type KeywordMode,
 } from "@/client/features/keywords/keywordResearchTypes";
-import { isLabsLocationCode } from "@/client/features/keywords/locations";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { Seg, Switch } from "@/client/components/optic";
 
@@ -64,7 +63,7 @@ export function SearchOptions({
     <controlsForm.Subscribe selector={(state) => state.values}>
       {(values) => {
         // Google-Ads-only countries ignore source, clickstream and grouping.
-        const labs = isLabsLocationCode(values.locationCode);
+        const labs = controller.usesLabsData(values.locationCode);
         const local = Boolean(values.locationName);
         // Options that don't apply to this search don't count.
         const changedCount = [

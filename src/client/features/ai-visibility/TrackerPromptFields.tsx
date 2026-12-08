@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId } from "react";
 import { useMutation } from "@tanstack/react-query";
 import Papa from "papaparse";
@@ -28,6 +29,7 @@ export function TrackerPromptFields({
   onChange: (value: TrackerDraft) => void;
   onGeneratingChange: (pending: boolean) => void;
 }) {
+  const { t } = useLocale();
   const promptsId = useId();
   const group = value.topic;
   const topicPrompts = state.prompts.filter(
@@ -82,13 +84,17 @@ export function TrackerPromptFields({
       {topicPrompts.length > 0 &&
         topicPrompts.every((prompt) => prompt.paused) && (
           <p className="text-xs text-(--o-ink-2)">
-            Every prompt in this topic is paused. Prompts you add here will
-            still run.
+            {t(
+              "Every prompt in this topic is paused. Prompts you add here will still run.",
+              "此主题中的所有现有提示词均已暂停。新添加的提示词仍会运行。",
+            )}
           </p>
         )}
-      <Field aria-label="Prompts to track">
+      <Field aria-label={t("Prompts to track", "要跟踪的提示词")}>
         <div className="flex items-center justify-between gap-3">
-          <FieldLabel htmlFor={`${promptsId}-0`}>Prompts to track</FieldLabel>
+          <FieldLabel htmlFor={`${promptsId}-0`}>
+            {t("Prompts to track", "要跟踪的提示词")}
+          </FieldLabel>
           <Btn
             variant="secondary"
             size="sm"
@@ -100,7 +106,9 @@ export function TrackerPromptFields({
             icon={<SparkleIcon aria-hidden />}
             onClick={() => generate.mutate()}
           >
-            {generate.isPending ? "Generating…" : "Generate"}
+            {generate.isPending
+              ? t("Generating…", "正在生成…")
+              : t("Generate", "生成")}
           </Btn>
         </div>
         <div className="space-y-2">
@@ -145,7 +153,7 @@ export function TrackerPromptFields({
           icon={<PlusIcon aria-hidden />}
           onClick={() => update({ prompts: [...group.prompts, ""] })}
         >
-          Add prompt
+          {t("Add prompt", "添加提示词")}
         </Btn>
       </Field>
       {generate.isError && <AiQueryError error={generate.error} />}

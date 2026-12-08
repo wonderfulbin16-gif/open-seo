@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CopyButton, Seg, Switch } from "@/client/components/optic";
@@ -15,16 +16,23 @@ import { EmbedWidget, embedPath } from "@/shared/embeds";
 const OVERVIEW = "overview";
 
 // The overview has every widget; the others are one widget each.
-const VIEWS: { value: string; label: string; widget?: EmbedWidget }[] = [
-  { value: OVERVIEW, label: "Overview" },
+const VIEWS: {
+  value: string;
+  label: string;
+  zhLabel: string;
+  widget?: EmbedWidget;
+}[] = [
+  { value: OVERVIEW, label: "Overview", zhLabel: "概览" },
   {
     value: EmbedWidget.Rankings,
     label: "Rank Tracking",
+    zhLabel: "排名跟踪",
     widget: EmbedWidget.Rankings,
   },
   {
     value: EmbedWidget.SearchConsole,
     label: "Search Console",
+    zhLabel: "Search Console",
     widget: EmbedWidget.SearchConsole,
   },
 ];
@@ -46,6 +54,7 @@ export function EmbedSettings({ projectId }: { projectId: string }) {
 }
 
 function EmbedSettingsCard({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const switchId = useId();
   const [view, setView] = useState(OVERVIEW);
@@ -68,25 +77,37 @@ function EmbedSettingsCard({ projectId }: { projectId: string }) {
   return (
     <Section
       id="embed-links"
-      title="Embed links"
-      description="Live, read-only views of this project for any site that can embed a page."
+      title={t("Embed links", "嵌入链接")}
+      description={t(
+        "Live, read-only views of this project for any site that can embed a page.",
+        "可在其他网站嵌入此项目的实时只读视图。",
+      )}
     >
       {linkQuery.isError ? (
         <LoadError
           error={linkQuery.error}
-          fallback="Couldn't load embed links."
+          fallback={t("Couldn't load embed links.", "无法加载嵌入链接。")}
           onRetry={() => void linkQuery.refetch()}
           retrying={linkQuery.isFetching}
         />
       ) : (
         <>
           <Row
-            label="Show this project in another dashboard"
+            label={t(
+              "Show this project in another dashboard",
+              "在其他仪表盘中显示此项目",
+            )}
             htmlFor={switchId}
             description={
               token
-                ? "Turning this off stops every embed link in this project."
-                : "Anyone with a link can view it."
+                ? t(
+                    "Turning this off stops every embed link in this project.",
+                    "关闭后，此项目的所有嵌入链接都会失效。",
+                  )
+                : t(
+                    "Anyone with a link can view it.",
+                    "知道链接的任何人都可以查看。",
+                  )
             }
           >
             <Switch
@@ -97,27 +118,30 @@ function EmbedSettingsCard({ projectId }: { projectId: string }) {
             />
           </Row>
           {url ? (
-            <Row field label="Link">
+            <Row field label={t("Link", "链接")}>
               <div className="o-ws-embed">
                 <Seg
-                  label="View"
+                  label={t("View", "视图")}
                   block
                   value={view}
                   onChange={setView}
-                  options={VIEWS.map(({ value, label }) => ({ value, label }))}
+                  options={VIEWS.map(({ value, label, zhLabel }) => ({
+                    value,
+                    label: t(label, zhLabel),
+                  }))}
                 />
                 <div className="o-ws-copy-field">
                   <input
                     readOnly
                     value={url}
-                    aria-label="Embed link"
+                    aria-label={t("Embed link", "嵌入链接")}
                     className="o-input o-ws-mono"
                     onFocus={(event) => event.currentTarget.select()}
                   />
                   <CopyButton
                     value={url}
-                    successMessage="Link copied"
-                    label="Copy link"
+                    successMessage={t("Link copied", "已复制链接")}
+                    label={t("Copy link", "复制链接")}
                     variant="quiet"
                     iconOnly
                   />

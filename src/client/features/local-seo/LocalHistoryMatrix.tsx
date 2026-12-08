@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useLayoutEffect, useRef } from "react";
 import { sort } from "remeda";
 import { cn } from "cn";
@@ -26,6 +27,7 @@ export function HistoryMatrix({
   selectedScanId?: string;
   onSelect: (keywordId: string, scanId?: string) => void;
 }) {
+  const { t } = useLocale();
   const scroller = useRef<HTMLDivElement>(null);
   const checks = sort(
     data.checks.filter((check) => !isLocalScanActive(check.status)),
@@ -52,14 +54,14 @@ export function HistoryMatrix({
       ref={scroller}
       className="o-ls-hist"
       role="table"
-      aria-label="Average rank per check"
+      aria-label={t("Average rank per check", "每次检查的平均排名")}
       style={cssVars({
         "--hist-cols": `minmax(220px, 360px) repeat(${checks.length}, minmax(96px, 1fr))`,
       })}
     >
       <div className="o-ls-hist-row o-ls-hist-head" role="row">
         <span className="o-ls-hist-kw" role="columnheader">
-          Keyword
+          {t("Keyword", "关键词")}
         </span>
         {checks.map((check) => (
           <span
@@ -114,7 +116,7 @@ export function HistoryMatrix({
                   onClick={() => onSelect(row.id, scan.id)}
                 >
                   {failed ? (
-                    "Failed"
+                    t("Failed", "失败")
                   ) : rank == null ? (
                     <span className="o-nil">–</span>
                   ) : (

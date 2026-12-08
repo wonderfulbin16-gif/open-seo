@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
@@ -173,13 +174,14 @@ export function AiQueryError({
   retry?: () => void;
   retrying?: boolean;
 }) {
+  const { t } = useLocale();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <div className="o-error-strip av-error" role="alert">
       <WarningIcon aria-hidden />
       <span>
         {outOfCredits
-          ? "You're out of credits."
+          ? t("You're out of credits.", "积分不足。")
           : getStandardErrorMessage(
               error,
               "Could not load AI visibility. Please try again.",
@@ -199,7 +201,7 @@ export function AiQueryError({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("Try again", "重试")}
         </button>
       ) : null}
     </div>
@@ -218,13 +220,14 @@ export function AiLoadFailed({
   retry: () => void;
   retrying?: boolean;
 }) {
+  const { t } = useLocale();
   if (getErrorCode(error) === "INSUFFICIENT_CREDITS")
     return (
       <div className="o-msg" role="alert">
         <span className="o-ic o-warn">
           <WarningIcon aria-hidden />
         </span>
-        <h3>You're out of credits</h3>
+        <h3>{t("You're out of credits", "积分不足")}</h3>
         <div className="o-actions">
           <GetCreditsButton />
         </div>
@@ -254,7 +257,7 @@ export function AiLoadFailed({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("Try again", "重试")}
         </button>
       </div>
     </div>

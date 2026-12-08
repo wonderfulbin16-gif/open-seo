@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -54,6 +55,7 @@ export function AnswerContent({
 }
 
 function AnswerEvidence({ answer }: { answer: AiAnswer }) {
+  const { t } = useLocale();
   const { observation } = answer;
   const answered = observation.answerStatus === "answered";
   const brands = sort(
@@ -71,7 +73,7 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
   const empty = !answer.answerMarkdown && !answer.answerText;
   return (
     <div className="av-answer-grid" data-single={empty ? "" : undefined}>
-      <article className="av-answer" aria-label="AI answer">
+      <article className="av-answer" aria-label={t("AI answer", "AI 回答")}>
         {observation.answerStatus === "no_answer" ? (
           <p className="o-notice av-notice av-notice-flat" role="status">
             <InfoIcon aria-hidden />
@@ -95,7 +97,10 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
           <p className="o-notice av-notice av-notice-flat" role="status">
             <WarningIcon aria-hidden />
             <span>
-              This answer was cut short. What it shows may be incomplete.
+              {t(
+                "This answer was cut short. What it shows may be incomplete.",
+                "此回答已被截断，所显示的内容可能不完整。",
+              )}
             </span>
           </p>
         ) : null}
@@ -112,17 +117,22 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
             <p className="av-plain">{answer.answerText}</p>
           ) : observation.answerStatus === "no_answer" ? null : (
             <p className="av-none">
-              No answer text was captured. That doesn't count against your
-              brand.
+              {t(
+                "No answer text was captured. That doesn't count against your brand.",
+                "未收集到回答正文，此情况不会影响你的品牌指标。",
+              )}
             </p>
           )}
         </div>
       </article>
       {empty ? null : (
-        <aside className="av-evidence" aria-label="Answer evidence">
+        <aside
+          className="av-evidence"
+          aria-label={t("Answer evidence", "回答依据")}
+        >
           <section aria-labelledby="av-ans-brands">
             <h3 className="av-ev-h" id="av-ans-brands">
-              Brands in this answer
+              {t("Brands in this answer", "本条回答中的品牌")}
               <span className="o-hint">
                 {mentioned.length} of {observation.brands.length} mentioned
               </span>
@@ -147,12 +157,14 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                 ))}
               </ul>
             ) : (
-              <p className="av-ev-empty">No brand results were captured.</p>
+              <p className="av-ev-empty">
+                {t("No brand results were captured.", "未收集到品牌结果。")}
+              </p>
             )}
           </section>
           <section aria-labelledby="av-ans-sources">
             <h3 className="av-ev-h" id="av-ans-sources">
-              Sources
+              {t("Sources", "来源")}
               <span className="o-hint">{answer.sources.length}</span>
             </h3>
             {answer.sources.length ? (
@@ -179,7 +191,9 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                               className="av-ev-owner"
                               data-own={owner.own ? "" : undefined}
                             >
-                              {owner.own ? "Yours" : aiBrandLabel(owner)}
+                              {owner.own
+                                ? t("Yours", "自有")
+                                : aiBrandLabel(owner)}
                             </span>
                           ) : null}
                         </span>
@@ -204,8 +218,10 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
               </ol>
             ) : (
               <p className="av-ev-empty">
-                The answer cited no pages. It answered from what the model
-                already knew.
+                {t(
+                  "The answer cited no pages. It answered from what the model already knew.",
+                  "该回答没有引用页面，内容来自模型已有的知识。",
+                )}
               </p>
             )}
           </section>
@@ -224,6 +240,7 @@ function BrandEvidence({
   answered: boolean;
   position: number | null;
 }) {
+  const { t } = useLocale();
   const status = !answered
     ? "No answer"
     : brand.mentioned && brand.cited
@@ -242,10 +259,16 @@ function BrandEvidence({
       <Favicon domain={brand.domain} />
       <span className="av-ev-name">
         {aiBrandLabel(brand)}
-        {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+        {brand.own ? (
+          <span className="av-pill av-pill-you">{t("You", "你")}</span>
+        ) : null}
       </span>
       <span className="av-ev-status">
-        {position ? <b title="Position in this answer">#{position}</b> : null}
+        {position ? (
+          <b title={t("Position in this answer", "在此回答中的位置")}>
+            #{position}
+          </b>
+        ) : null}
         {status}
       </span>
     </li>

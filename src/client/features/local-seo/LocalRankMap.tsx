@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useMemo, useRef } from "react";
 import {
   divIcon,
@@ -44,6 +45,7 @@ export default function LocalRankMap({
   preview: boolean;
   live: boolean;
 }) {
+  const { t } = useLocale();
   const bounds = useMemo<LatLngBoundsExpression>(
     () => points.map((point) => [point.latitude, point.longitude]),
     [points],
@@ -64,7 +66,10 @@ export default function LocalRankMap({
       keyboard={false}
       attributionControl={false}
       className="o-ls-leaflet"
-      aria-label="Ranking at each search point, on a Google Maps basemap"
+      aria-label={t(
+        "Ranking at each search point, on a Google Maps basemap",
+        "Google 地图上各个搜索点位的排名",
+      )}
     >
       <FitGridOnResize bounds={bounds} />
       <GoogleMapsTiles projectId={projectId} />

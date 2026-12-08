@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { createFileRoute } from "@tanstack/react-router";
 import { LinkIcon, ListPlusIcon, ChatsIcon } from "@phosphor-icons/react";
 import { z } from "zod";
@@ -32,13 +33,17 @@ const PROMPT_RESEARCH_FEATURES = [
 ];
 
 function AiResearchRoute() {
+  const { t } = useLocale();
   const { projectId } = Route.useParams();
   const { q } = Route.useSearch();
   return (
     <PlanGate
       projectId={projectId}
       feature="Prompt Research"
-      description="Find questions people ask about your market, see how ChatGPT answers them, and check which sites the answers cite."
+      description={t(
+        "Find questions people ask about your market, see how ChatGPT answers them, and check which sites the answers cite.",
+        "了解人们对你的市场提出的问题、ChatGPT 的回答以及其中引用的网站。",
+      )}
       features={PROMPT_RESEARCH_FEATURES}
     >
       <PromptResearchPage key={projectId} projectId={projectId} keyword={q} />

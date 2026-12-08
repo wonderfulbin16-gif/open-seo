@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -14,20 +15,30 @@ import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { sendTeamInvitation } from "@/serverFunctions/organization";
 import { copyText } from "@/client/lib/clipboard";
 
-const inviteSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-  projectIds: projectAccessSchema,
-});
+type Translate = ReturnType<typeof useLocale>["t"];
 
-export function inviteErrorMessage(error: Error) {
+function inviteSchema(emailInvalid: string) {
+  return z.object({
+    email: z.string().trim().email(emailInvalid),
+    projectIds: projectAccessSchema,
+  });
+}
+
+export function inviteErrorMessage(error: Error, t: Translate) {
   const code = getErrorCode(error);
   if (code === "RATE_LIMITED") {
-    return "Invitation limit reached for today. Try again tomorrow.";
+    return t(
+      "Invitation limit reached for today. Try again tomorrow.",
+      "今天的邀请次数已达上限，请明天再试。",
+    );
   }
   if (code === "UPSTREAM_UNAVAILABLE") {
-    return "The invitation was saved but the email couldn't be sent. Use Resend in a moment to retry.";
+    return t(
+      "The invitation was saved but the email couldn't be sent. Use Resend in a moment to retry.",
+      "邀请已保存，但未能发送邮件。请稍后点击「重新发送邀请」。",
+    );
   }
-  return "We couldn't send that invitation.";
+  return t("We couldn't send that invitation.", "无法发送邀请。");
 }
 
 // Without an email transport (the standalone Docker edition) the server hands
@@ -35,6 +46,7 @@ export function inviteErrorMessage(error: Error) {
 export function announceInvitation(
   result: { invitationId: string; inviteUrl?: string },
   sentMessage: string,
+  t: Translate,
 ) {
   if (!result.inviteUrl) {
     toast.success(sentMessage);
@@ -42,9 +54,9 @@ export function announceInvitation(
   }
   const inviteUrl = result.inviteUrl;
   void copyText(inviteUrl).then(
-    () => toast.success("Invitation link copied"),
+    () => toast.success(t("Invitation link copied", "已复制邀请链接")),
     () =>
-      toast.success("Invitation link", {
+      toast.success(t("Invitation link", "邀请链接"), {
         description: inviteUrl,
         duration: 20000,
       }),
@@ -58,6 +70,7 @@ export function InviteTeammateModal({
   onClose: () => void;
   onInvited: () => void;
 }) {
+  const { t } = useLocale();
   // Server function (not authClient.inviteMember): it enforces the daily send
   // limits and fails visibly when the invite email doesn't send.
   const inviteMutation = useMutation({
@@ -65,17 +78,21 @@ export function InviteTeammateModal({
       sendTeamInvitation({ data }),
     onSuccess: (result) => {
       captureClientEvent("team:invitation_send");
-      announceInvitation(result, "Invitation sent");
+      announceInvitation(result, t("Invitation sent", "已发送邀请"), t);
       onInvited();
       onClose();
     },
     onError: (error: Error) => {
       if (getErrorCode(error) === "CONFLICT") {
         form.setErrorMap({
-          onSubmit: { fields: { email: "This person is already a member." } },
+          onSubmit: {
+            fields: {
+              email: t("This person is already a member.", "此人已是成员。"),
+            },
+          },
         });
       } else {
-        toast.error(inviteErrorMessage(error));
+        toast.error(inviteErrorMessage(error, t));
       }
       // An email-send failure still creates the pending row — show it.
       onInvited();
@@ -87,7 +104,11 @@ export function InviteTeammateModal({
   const form = useAppForm({
     defaultValues: { email: "", projectIds: null as string[] | null },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: inviteSchema },
+    validators: {
+      onDynamic: inviteSchema(
+        t("Enter a valid email address.", "请输入有效的邮箱地址。"),
+      ),
+    },
     onSubmit: ({ value }) =>
       inviteMutation.mutateAsync({
         email: value.email.trim(),
@@ -97,9 +118,14 @@ export function InviteTeammateModal({
 
   return (
     <GlassDialog
-      title="Invite a teammate"
+      title={t("Invite a teammate", "邀请成员")}
       description={
-        sharesLink ? "You'll get a link to share with them." : undefined
+        sharesLink
+          ? t(
+              "You'll get a link to share with them.",
+              "你会得到一个可以分享给对方的邀请链接。",
+            )
+          : undefined
       }
       busy={inviteMutation.isPending}
       onClose={onClose}
@@ -110,7 +136,7 @@ export function InviteTeammateModal({
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email"
+                  label={t("Email", "邮箱")}
                   type="email"
                   placeholder="teammate@company.com"
                   required
@@ -133,7 +159,7 @@ export function InviteTeammateModal({
               onClick={onClose}
               disabled={inviteMutation.isPending}
             >
-              Cancel
+              {t("Cancel", "取消")}
             </Btn>
             <form.Subscribe
               selector={(state) => [
@@ -148,7 +174,7 @@ export function InviteTeammateModal({
                   disabled={noProjectsPicked}
                   pending={isSubmitting}
                 >
-                  Send invite
+                  {t("Send invite", "发送邀请")}
                 </Btn>
               )}
             </form.Subscribe>

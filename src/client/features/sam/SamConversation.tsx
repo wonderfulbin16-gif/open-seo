@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useAgent } from "agents/react";
 // Think speaks the same chat protocol as @cloudflare/ai-chat, but its hook
 // variant skips the client->server transcript sync Think doesn't support.
@@ -27,11 +28,17 @@ import { useStickToBottom } from "@/client/components/chat/useStickToBottom";
 export const SAM_DEV_SLOT = "sam-dev-tools";
 
 const SUGGESTIONS = [
-  "What keywords should I focus on next?",
-  "Who are my top SERP competitors?",
-  "How is my Search Console traffic trending?",
-  "Find quick-win keywords I already rank for",
-];
+  ["What keywords should I focus on next?", "接下来应该重点优化哪些关键词？"],
+  ["Who are my top SERP competitors?", "我在搜索结果中的主要竞争对手是谁？"],
+  [
+    "How is my Search Console traffic trending?",
+    "我的 Search Console 流量趋势如何？",
+  ],
+  [
+    "Find quick-win keywords I already rank for",
+    "找出我已有排名、可快速提升的关键词",
+  ],
+] as const;
 
 export function SamConversation({
   projectId,
@@ -40,6 +47,7 @@ export function SamConversation({
   projectId: string;
   sessionId: string;
 }) {
+  const { t } = useLocale();
   // The conversation lives in the SamChatAgent Durable Object, keyed by the
   // session id. The WebSocket is authorized in the Worker (src/server.ts) before
   // it reaches the DO; billing gates come back as normal assistant messages.
@@ -117,7 +125,12 @@ export function SamConversation({
       body: JSON.stringify({ messageId }),
     }).catch(() => null);
     if (!response?.ok) {
-      toast.error("Couldn't change the conversation. Try again.");
+      toast.error(
+        t(
+          "Couldn't change the conversation. Try again.",
+          "无法更改对话，请重试。",
+        ),
+      );
       return false;
     }
     const fresh = await fetch(
@@ -190,7 +203,7 @@ export function SamConversation({
                   className="o-btn o-btn-quiet o-sm"
                   onClick={() => clearHistory()}
                 >
-                  Clear history (dev)
+                  {t("Clear history (dev)", "清除历史记录（开发）")}
                 </button>,
                 devSlot,
               )
@@ -229,7 +242,7 @@ export function SamConversation({
             <div
               className="o-sam-typing"
               role="status"
-              aria-label="SAM is replying"
+              aria-label={t("SAM is replying", "SAM 正在回复")}
             >
               <i />
               <i />
@@ -240,14 +253,19 @@ export function SamConversation({
           {isRecovering ? (
             <p className="o-sam-note" role="status">
               <Spinner size="xs" />
-              Saving the reply that got cut off…
+              {t("Saving the reply that got cut off…", "正在保存中断的回复…")}
             </p>
           ) : null}
 
           {status === "error" ? (
             <div className="o-error-strip o-sam-strip" role="alert">
               <WarningIcon aria-hidden />
-              <span>SAM stopped before finishing this reply.</span>
+              <span>
+                {t(
+                  "SAM stopped before finishing this reply.",
+                  "SAM 在完成这条回复前停止了。",
+                )}
+              </span>
               {lastUserMessage ? (
                 <button
                   type="button"
@@ -260,7 +278,7 @@ export function SamConversation({
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               ) : null}
             </div>
@@ -273,19 +291,21 @@ export function SamConversation({
           {connectionError ? (
             <div className="o-error-strip o-sam-strip" role="alert">
               <WarningIcon aria-hidden />
-              <span>Lost the connection to SAM.</span>
+              <span>
+                {t("Lost the connection to SAM.", "与 SAM 的连接已断开。")}
+              </span>
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => agent.reconnect()}
               >
-                Reconnect
+                {t("Reconnect", "重新连接")}
               </button>
             </div>
           ) : isReconnecting ? (
             <p className="o-sam-note" role="status">
               <Spinner size="xs" />
-              Reconnecting…
+              {t("Reconnecting…", "正在重新连接…")}
             </p>
           ) : null}
           <ChatComposer
@@ -304,9 +324,10 @@ function Welcome({
   suggestions,
   onPick,
 }: {
-  suggestions: string[];
+  suggestions: readonly (readonly [string, string])[];
   onPick: (question: string) => void;
 }) {
+  const { t } = useLocale();
   return (
     <section
       className="o-panel o-thick o-cast o-sam-welcome"
@@ -317,18 +338,19 @@ function Welcome({
           <SparkleIcon />
         </span>
         <div>
-          <h2 id="sam-hello">Hey, I’m SAM</h2>
+          <h2 id="sam-hello">{t("Hey, I’m SAM", "你好，我是 SAM")}</h2>
           <p>
-            Your in-app SEO agent. I can research keywords, size up competitors,
-            read your SERPs, backlinks, rank tracking and Search Console, and
-            turn it into next steps for this project.
+            {t(
+              "Your in-app SEO agent. I can research keywords, size up competitors, read your SERPs, backlinks, rank tracking and Search Console, and turn it into next steps for this project.",
+              "我是内置 SEO 智能体，可以研究关键词、分析竞争对手，查看搜索结果、反向链接、排名和 Search Console 数据，并提出项目行动建议。",
+            )}
           </p>
         </div>
       </div>
       {suggestions.length > 0 ? (
         <>
           <ul className="o-tiles o-sam-tries">
-            {suggestions.map((question) => (
+            {suggestions.map(([question, questionZh]) => (
               <li key={question}>
                 <button
                   type="button"
@@ -337,7 +359,7 @@ function Welcome({
                 >
                   <ChatCenteredIcon aria-hidden />
                   <span className="o-tile-main">
-                    <b>{question}</b>
+                    <b>{t(question, questionZh)}</b>
                   </span>
                   <CaretRightIcon className="o-chev" aria-hidden />
                 </button>

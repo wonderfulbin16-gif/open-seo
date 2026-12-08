@@ -14,7 +14,20 @@ import {
   getLanguageOptions,
 } from "@/client/features/keywords/locations";
 import type { ProjectMarket } from "@/client/features/projects/types";
-import type { LOCATION_OPTIONS } from "@/shared/keyword-locations";
+import {
+  isLanguageServedForLocation,
+  type LOCATION_OPTIONS,
+} from "@/shared/keyword-locations";
+
+const CHINESE_LANGUAGE_NAMES = new Intl.DisplayNames("zh-CN", {
+  type: "language",
+});
+
+function chineseLanguageName(code: string, fallback: string) {
+  if (code === "zh-CN") return "简体中文";
+  if (code === "zh-TW") return "繁体中文";
+  return CHINESE_LANGUAGE_NAMES.of(code) ?? fallback;
+}
 
 /**
  * A market: country plus the language served for it. Shared by project
@@ -38,11 +51,18 @@ export function ProjectMarketFields({
   const countryId = useId();
   const languageId = useId();
   const languageItems = getLanguageOptions(value.locationCode).map(
-    (option) => ({ value: option.code, label: option.label }),
+    (option) => ({
+      value: option.code,
+      label: t(option.label, chineseLanguageName(option.code, option.label)),
+    }),
   );
   // Most countries have exactly one language DataForSEO serves, so the
   // select is only a real choice where there's more than one.
   const languageDisabled = languageItems.length <= 1;
+  const usesGoogleAds = !isLanguageServedForLocation(
+    value.locationCode,
+    value.languageCode,
+  );
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -88,6 +108,14 @@ export function ProjectMarketFields({
             ))}
           </SelectContent>
         </Select>
+        {usesGoogleAds ? (
+          <p className="text-sm text-muted-foreground">
+            {t(
+              "Keyword data uses Google Ads. Domain Overview defaults to US English for this market.",
+              "关键词数据来自 Google Ads。此市场的域名概览默认使用美国英语数据。",
+            )}
+          </p>
+        ) : null}
       </Field>
     </div>
   );

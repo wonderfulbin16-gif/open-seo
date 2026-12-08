@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode, Ref } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -6,9 +7,9 @@ import { Btn, btnClass } from "@/client/components/optic";
 export function WizardFooter({
   onBack,
   onSkip,
-  skipLabel = "Skip",
+  skipLabel,
   onContinue,
-  continueLabel = "Continue",
+  continueLabel,
   continueDisabled = false,
   continueAction,
   continueRef,
@@ -25,6 +26,7 @@ export function WizardFooter({
   continueRef?: Ref<HTMLButtonElement>;
   className?: string;
 }) {
+  const { t } = useLocale();
   return (
     <div className={cn("o-ob-foot", className)}>
       {onBack ? (
@@ -35,7 +37,7 @@ export function WizardFooter({
           icon={<ArrowLeftIcon aria-hidden />}
           onClick={onBack}
         >
-          Back
+          {t("Back", "返回")}
         </Btn>
       ) : (
         <span />
@@ -43,7 +45,7 @@ export function WizardFooter({
       <div className="o-ob-foot-actions">
         {onSkip ? (
           <Btn variant="quiet" onClick={onSkip}>
-            {skipLabel}
+            {skipLabel ?? t("Skip", "跳过")}
           </Btn>
         ) : null}
         {continueAction !== undefined ? (
@@ -56,7 +58,7 @@ export function WizardFooter({
             onClick={onContinue}
             disabled={continueDisabled || !onContinue}
           >
-            {continueLabel}
+            {continueLabel ?? t("Continue", "继续")}
             <ArrowRightIcon aria-hidden />
           </button>
         )}

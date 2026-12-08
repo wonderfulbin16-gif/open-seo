@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { FileTextIcon, SwordIcon } from "@phosphor-icons/react";
 import { Seg, Favicon } from "@/client/components/optic";
@@ -26,6 +27,7 @@ export function CompetitorsPanel({
   projectId: string;
   competitors: ContextCompetitor[];
 }) {
+  const { locale, t } = useLocale();
   const update = useContextUpdate(projectId);
 
   const save = (
@@ -53,11 +55,14 @@ export function CompetitorsPanel({
   return (
     <EntryPanel
       anchor="cx-competitors"
-      title="Competitors"
-      addLabel="Add competitor"
+      title={t("Competitors", "竞争对手")}
+      addLabel={t("Add competitor", "添加竞争对手")}
       emptyIcon={SwordIcon}
-      emptyTitle="No competitors yet"
-      emptyText="Add the sites you compete with, or ask your agent to find them from your rankings."
+      emptyTitle={t("No competitors yet", "暂无竞争对手")}
+      emptyText={t(
+        "Add the sites you compete with, or ask your agent to find them from your rankings.",
+        "添加与你竞争的网站，或请智能体根据排名找出竞争对手。",
+      )}
       items={competitors}
       getId={(item) => item.id}
       getLabel={(item) => item.domain}
@@ -73,7 +78,7 @@ export function CompetitorsPanel({
             </p>
             {item.notes ? <p className="o-cx-text">{item.notes}</p> : null}
             <p className="o-cx-by">
-              {provenance(item.updatedBy, item.updatedAt)}
+              {provenance(item.updatedBy, locale, item.updatedAt)}
             </p>
           </div>
         </div>
@@ -101,6 +106,7 @@ function CompetitorForm({
   onCancel: () => void;
   onSave: (draft: CompetitorDraft) => void;
 }) {
+  const { t } = useLocale();
   const id = useId();
   const [draft, setDraft] = useState<CompetitorDraft>({
     domain: initial?.domain ?? "",
@@ -111,7 +117,11 @@ function CompetitorForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={initial ? `Edit ${initial.domain}` : "Add a competitor"}
+      aria-label={
+        initial
+          ? `Edit ${initial.domain}`
+          : t("Add a competitor", "添加竞争对手")
+      }
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.domain.trim() || pending) return;
@@ -122,7 +132,7 @@ function CompetitorForm({
       }}
     >
       <div className="o-cx-form-grid">
-        <Field id={`${id}-domain`} label="Domain">
+        <Field id={`${id}-domain`} label={t("Domain", "域名")}>
           <TextInput
             id={`${id}-domain`}
             autoFocus
@@ -134,26 +144,33 @@ function CompetitorForm({
             maxLength={255}
           />
         </Field>
-        <Field id={`${id}-name`} label="Name" meta="Optional">
+        <Field id={`${id}-name`} label={t("Name", "名称")} meta="Optional">
           <TextInput
             id={`${id}-name`}
             value={draft.name}
             onChange={(event) =>
               setDraft({ ...draft, name: event.target.value })
             }
-            placeholder="Competitor Inc."
+            placeholder={t("Competitor Inc.", "示例竞争对手")}
             maxLength={120}
           />
         </Field>
       </div>
-      <Field id={`${id}-notes`} label="Why they matter" meta="Optional">
+      <Field
+        id={`${id}-notes`}
+        label={t("Why they matter", "为何重要")}
+        meta="Optional"
+      >
         <TextInput
           id={`${id}-notes`}
           value={draft.notes}
           onChange={(event) =>
             setDraft({ ...draft, notes: event.target.value })
           }
-          placeholder="e.g. Wins every comparison keyword"
+          placeholder={t(
+            "e.g. Wins every comparison keyword",
+            "例如：在对比类关键词上排名靠前",
+          )}
           maxLength={500}
         />
       </Field>
@@ -175,6 +192,13 @@ const ROLE_LABELS: Record<KeyPageRole, string> = {
   other: "Other",
 };
 
+const ROLE_LABELS_ZH: Record<KeyPageRole, string> = {
+  money: "转化页面",
+  hub: "主题中心页",
+  spoke: "支撑页面",
+  other: "其他",
+};
+
 type KeyPageDraft = {
   url: string;
   role: KeyPageRole;
@@ -189,6 +213,7 @@ export function KeyPagesPanel({
   projectId: string;
   keyPages: ContextKeyPage[];
 }) {
+  const { locale, t } = useLocale();
   const update = useContextUpdate(projectId);
 
   const save = (
@@ -217,11 +242,14 @@ export function KeyPagesPanel({
   return (
     <EntryPanel
       anchor="cx-key-pages"
-      title="Key pages"
-      addLabel="Add page"
+      title={t("Key pages", "关键页面")}
+      addLabel={t("Add page", "添加页面")}
       emptyIcon={FileTextIcon}
-      emptyTitle="No key pages yet"
-      emptyText="Add the handful that has to rank, or let an agent propose them from your last site audit."
+      emptyTitle={t("No key pages yet", "暂无关键页面")}
+      emptyText={t(
+        "Add the handful that has to rank, or let an agent propose them from your last site audit.",
+        "添加需要提高排名的关键页面，也可以请智能体根据最近的网站审计推荐。",
+      )}
       items={keyPages}
       getId={(item) => item.id}
       getLabel={(item) => item.url}
@@ -235,17 +263,18 @@ export function KeyPagesPanel({
                 {item.url.replace(/^https?:\/\//, "")}
               </b>
               <span className="o-cx-role" data-role={item.role}>
-                {ROLE_LABELS[item.role]}
+                {t(ROLE_LABELS[item.role], ROLE_LABELS_ZH[item.role])}
               </span>
             </p>
             {item.topic ? (
               <p className="o-cx-text">
-                <span className="o-cx-k">Target</span> {item.topic}
+                <span className="o-cx-k">{t("Target", "目标")}</span>{" "}
+                {item.topic}
               </p>
             ) : null}
             {item.notes ? <p className="o-cx-text">{item.notes}</p> : null}
             <p className="o-cx-by">
-              {provenance(item.updatedBy, item.updatedAt)}
+              {provenance(item.updatedBy, locale, item.updatedAt)}
             </p>
           </div>
         </div>
@@ -273,6 +302,7 @@ function KeyPageForm({
   onCancel: () => void;
   onSave: (draft: KeyPageDraft) => void;
 }) {
+  const { t } = useLocale();
   const id = useId();
   const [draft, setDraft] = useState<KeyPageDraft>({
     url: initial?.url ?? "",
@@ -284,7 +314,9 @@ function KeyPageForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={initial ? `Edit ${initial.url}` : "Add a key page"}
+      aria-label={
+        initial ? `Edit ${initial.url}` : t("Add a key page", "添加关键页面")
+      }
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.url.trim() || pending) return;
@@ -294,7 +326,7 @@ function KeyPageForm({
         if (event.key === "Escape") onCancel();
       }}
     >
-      <Field id={`${id}-url`} label="Page">
+      <Field id={`${id}-url`} label={t("Page", "页面")}>
         <TextInput
           id={`${id}-url`}
           autoFocus
@@ -307,35 +339,39 @@ function KeyPageForm({
       <div className="o-fld">
         <div className="o-fld-head">
           <span className="o-cx-label" aria-hidden>
-            Role
+            {t("Role", "用途")}
           </span>
         </div>
         <div className="o-cx-seg">
           <Seg
-            label="Page role"
+            label={t("Page role", "页面用途")}
             size="sm"
             value={draft.role}
             onChange={(role) => setDraft({ ...draft, role })}
             options={KEY_PAGE_ROLES.map((role) => ({
               value: role,
-              label: ROLE_LABELS[role],
+              label: t(ROLE_LABELS[role], ROLE_LABELS_ZH[role]),
             }))}
           />
         </div>
       </div>
       <div className="o-cx-form-grid">
-        <Field id={`${id}-topic`} label="Target topic" meta="Optional">
+        <Field
+          id={`${id}-topic`}
+          label={t("Target topic", "目标主题")}
+          meta="Optional"
+        >
           <TextInput
             id={`${id}-topic`}
             value={draft.topic}
             onChange={(event) =>
               setDraft({ ...draft, topic: event.target.value })
             }
-            placeholder="e.g. pricing plans"
+            placeholder={t("e.g. pricing plans", "例如：定价方案")}
             maxLength={200}
           />
         </Field>
-        <Field id={`${id}-notes`} label="Notes" meta="Optional">
+        <Field id={`${id}-notes`} label={t("Notes", "备注")} meta="Optional">
           <TextInput
             id={`${id}-notes`}
             value={draft.notes}

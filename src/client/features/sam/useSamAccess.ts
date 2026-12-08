@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "@/client/lib/locale";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getSamAccessSetupStatus } from "@/serverFunctions/samAccess";
@@ -22,6 +23,7 @@ type SamAccess =
     };
 
 export function useSamAccess(projectId: string): SamAccess {
+  const { t } = useLocale();
   // Hosted deployments always have OPENROUTER_API_KEY provisioned (the server
   // function short-circuits to enabled), so skip the round-trip entirely.
   const isHosted = isHostedClientAuthMode();
@@ -50,7 +52,10 @@ export function useSamAccess(projectId: string): SamAccess {
       (error
         ? getStandardErrorMessage(
             error,
-            "Could not load AI agent setup status.",
+            t(
+              "Could not load AI agent setup status.",
+              "无法加载 AI 智能体的配置状态。",
+            ),
           )
         : null),
     isRefetching,

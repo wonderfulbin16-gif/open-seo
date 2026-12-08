@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { InfoIcon } from "@phosphor-icons/react";
 
 /**
@@ -5,12 +6,15 @@ import { InfoIcon } from "@phosphor-icons/react";
  * carries. Only the person can update their skills, so the page says so.
  */
 export function OutdatedSkillsNote() {
+  const { t } = useLocale();
   return (
     <div className="o-rd-note" role="note">
       <InfoIcon aria-hidden />
       <span>
-        This report uses an older format because the OpenSEO skills that wrote
-        it are out of date.
+        {t(
+          "This report uses an older format because the OpenSEO skills that wrote it are out of date.",
+          "生成此报告时使用了较旧的 OpenSEO 技能，因此报告格式较旧。",
+        )}
       </span>
       <a
         className="o-btn o-btn-quiet o-sm"
@@ -18,7 +22,7 @@ export function OutdatedSkillsNote() {
         target="_blank"
         rel="noreferrer"
       >
-        Update skills
+        {t("Update skills", "更新技能")}
       </a>
     </div>
   );

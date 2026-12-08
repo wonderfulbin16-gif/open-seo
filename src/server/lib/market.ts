@@ -2,7 +2,7 @@ import { AppError } from "@/server/lib/errors";
 import {
   DEFAULT_LOCATION_CODE,
   getKeywordDataProvider,
-  getLanguageOptions,
+  getLabsLanguageOptions,
   isLanguageServedForLocation,
 } from "@/shared/keyword-locations";
 
@@ -34,10 +34,20 @@ export function assertLanguageForLocation(
   if (isLanguageServedForLocation(resolvedLocation, languageCode)) return;
   throw new AppError(
     "VALIDATION_ERROR",
-    `Language '${languageCode}' is not available for this location. Available: ${getLanguageOptions(
+    `Language '${languageCode}' is not available for this location. Available: ${getLabsLanguageOptions(
       resolvedLocation,
     )
       .map((option) => option.code)
       .join(", ")}.`,
   );
+}
+
+/** Keyword queries can use Google Ads for markets that Labs does not serve. */
+export function assertKeywordLanguageForLocation(
+  locationCode: number,
+  languageCode: string,
+) {
+  if (getKeywordDataProvider(locationCode, languageCode) !== "google_ads") {
+    assertLanguageForLocation(locationCode, languageCode);
+  }
 }

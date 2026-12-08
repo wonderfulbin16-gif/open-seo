@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -78,6 +79,7 @@ function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
 }
 
 function DetailLoading() {
+  const { t } = useLocale();
   return (
     <div className="sp-drawer-wait" aria-busy>
       <div className="sp-tiles sp-compact" aria-hidden>
@@ -92,7 +94,9 @@ function DetailLoading() {
       <div className="sp-chart-wrap">
         <div className="o-load-line sp-load-inline" role="status">
           <Spinner />
-          <span>Loading from Search Console</span>
+          <span>
+            {t("Loading from Search Console", "正在从 Search Console 加载")}
+          </span>
         </div>
         <span className="o-ghost sp-chart-ghost" />
       </div>
@@ -113,6 +117,7 @@ function DetailBody({
   isWeb: boolean;
   onOpenRelated: (selection: DetailSelection) => void;
 }) {
+  const { t } = useLocale();
   const query = useQuery(detailQueryOptions(projectId, selection, filterInput));
   const isQuery = selection.dimension === "query";
   const relatedDimension = isQuery ? "page" : "query";
@@ -143,7 +148,7 @@ function DetailBody({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again", "重试")}
           </button>
         </div>
       </div>
@@ -169,27 +174,36 @@ function DetailBody({
           <div className="sp-related-head">
             <h3 className="o-sub-title">
               {isQuery
-                ? "Pages ranking for this query"
-                : "Queries this page ranks for"}
+                ? t("Pages ranking for this query", "在此查询中获得排名的页面")
+                : t("Queries this page ranks for", "此页面获得排名的查询词")}
             </h3>
             {detail.related.length > 0 ? (
               <span className="o-hint">
-                Top {detail.related.length} by clicks
+                {t("Top", "前")} {detail.related.length} by clicks
               </span>
             ) : null}
           </div>
           {detail.related.length === 0 ? (
             <p className="sp-related-empty">
               {isQuery
-                ? "Google reported no pages for this query."
-                : "Google reported no queries for this page."}
+                ? t(
+                    "Google reported no pages for this query.",
+                    "Google 没有报告与此查询相关的页面。",
+                  )
+                : t(
+                    "Google reported no queries for this page.",
+                    "Google 没有报告与此页面相关的查询。",
+                  )}
             </p>
           ) : (
             <DataGrid
               label={
                 isQuery
-                  ? "Pages ranking for this query"
-                  : "Queries this page ranks for"
+                  ? t(
+                      "Pages ranking for this query",
+                      "在此查询中获得排名的页面",
+                    )
+                  : t("Queries this page ranks for", "此页面获得排名的查询词")
               }
               columns={relatedColumns(relatedDimension)}
               rows={detail.related}
@@ -212,6 +226,7 @@ function QueryActions({
   projectId: string;
   query: string;
 }) {
+  const { t } = useLocale();
   const save = useSaveQueriesAsKeywords(projectId);
   return (
     <footer className="sp-drawer-foot">
@@ -226,7 +241,7 @@ function QueryActions({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        Save as keyword
+        {t("Save as keyword", "保存为关键词")}
       </button>
       <TrackRankingsMenu
         projectId={projectId}
@@ -255,6 +270,7 @@ function DrawerContent({
   isWeb: boolean;
   periodLabel: string;
 }) {
+  const { t } = useLocale();
   const [trail, setTrail] = useState<DetailSelection[]>([]);
   const shown = trail.at(-1) ?? selection;
   const previous =
@@ -282,7 +298,8 @@ function DrawerContent({
             </button>
           ) : (
             <SheetDescription className="sp-eyebrow">
-              {isPage ? "Page" : "Query"} · {periodLabel}
+              {isPage ? t("Page", "页面") : t("Query", "查询词")} ·{" "}
+              {periodLabel}
             </SheetDescription>
           )}
           <SheetClose
@@ -290,7 +307,7 @@ function DrawerContent({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Close"
+                aria-label={t("Close", "关闭")}
               />
             }
           >
@@ -299,7 +316,7 @@ function DrawerContent({
         </div>
         {previous ? (
           <SheetDescription className="sp-eyebrow">
-            {isPage ? "Page" : "Query"} · {periodLabel}
+            {isPage ? t("Page", "页面") : t("Query", "查询词")} · {periodLabel}
           </SheetDescription>
         ) : null}
         <SheetTitle className="sp-drawer-title">

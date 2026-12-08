@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
 import { cleanKeywords } from "@/client/components/KeywordFields";
@@ -26,6 +27,7 @@ export function LocalKeywordsDialog({
   points: number;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const save = useMutation({
     mutationFn: (terms: string[]) =>
@@ -52,7 +54,11 @@ export function LocalKeywordsDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title={keywords.length ? "Edit keywords" : "Add keywords"}
+      title={
+        keywords.length
+          ? t("Edit keywords", "编辑关键词")
+          : t("Add keywords", "添加关键词")
+      }
       description="Each check searches every keyword at every point. Results for removed keywords are kept."
       onClose={onClose}
       busy={save.isPending}
@@ -75,7 +81,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           <button
             type="submit"
@@ -84,7 +90,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
-            Save keywords
+            {t("Save keywords", "保存关键词")}
           </button>
         </>
       }
@@ -94,7 +100,7 @@ export function LocalKeywordsDialog({
           <form.Field name="keywords">
             {(field) => (
               <KeywordList
-                label="Keywords to track"
+                label={t("Keywords to track", "要跟踪的关键词")}
                 placeholder="e.g. pizza delivery"
                 max={MAX_LOCAL_KEYWORDS}
                 maxLength={MAX_LOCAL_KEYWORD_LENGTH}

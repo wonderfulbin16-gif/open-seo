@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon, SparkleIcon } from "@phosphor-icons/react";
@@ -40,6 +41,7 @@ export function AiResearchSetupGate({
   projectId: string;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const setupOptions = aiResearchSetupQueryOptions(projectId);
   const setup = useQuery(setupOptions);
@@ -159,7 +161,7 @@ export function AiResearchSetupGate({
           <WebsiteResearchProgress
             missingOverview={data.missingOverview}
             missingCompetitors={data.missingCompetitors}
-            note="You can leave the page."
+            note={t("You can leave the page.", "你可以离开此页面。")}
           />
         </div>
       );
@@ -178,34 +180,53 @@ export function AiResearchSetupGate({
             id="ai-setup-title"
             className="text-(length:--o-t-lg) leading-7 font-semibold tracking-tight"
           >
-            See when AI recommends you
+            {t("See when AI recommends you", "了解 AI 在哪些情况下推荐你")}
           </h1>
           <p className="mt-2 text-(length:--o-t-md) leading-[22px] text-(--o-ink-2)">
-            We’ll research your brand, suggest the questions your customers ask
-            AI, and track which answers mention or cite you.
+            {t(
+              "We’ll research your brand, suggest the questions your customers ask AI, and track which answers mention or cite you.",
+              "我们会研究你的品牌，推荐客户可能向 AI 提出的问题，并跟踪哪些回答提及或引用了你。",
+            )}
           </p>
           {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (
             <div className="mt-5">
-              <InsufficientCreditsError title="We couldn’t set up AI visibility" />
+              <InsufficientCreditsError
+                title={t(
+                  "We couldn’t set up AI visibility",
+                  "无法完成 AI 可见性设置",
+                )}
+              />
             </div>
           ) : failed ? (
             <div className="o-error-strip av-error mt-5" role="alert">
               <WarningIcon aria-hidden />
               <span>
                 {unreadable
-                  ? "We couldn’t read this website. Its bot protection may be blocking us. Describe your business below and try again, or check the URL in project settings."
+                  ? t(
+                      "We couldn’t read this website. Its bot protection may be blocking us. Describe your business below and try again, or check the URL in project settings.",
+                      "无法读取此网站，可能是自动访问防护所致。请在下方描述你的业务后重试，或检查项目设置中的网址。",
+                    )
                   : !start.isError && data.failure === "subrequest_limit"
-                    ? "Setup needs more outgoing requests than Cloudflare Workers Free allows (50). Upgrade to Workers Paid or run the Docker edition, then try again."
+                    ? t(
+                        "Setup needs more outgoing requests than Cloudflare Workers Free allows (50). Upgrade to Workers Paid or run the Docker edition, then try again.",
+                        "设置所需的出站请求超过 Cloudflare Workers 免费套餐的 50 次上限。请升级到付费套餐，或改用 Docker 版后重试。",
+                      )
                     : isEveryAppClientAuthMode()
                       ? "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY (or TREG_API_TOKEN in place of DATAFORSEO_API_KEY). Then try again."
-                      : "We couldn’t finish setting up AI visibility. Try again."}
+                      : t(
+                          "We couldn’t finish setting up AI visibility. Try again.",
+                          "未能完成 AI 可见性设置，请重试。",
+                        )}
               </span>
             </div>
           ) : null}
           {unreadable && (
             <Field className="mt-5">
               <FieldLabel htmlFor="business-overview">
-                What you sell, who buys it, and where
+                {t(
+                  "What you sell, who buys it, and where",
+                  "你提供什么产品或服务、面向哪些客户、覆盖哪些地区",
+                )}
               </FieldLabel>
               <Textarea
                 id="business-overview"
@@ -216,7 +237,10 @@ export function AiResearchSetupGate({
               />
               {saveOverview.isError && (
                 <p className="text-sm text-(--o-bad)">
-                  We couldn’t save your description. Try again.
+                  {t(
+                    "We couldn’t save your description. Try again.",
+                    "未能保存你的描述，请重试。",
+                  )}
                 </p>
               )}
             </Field>
@@ -230,12 +254,18 @@ export function AiResearchSetupGate({
             }
           >
             {saveOverview.isPending ? <Spinner size="xs" /> : null}
-            {failed ? "Try again" : "Start research"}
+            {failed ? t("Try again", "重试") : t("Start research", "开始研究")}
           </button>
           <p className="mt-2.5 text-(length:--o-t-xs) leading-[18px] text-(--o-ink-2)">
             {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-              : "Research and a first run of your prompts use a small amount of usage credits."}
+              ? t(
+                  "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway.",
+                  "研究和首次运行提示词将使用 Every App 网关上的 DataForSEO 和 OpenRouter 密钥。",
+                )
+              : t(
+                  "Research and a first run of your prompts use a small amount of usage credits.",
+                  "研究和首次运行提示词会消耗少量积分。",
+                )}
           </p>
         </section>
       </div>

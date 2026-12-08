@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   useCallback,
   useEffect,
@@ -67,6 +68,7 @@ export function ReportDetailPage({
   full: boolean;
   onFullChange: (full: boolean) => void;
 }) {
+  const { t } = useLocale();
   // Share links need Better Auth accounts (see shareAccess.ts), so an Access
   // or no-auth self-hosted deployment keeps Export as its primary action
   // rather than a button the server refuses.
@@ -142,7 +144,9 @@ export function ReportDetailPage({
     return (
       <Frame
         projectId={projectId}
-        title={notFound ? "Report not found" : "Report"}
+        title={
+          notFound ? t("Report not found", "找不到报告") : t("Report", "报告")
+        }
       >
         <Panel>
           {/* A deleted report and another project's report are the same
@@ -151,24 +155,27 @@ export function ReportDetailPage({
           {notFound ? (
             <SectionMessage
               icon={FileXIcon}
-              title="This report isn't here"
+              title={t("This report isn't here", "找不到此报告")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"
                   to="/p/$projectId/reports"
                   params={{ projectId }}
                 >
-                  Back to reports
+                  {t("Back to reports", "返回报告")}
                 </Link>
               }
             >
-              It was deleted, or it belongs to a project you can't open.
+              {t(
+                "It was deleted, or it belongs to a project you can't open.",
+                "该报告可能已删除，或属于你无法访问的项目。",
+              )}
             </SectionMessage>
           ) : (
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the report"
+              title={t("Couldn't load the report", "无法加载报告")}
               actions={
                 <RetryButton
                   pending={reportQuery.isFetching}
@@ -178,7 +185,7 @@ export function ReportDetailPage({
             >
               {getStandardErrorMessage(
                 reportQuery.error,
-                "Something went wrong.",
+                t("Something went wrong.", "出现错误，请重试。"),
               )}
             </SectionMessage>
           )}
@@ -228,7 +235,7 @@ export function ReportDetailPage({
               ) : (
                 <LockIcon aria-hidden />
               )}
-              Share
+              {t("Share", "分享")}
             </button>
           ) : null}
           <button
@@ -239,12 +246,12 @@ export function ReportDetailPage({
             onClick={exportPdf}
           >
             <FileArrowDownIcon aria-hidden />
-            <span className="o-rd-label">Export PDF</span>
+            <span className="o-rd-label">{t("Export PDF", "导出 PDF")}</span>
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger
               className="o-btn o-btn-quiet o-icon-btn"
-              aria-label="Report actions"
+              aria-label={t("Report actions", "报告操作")}
             >
               <DotsThreeIcon aria-hidden />
             </DropdownMenuTrigger>
@@ -254,7 +261,7 @@ export function ReportDetailPage({
                 onClick={() => setShowDelete(true)}
               >
                 <TrashIcon />
-                Delete report
+                {t("Delete report", "删除报告")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -271,8 +278,8 @@ export function ReportDetailPage({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label="Full screen"
-            title="Full screen (F)"
+            aria-label={t("Full screen", "全屏")}
+            title={t("Full screen (F)", "全屏（F）")}
             onClick={() => onFullChange(true)}
           >
             <ArrowsOutIcon aria-hidden />
@@ -282,8 +289,8 @@ export function ReportDetailPage({
             href={`/r/${report.id}`}
             target="_blank"
             rel="noreferrer"
-            aria-label="Open in a new tab"
-            title="Open in a new tab"
+            aria-label={t("Open in a new tab", "在新标签页打开")}
+            title={t("Open in a new tab", "在新标签页打开")}
           >
             <ArrowSquareOutIcon aria-hidden />
           </a>
@@ -292,10 +299,10 @@ export function ReportDetailPage({
           <div className="o-error-strip" role="alert">
             <WarningIcon aria-hidden />
             <span>
-              Couldn't refresh this report.{" "}
+              {t("Couldn't refresh this report.", "无法刷新此报告。")}{" "}
               {getStandardErrorMessage(
                 reportQuery.error,
-                "Something went wrong.",
+                t("Something went wrong.", "出现错误，请重试。"),
               )}
             </span>
             <RetryButton
@@ -368,41 +375,46 @@ function ReportMeta({
   report: ReportListItem;
   onShare?: () => void;
 }) {
+  const { locale, t } = useLocale();
   const kind = reportKind(report);
   return (
     <dl className="o-rd-meta">
       <div>
-        <dt className="o-sr">Type</dt>
+        <dt className="o-sr">{t("Type", "类型")}</dt>
         <dd className="o-rp-kind">
           {kind?.template ? <LayoutIcon aria-hidden /> : null}
-          {kind?.label ?? "No type"}
+          {kind?.label ?? t("No type", "未分类")}
         </dd>
       </div>
       <div>
-        <dt>By</dt>
+        <dt>{t("By", "作者")}</dt>
         <dd>{formatCreatedBy(report)}</dd>
       </div>
       <div>
-        <dt className="o-sr">Updated</dt>
+        <dt className="o-sr">{t("Updated", "更新时间")}</dt>
         <dd>
-          <time dateTime={report.updatedAt} title={fullDate(report.updatedAt)}>
-            Updated {formatRelativeTime(report.updatedAt)}
+          <time
+            dateTime={report.updatedAt}
+            title={fullDate(report.updatedAt, locale)}
+          >
+            {t("Updated", "更新时间")}{" "}
+            {formatRelativeTime(report.updatedAt, locale)}
           </time>
         </dd>
       </div>
       {report.shareToken ? (
         <div>
-          <dt className="o-sr">Sharing</dt>
+          <dt className="o-sr">{t("Sharing", "分享设置")}</dt>
           <dd>
             {onShare ? (
               <button type="button" className="o-rp-public" onClick={onShare}>
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("Public link", "公开链接")}
               </button>
             ) : (
               <span className="o-rp-public">
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("Public link", "公开链接")}
               </span>
             )}
           </dd>

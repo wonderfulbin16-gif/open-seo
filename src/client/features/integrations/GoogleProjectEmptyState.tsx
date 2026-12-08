@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
@@ -26,16 +27,23 @@ export function GoogleProjectEmptyState({
   onLink: () => void;
   children?: ReactNode;
 }) {
+  const { t } = useLocale();
   const description = hasGrant
-    ? `Choose a ${name} property to finish connecting this project.`
-    : `Connect ${name} to see this project’s data.`;
+    ? t(
+        `Choose a ${name} property to finish connecting this project.`,
+        `选择一个 ${name} 资源，完成此项目的连接。`,
+      )
+    : t(
+        `Connect ${name} to see this project’s data.`,
+        `连接 ${name} 后即可查看此项目的数据。`,
+      );
   const label = disabled
-    ? "Opening Google…"
+    ? t("Opening Google…", "正在打开 Google…")
     : canManage
       ? hasGrant
-        ? "Choose property"
-        : "Connect"
-      : "Manage Google accounts";
+        ? t("Choose property", "选择资源")
+        : t("Connect", "连接")
+      : t("Manage Google accounts", "管理 Google 账号");
   const canAct = canManage || hasGrant;
   const onClick = hasGrant ? onChoose : onLink;
   const showGlyph = !disabled && !hasGrant;

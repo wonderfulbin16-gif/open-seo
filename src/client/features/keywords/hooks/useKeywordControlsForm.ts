@@ -19,6 +19,7 @@ type UseKeywordControlsFormInput = {
   resultLimit: ResultLimit;
   keywordMode: KeywordMode;
   clickstream: boolean;
+  marketLanguage: (locationCode: number) => string | undefined;
 };
 
 export type KeywordControlsValues = {
@@ -34,6 +35,7 @@ function getKeywordSearchValidationErrors(
   value: KeywordControlsValues,
   shouldValidateUntouchedField: boolean,
   validateEmptyKeyword: boolean,
+  languageCode?: string,
 ) {
   const keywords = parseKeywordInput(value.keyword);
 
@@ -57,7 +59,9 @@ function getKeywordSearchValidationErrors(
   }
 
   const wildcardError = keywords
-    .map((keyword) => keywordWildcardError(keyword, value.locationCode))
+    .map((keyword) =>
+      keywordWildcardError(keyword, value.locationCode, languageCode),
+    )
     .find(Boolean);
   if (wildcardError) {
     return createFormValidationErrors({ fields: { keyword: wildcardError } });
@@ -85,9 +89,15 @@ export function useKeywordControlsForm(
           value,
           shouldValidateFieldOnChange(formApi, "keyword"),
           false,
+          input.marketLanguage(value.locationCode),
         ),
       onSubmit: ({ value }) =>
-        getKeywordSearchValidationErrors(value, true, true),
+        getKeywordSearchValidationErrors(
+          value,
+          true,
+          true,
+          input.marketLanguage(value.locationCode),
+        ),
     },
     onSubmit: ({ value }) => {
       onSubmit(value);

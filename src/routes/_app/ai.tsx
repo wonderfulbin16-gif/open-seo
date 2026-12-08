@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
@@ -25,33 +26,66 @@ const DOCS_URL = "https://openseo.so/docs/agent-setup";
 
 const COACH_DOCS_URL = "https://openseo.so/docs/skills/seo-coach";
 const SKILLS = [
-  ["seo-coach", "Explains where you stand and picks your next step."],
+  [
+    "seo-coach",
+    "Explains where you stand and picks your next step.",
+    "了解当前表现并选择下一步。",
+  ],
   [
     "seo-project-setup",
     "Saves your goals, competitors, and key pages as shared context.",
+    "将目标、竞争对手和重点页面保存为共享上下文。",
   ],
   [
     "seo-audit",
     "One-page site audit built around a single do-this-week action.",
+    "生成单页网站审计报告，给出一项本周可执行的改进。",
   ],
   [
     "ai-visibility-audit",
     "Finds the few changes most likely to get you cited in AI answers.",
+    "找出最有可能让你在 AI 回答中获得引用的改进。",
   ],
   [
     "ai-prompt-research",
     "Finds what people ask ChatGPT about your market and who gets cited.",
+    "发现人们就你的市场向 ChatGPT 提出的常见问题，以及回答引用了谁。",
   ],
-  ["keyword-research", "Finds keyword opportunities from a few seed topics."],
-  ["keyword-clustering", "Groups keywords by intent and maps them to pages."],
-  ["competitive-landscape", "Maps who wins in your market and why."],
+  [
+    "keyword-research",
+    "Finds keyword opportunities from a few seed topics.",
+    "根据几个种子主题查找关键词机会。",
+  ],
+  [
+    "keyword-clustering",
+    "Groups keywords by intent and maps them to pages.",
+    "按搜索意图给关键词分组，并将分组映射到页面。",
+  ],
+  [
+    "competitive-landscape",
+    "Maps who wins in your market and why.",
+    "了解市场领先者及其领先原因。",
+  ],
   [
     "competitor-analysis",
     "Studies one competitor's keywords, content, and backlinks.",
+    "研究一个竞争对手的关键词、内容和外链。",
   ],
-  ["link-prospecting", "Finds link prospects and drafts outreach."],
-  ["local-seo", "Audits a Google Business Profile and Maps visibility."],
-  ["seo-report", "Saves any of the above as a report on your Reports page."],
+  [
+    "link-prospecting",
+    "Finds link prospects and drafts outreach.",
+    "查找潜在外链来源并撰写联系草稿。",
+  ],
+  [
+    "local-seo",
+    "Audits a Google Business Profile and Maps visibility.",
+    "审计 Google 商家信息及其在地图上的可见性。",
+  ],
+  [
+    "seo-report",
+    "Saves any of the above as a report on your Reports page.",
+    "将以上任何一项结果保存到报告页面。",
+  ],
 ];
 
 const aiSearchSchema = z.object({
@@ -68,14 +102,18 @@ export const Route = createFileRoute("/_app/ai")({
 const everyApp = getClientAuthMode() === "everyapp";
 
 function AiPage() {
+  const { t } = useLocale();
   const { tab = "setup" } = Route.useSearch();
 
   return (
     <WorkspacePage
-      title="Agent setup"
-      description="The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything."
+      title={t("Agent setup", "AI 助手设置")}
+      description={t(
+        "The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything.",
+        "可以在常用的 AI 助手中使用 OpenSEO。完成一次设置后，即可向助手提问。",
+      )}
       nav={
-        <NavSeg label="Agent setup sections">
+        <NavSeg label={t("Agent setup sections", "AI 助手设置栏目")}>
           <Link
             to="/ai"
             search={{}}
@@ -83,7 +121,7 @@ function AiPage() {
             activeOptions={{ exact: true, includeSearch: true }}
             activeProps={navLinkActive}
           >
-            Set up your agent
+            {t("Set up your agent", "设置 AI 助手")}
           </Link>
           <Link
             to="/ai"
@@ -92,7 +130,7 @@ function AiPage() {
             activeOptions={{ exact: true, includeSearch: true }}
             activeProps={navLinkActive}
           >
-            Skills
+            {t("Skills", "技能")}
           </Link>
         </NavSeg>
       }
@@ -109,9 +147,10 @@ function AiPage() {
 }
 
 function CoachTip() {
+  const { t } = useLocale();
   return (
     <p className="o-ws-foot-note">
-      Once connected, ask your agent to use{" "}
+      {t("Once connected, ask your agent to use", "连接后，请让 AI 助手使用")}{" "}
       <a
         href={COACH_DOCS_URL}
         target="_blank"
@@ -120,20 +159,24 @@ function CoachTip() {
       >
         SEO Coach
       </a>{" "}
-      to help you choose what to do next.
+      {t("to help you choose what to do next.", "来确定下一步。")}
     </p>
   );
 }
 
 function AgentSetup() {
+  const { t } = useLocale();
   const origin = window.location.origin;
   const mcpUrl = `${origin}/mcp`;
   const prompt = getAgentSetupPrompt(origin);
   return (
     <>
       <Section
-        title="Connect your agent"
-        description="Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps."
+        title={t("Connect your agent", "连接 AI 助手")}
+        description={t(
+          "Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps.",
+          "将设置提示词粘贴到 AI 助手，连接 OpenSEO 并安装 SEO 技能。需要手动操作时，助手会引导你完成。",
+        )}
         footer={<CoachTip />}
       >
         <div className="o-ws-agent-setup">
@@ -143,8 +186,8 @@ function AgentSetup() {
               variant="primary"
               size="lg"
               value={prompt}
-              label="Copy setup prompt"
-              successMessage="Setup prompt copied"
+              label={t("Copy setup prompt", "复制设置提示词")}
+              successMessage={t("Setup prompt copied", "已复制设置提示词")}
               onCopy={() => captureClientEvent("mcp:setup_prompt_copy")}
             />
             <a
@@ -153,7 +196,7 @@ function AgentSetup() {
               rel="noreferrer"
               className="o-btn o-btn-quiet"
             >
-              Setup instructions
+              {t("Setup instructions", "设置说明")}
               <ArrowUpRightIcon aria-hidden />
             </a>
           </div>
@@ -161,15 +204,18 @@ function AgentSetup() {
       </Section>
 
       <Section
-        title="Update your skills"
-        description="Already connected? Paste the update prompt into your agent to get the latest OpenSEO skills while preserving your connection settings and personal edits."
+        title={t("Update your skills", "更新技能")}
+        description={t(
+          "Already connected? Paste the update prompt into your agent to get the latest OpenSEO skills while preserving your connection settings and personal edits.",
+          "已经连接？将更新提示词粘贴到 AI 助手，获取最新的 OpenSEO 技能，连接设置和个人修改会保留。",
+        )}
       >
         <div className="o-ws-agent-actions o-ws-agent-update">
           <CopyButton
             size="md"
             value={agentUpdatePrompt}
-            label="Copy update prompt"
-            successMessage="Update prompt copied"
+            label={t("Copy update prompt", "复制更新提示词")}
+            successMessage={t("Update prompt copied", "已复制更新提示词")}
             onCopy={() => captureClientEvent("mcp:update_prompt_copy")}
           />
           <a
@@ -178,20 +224,20 @@ function AgentSetup() {
             rel="noreferrer"
             className="o-btn o-btn-quiet"
           >
-            Update instructions
+            {t("Update instructions", "更新说明")}
             <ArrowUpRightIcon aria-hidden />
           </a>
         </div>
       </Section>
 
-      <Section title="Connection details">
-        <Row label="MCP server URL">
+      <Section title={t("Connection details", "连接详情")}>
+        <Row label={t("MCP server URL", "MCP 服务器网址")}>
           <div className="o-ws-url">
             <code>{mcpUrl}</code>
             <CopyButton
               value={mcpUrl}
-              successMessage="MCP URL copied"
-              label="Copy MCP URL"
+              successMessage={t("MCP URL copied", "已复制 MCP 网址")}
+              label={t("Copy MCP URL", "复制 MCP 网址")}
               variant="quiet"
               iconOnly
               onCopy={() => captureClientEvent("mcp:setup_url_copy")}
@@ -201,16 +247,16 @@ function AgentSetup() {
         {getClientAuthMode() === "cloudflare_access" ? (
           <div className="o-ws-row-note">
             <Note>
-              This instance is behind Cloudflare Access, so MCP clients connect
-              through Managed OAuth on your Access application. If a client gets
-              a login page instead of connecting, check that Managed OAuth is
-              on.{" "}
+              {t(
+                "This instance is behind Cloudflare Access, so MCP clients connect through Managed OAuth on your Access application. If a client gets a login page instead of connecting, check that Managed OAuth is on.",
+                "此实例受 Cloudflare Access 保护。MCP 客户端通过 Access 应用的托管 OAuth 连接。如果客户端无法连接且收到登录页面，请检查托管 OAuth 是否启用。",
+              )}{" "}
               <a
                 href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#through-cloudflare-access"
                 target="_blank"
                 rel="noreferrer"
               >
-                Setup guide
+                {t("Setup guide", "设置指南")}
               </a>
             </Note>
           </div>
@@ -221,26 +267,32 @@ function AgentSetup() {
 }
 
 function SkillsList() {
+  const { t } = useLocale();
   return (
     <Section
-      title="Skills"
+      title={t("Skills", "技能")}
       count={SKILLS.length}
       description={
         <>
           {everyApp ? (
             <>
-              Install them with <code>npx skills add every-app/open-seo</code>.
+              {t("Install them with", "运行以下命令安装技能：")}{" "}
+              <code>npx skills add every-app/open-seo</code>
+              {t(".", "。")}
             </>
           ) : (
-            "The setup prompt installs these."
+            t("The setup prompt installs these.", "设置提示词会安装这些技能。")
           )}{" "}
-          Run one by name when you want a full report instead of a quick answer.
+          {t(
+            "Run one by name when you want a full report instead of a quick answer.",
+            "需要完整报告时，可通过名称运行相应技能。",
+          )}
         </>
       }
       flush
     >
       <ul className="o-ws-skills">
-        {SKILLS.map(([name, blurb]) => (
+        {SKILLS.map(([name, blurb, chineseBlurb]) => (
           <li key={name}>
             <a
               href={`https://openseo.so/docs/skills/${name}`}
@@ -248,7 +300,7 @@ function SkillsList() {
               rel="noreferrer"
             >
               <code>/{name}</code>
-              <span>{blurb}</span>
+              <span>{t(blurb, chineseBlurb)}</span>
               <ArrowUpRightIcon aria-hidden />
             </a>
           </li>
@@ -266,21 +318,28 @@ const EVERY_APP_SKILLS_COMMAND = "npx skills add every-app/open-seo";
  * install on their own.
  */
 function EveryAppAgentSetup() {
+  const { t } = useLocale();
   const gatewayUrl = useQuery(everyAppAccountQueryOptions()).data?.gatewayUrl;
   return (
     <>
       <Section
-        title="Connect your agent to Every App"
-        description="Every App has one address for your agent, and it covers OpenSEO and your other apps. Connect it once."
+        title={t(
+          "Connect your agent to Every App",
+          "将 AI 助手连接到 Every App",
+        )}
+        description={t(
+          "Every App has one address for your agent, and it covers OpenSEO and your other apps. Connect it once.",
+          "一个 Every App 地址即可将 AI 助手连接到 OpenSEO 和你的其他应用，只需连接一次。",
+        )}
       >
         {gatewayUrl ? (
-          <Row label="MCP server URL">
+          <Row label={t("MCP server URL", "MCP 服务器网址")}>
             <div className="o-ws-url">
               <code>{gatewayUrl}/mcp</code>
               <CopyButton
                 value={`${gatewayUrl}/mcp`}
-                successMessage="MCP URL copied"
-                label="Copy MCP URL"
+                successMessage={t("MCP URL copied", "已复制 MCP 网址")}
+                label={t("Copy MCP URL", "复制 MCP 网址")}
                 variant="quiet"
                 iconOnly
               />
@@ -290,17 +349,20 @@ function EveryAppAgentSetup() {
       </Section>
 
       <Section
-        title="Install the SEO skills"
-        description="Run this in a terminal to add OpenSEO's skills to your agent. They use OpenSEO through your Every App connection."
+        title={t("Install the SEO skills", "安装 SEO 技能")}
+        description={t(
+          "Run this in a terminal to add OpenSEO's skills to your agent. They use OpenSEO through your Every App connection.",
+          "在终端运行此命令，为 AI 助手安装 OpenSEO 技能。这些技能通过 Every App 连接使用 OpenSEO。",
+        )}
         footer={<CoachTip />}
       >
-        <Row label="Command">
+        <Row label={t("Command", "命令")}>
           <div className="o-ws-url">
             <code>{EVERY_APP_SKILLS_COMMAND}</code>
             <CopyButton
               value={EVERY_APP_SKILLS_COMMAND}
-              successMessage="Command copied"
-              label="Copy command"
+              successMessage={t("Command copied", "已复制命令")}
+              label={t("Copy command", "复制命令")}
               variant="quiet"
               iconOnly
             />

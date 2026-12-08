@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import { ExportMenu, fmtInt, Seg } from "@/client/components/optic";
 import type { SearchPerformanceTab } from "@/types/schemas/search-performance";
@@ -53,6 +54,7 @@ export function Results({
   onExport: (format: ExportFormat) => void;
   exporting: boolean;
 }) {
+  const { t } = useLocale();
   const opportunities = report.strikingDistance;
   const panelRef = useRef<HTMLElement>(null);
   // A new page starts at its first row: bring the table's head back into
@@ -87,14 +89,14 @@ export function Results({
       <header className="o-res-head">
         <h2 className="o-sr" id="sp-results-title">
           {tab === "striking"
-            ? "Opportunities"
+            ? t("Opportunities", "优化机会")
             : tab === "queries"
-              ? "Queries"
-              : "Pages"}
+              ? t("Queries", "查询词")
+              : t("Pages", "页面")}
         </h2>
         {isWeb ? (
           <Seg
-            label="Table"
+            label={t("Table", "表格")}
             value={tab}
             onChange={onTab}
             options={[
@@ -102,20 +104,20 @@ export function Results({
                 value: "striking",
                 label: (
                   <span className="sp-tab-label">
-                    Opportunities
+                    {t("Opportunities", "优化机会")}
                     <span className="sp-tab-n">
                       {fmtInt(opportunities.length)}
                     </span>
                   </span>
                 ),
               },
-              { value: "queries", label: "Queries" },
-              { value: "pages", label: "Pages" },
+              { value: "queries", label: t("Queries", "查询词") },
+              { value: "pages", label: t("Pages", "页面") },
             ]}
           />
         ) : (
           <span className="o-panel-title" aria-hidden>
-            Pages
+            {t("Pages", "页面")}
           </span>
         )}
         <span className="o-grow" />

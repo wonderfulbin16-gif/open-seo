@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -33,13 +34,14 @@ export function CheckMeter({
   data: TrackerData;
   checkId: string;
 }) {
+  const { t } = useLocale();
   const { estimate, scans } = data;
   const done = scans
     .filter((scan) => scan.checkId === checkId)
     .reduce((total, scan) => total + (scan.summary?.completed ?? 0), 0);
   return (
     <JobMeter
-      label="Checking"
+      label={t("Checking", "正在检查")}
       done={done}
       total={estimate.searches}
       unit="searches"
@@ -60,6 +62,7 @@ export function CheckDialog({
   onClose: () => void;
   onStarted: () => void;
 }) {
+  const { t } = useLocale();
   const { tracker, estimate } = data;
   const queryClient = useQueryClient();
   // One id per dialog, so a double click can't start two checks.
@@ -106,7 +109,7 @@ export function CheckDialog({
             disabled={start.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           {outOfCredits ? (
             <GetCreditsButton />
@@ -122,7 +125,7 @@ export function CheckDialog({
               ) : (
                 <PlayIcon aria-hidden />
               )}
-              Run check
+              {t("Run check", "运行检查")}
             </button>
           )}
         </>
@@ -130,7 +133,7 @@ export function CheckDialog({
     >
       <dl className="o-ls-sum">
         <div>
-          <dt>Searches</dt>
+          <dt>{t("Searches", "搜索次数")}</dt>
           <dd className="o-tnum">
             {estimate.keywords} keywords × {estimate.points} points ={" "}
             <b>{estimate.searches.toLocaleString()}</b>

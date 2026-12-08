@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CalendarDotsIcon, PauseIcon } from "@phosphor-icons/react";
 import type { AiTracker } from "@/shared/ai-visibility";
 import { scheduleLabel } from "@/shared/rank-tracking";
@@ -17,9 +18,10 @@ export function TrackingScheduleSummary({
   onSchedule: () => void;
   onPause: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">Schedule</h3>
+      <h3 className="text-sm font-semibold">{t("Schedule", "检查计划")}</h3>
       {tracker.enabled ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--o-r-ctl) bg-(--o-fill) px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--o-line)]">
           <p className="text-sm">
@@ -37,7 +39,7 @@ export function TrackingScheduleSummary({
               onClick={onPause}
             >
               <PauseIcon aria-hidden />
-              Pause
+              {t("Pause", "暂停")}
             </button>
             <button
               type="button"
@@ -46,14 +48,17 @@ export function TrackingScheduleSummary({
               onClick={onSchedule}
             >
               <CalendarDotsIcon aria-hidden />
-              Change schedule
+              {t("Change schedule", "更改运行计划")}
             </button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--o-r-ctl) bg-(--o-fill) px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--o-line)]">
           <p className="text-sm text-(--o-ink-2)">
-            Not scheduled. Prompts run only when you use Run now.
+            {t(
+              "Not scheduled. Prompts run only when you use Run now.",
+              "尚未设置计划。点击「立即运行」才会运行提示词。",
+            )}
           </p>
           <button
             type="button"
@@ -62,7 +67,7 @@ export function TrackingScheduleSummary({
             onClick={onSchedule}
           >
             <CalendarDotsIcon aria-hidden />
-            Schedule tracking
+            {t("Schedule tracking", "设置跟踪计划")}
           </button>
         </div>
       )}

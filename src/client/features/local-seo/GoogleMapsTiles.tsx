@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DomEvent, type Map } from "leaflet";
@@ -26,6 +27,7 @@ function readViewport(map: Map): GoogleMapsViewport {
  * stay where they are over a plain field, with a note saying why.
  */
 export function GoogleMapsTiles({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const map = useMap();
   const note = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => readViewport(map));
@@ -54,17 +56,21 @@ export function GoogleMapsTiles({ projectId }: { projectId: string }) {
         ref={note}
         className="o-ls-map-note"
         role="status"
-        title="Google Maps tiles couldn't load. Check the map key's access and quota."
+        title={t(
+          "Google Maps tiles couldn't load. Check the map key's access and quota.",
+          "无法加载 Google 地图。请检查地图密钥的访问权限和配额。",
+        )}
       >
         <MapPinIcon aria-hidden />
         <span>
-          <b>Map unavailable</b> Google Maps tiles couldn't load.
+          <b>{t("Map unavailable", "地图不可用")}</b>{" "}
+          {t("Google Maps tiles couldn't load.", "无法加载 Google 地图。")}
         </span>
         <button
           type="button"
           className="o-ls-x"
-          aria-label="Try loading the map again"
-          title="Try again"
+          aria-label={t("Try loading the map again", "重新加载地图")}
+          title={t("Try again", "重试")}
           disabled={copyright.isFetching}
           onClick={() => void copyright.refetch()}
         >

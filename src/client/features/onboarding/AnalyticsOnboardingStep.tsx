@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -23,6 +24,7 @@ export function AnalyticsOnboardingStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const { t } = useLocale();
   const choices = usePrivacyChoices();
   const { data: session, refetch } = useSession();
   // Unset until the user flips a switch.
@@ -62,39 +64,51 @@ export function AnalyticsOnboardingStep({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="o-ob-title">Help make OpenSEO better</h1>
+        <h1 className="o-ob-title">
+          {t("Help make OpenSEO better", "帮助改进 OpenSEO")}
+        </h1>
         <p className="o-ob-lede">
           You can change these anytime in Settings. See our{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-            Privacy Policy
+            {t("Privacy Policy", "隐私政策")}
           </a>
           .
         </p>
       </div>
       <div className="o-ob-setting">
         <div>
-          <p className="o-ob-setting-label">Usage analytics</p>
+          <p className="o-ob-setting-label">
+            {t("Usage analytics", "使用情况分析")}
+          </p>
           <p className="o-ob-setting-desc">
-            Share usage analytics and session replays to help improve OpenSEO.
+            {t(
+              "Share usage analytics and session replays to help improve OpenSEO.",
+              "共享使用情况分析数据和会话回放，帮助改进 OpenSEO。",
+            )}
           </p>
         </div>
         <Switch
           checked={analyticsOn}
           onCheckedChange={setAnalytics}
-          aria-label="Share usage analytics"
+          aria-label={t("Share usage analytics", "共享使用情况分析数据")}
         />
       </div>
       <div className="o-ob-setting">
         <div>
-          <p className="o-ob-setting-label">Product updates</p>
+          <p className="o-ob-setting-label">
+            {t("Product updates", "产品更新")}
+          </p>
           <p className="o-ob-setting-desc">
-            Occasional emails about new features and tips. Unsubscribe anytime.
+            {t(
+              "Occasional emails about new features and tips. Unsubscribe anytime.",
+              "偶尔发送新功能和使用技巧邮件，可随时退订。",
+            )}
           </p>
         </div>
         <Switch
           checked={productUpdatesOn}
           onCheckedChange={setProductUpdates}
-          aria-label="Get product update emails"
+          aria-label={t("Get product update emails", "接收产品更新邮件")}
         />
       </div>
       <WizardFooter
@@ -110,7 +124,7 @@ export function AnalyticsOnboardingStep({
               })
             }
           >
-            Continue
+            {t("Continue", "继续")}
             <ArrowRightIcon aria-hidden />
           </Btn>
         }

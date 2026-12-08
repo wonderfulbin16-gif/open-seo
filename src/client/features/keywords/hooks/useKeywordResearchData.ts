@@ -22,6 +22,7 @@ type KeywordResearchRequestInput = {
   projectId: string;
   keywordInput: string;
   locationCode: number | undefined;
+  languageCode?: string;
   locationName: string | undefined;
   resultLimit: ResultLimit;
   mode: KeywordMode;
@@ -31,6 +32,7 @@ type KeywordResearchRequestInput = {
 
 type KeywordResearchQueryInput = KeywordResearchRequestInput & {
   displayedLocationCode: number;
+  marketReady: boolean;
 };
 
 type KeywordResearchRequest = {
@@ -38,6 +40,7 @@ type KeywordResearchRequest = {
   keywords: string[];
   seedKeyword: string;
   locationCode: number | undefined;
+  languageCode?: string;
   locationName: string | undefined;
   resultLimit: ResultLimit;
   mode: KeywordMode;
@@ -59,6 +62,7 @@ export function buildKeywordResearchRequest(
     keywords,
     seedKeyword,
     locationCode: input.locationCode,
+    languageCode: input.languageCode,
     locationName: input.locationName,
     resultLimit: input.resultLimit,
     mode: input.mode,
@@ -76,6 +80,7 @@ export function buildKeywordResearchQueryKey(
         request.projectId,
         request.keywords,
         request.locationCode,
+        request.languageCode,
         request.locationName,
         request.resultLimit,
         request.mode,
@@ -110,6 +115,7 @@ export function useKeywordResearchData(
     displayedLocationCode,
     keywordInput,
     locationCode,
+    languageCode,
     locationName,
     mode,
     projectId,
@@ -120,6 +126,7 @@ export function useKeywordResearchData(
       buildKeywordResearchRequest({
         keywordInput,
         locationCode,
+        languageCode,
         locationName,
         mode,
         projectId,
@@ -132,6 +139,7 @@ export function useKeywordResearchData(
       groupKeywords,
       keywordInput,
       locationCode,
+      languageCode,
       locationName,
       mode,
       projectId,
@@ -153,7 +161,9 @@ export function useKeywordResearchData(
 
       return keywordResearchQueryFn(request);
     },
-    enabled: request !== null,
+    // Waiting for the persisted market avoids starting a paid request twice
+    // as its language arrives and changes the query key.
+    enabled: request !== null && input.marketReady,
     staleTime: KEYWORD_RESEARCH_STALE_TIME_MS,
     gcTime: KEYWORD_RESEARCH_STALE_TIME_MS,
     retry: false,

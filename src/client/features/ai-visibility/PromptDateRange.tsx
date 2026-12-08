@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Seg } from "@/client/components/optic";
 
 export enum PromptRange {
@@ -58,10 +59,11 @@ export function PromptDateRange({
   value: PromptPeriod;
   onChange: (period: PromptPeriod) => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="av-range">
       <Seg
-        label="Period"
+        label={t("Period", "时段")}
         size="sm"
         value={value.preset}
         onChange={(preset) =>
@@ -72,11 +74,11 @@ export function PromptDateRange({
           )
         }
         options={[
-          { value: PromptRange.Last7, label: "7 days" },
-          { value: PromptRange.Last28, label: "28 days" },
-          { value: PromptRange.Last90, label: "90 days" },
-          { value: PromptRange.All, label: "All" },
-          { value: PromptRange.Custom, label: "Custom" },
+          { value: PromptRange.Last7, label: t("7 days", "7 天") },
+          { value: PromptRange.Last28, label: t("28 days", "28 天") },
+          { value: PromptRange.Last90, label: t("90 days", "90 天") },
+          { value: PromptRange.All, label: t("All", "全部") },
+          { value: PromptRange.Custom, label: t("Custom", "自定义") },
         ]}
       />
       {value.preset === PromptRange.Custom ? (
@@ -84,7 +86,7 @@ export function PromptDateRange({
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period start date"
+              aria-label={t("Period start date", "开始日期")}
               value={value.start}
               max={value.end || undefined}
               aria-invalid={!periodIsValid(value) || undefined}
@@ -97,7 +99,7 @@ export function PromptDateRange({
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period end date"
+              aria-label={t("Period end date", "结束日期")}
               value={value.end}
               min={value.start || undefined}
               aria-invalid={!periodIsValid(value) || undefined}

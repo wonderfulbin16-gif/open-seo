@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -98,6 +99,7 @@ export function WhatMoved({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const { t } = useLocale();
   const [picked, setPicked] =
     useState<SearchPerformanceTableDimension>("query");
   const dimension = isWeb ? picked : "page";
@@ -119,7 +121,9 @@ export function WhatMoved({
         ) : (
           <TrendDownIcon aria-hidden />
         )}
-        {kind === "gained" ? "Gained clicks" : "Lost clicks"}
+        {kind === "gained"
+          ? t("Gained clicks", "点击次数增加")
+          : t("Lost clicks", "点击次数减少")}
       </h3>
       {rows === null ? (
         <div className="o-tbl o-skeleton" aria-hidden>
@@ -139,7 +143,7 @@ export function WhatMoved({
         </div>
       ) : rows.length === 0 ? (
         <p className="sp-moved-empty">
-          No {noun} {kind === "gained" ? "gained" : "lost"} clicks.
+          {t("No", "否")} {noun} {kind === "gained" ? "gained" : "lost"} clicks.
         </p>
       ) : (
         <DataGrid
@@ -163,19 +167,21 @@ export function WhatMoved({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="sp-moved-title">
-          What moved
+          {t("What moved", "变化情况")}
           <span className="o-count">vs {comparedWith}</span>
         </h2>
         <span className="o-grow" />
-        {query.isFetching && changes ? <Spinner label="Updating" /> : null}
+        {query.isFetching && changes ? (
+          <Spinner label={t("Updating", "正在更新")} />
+        ) : null}
         {isWeb ? (
           <Seg
-            label="Show queries or pages"
+            label={t("Show queries or pages", "显示查询词或页面")}
             value={picked}
             onChange={setPicked}
             options={[
-              { value: "query", label: "Queries" },
-              { value: "page", label: "Pages" },
+              { value: "query", label: t("Queries", "查询词") },
+              { value: "page", label: t("Pages", "页面") },
             ]}
           />
         ) : null}
@@ -197,7 +203,7 @@ export function WhatMoved({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again", "重试")}
           </button>
         </div>
       ) : query.data && !query.data.connected ? null : (

@@ -9,7 +9,7 @@ import { ProjectRepository } from "@/server/features/projects/repositories/Proje
 import { normalizeBacklinksTarget } from "@/server/lib/dataforseoBacklinksTarget";
 import { isUniqueViolation } from "@/db/isUniqueViolation";
 import { AppError } from "@/server/lib/errors";
-import { assertLanguageForLocation } from "@/server/lib/market";
+import { assertKeywordLanguageForLocation } from "@/server/lib/market";
 import { getLanguageCode } from "@/shared/keyword-locations";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { usesBetterAuthServer } from "@/server/lib/runtime-env";
@@ -51,7 +51,7 @@ function resolveMarketInput(input: {
   if (input.locationCode == null) return undefined;
   const locationCode = input.locationCode;
   const languageCode = input.languageCode ?? getLanguageCode(locationCode);
-  assertLanguageForLocation(locationCode, languageCode);
+  assertKeywordLanguageForLocation(locationCode, languageCode);
   return { locationCode, languageCode };
 }
 
@@ -255,7 +255,7 @@ export async function setProjectWebsite(
 ) {
   const domain = normalizeProjectDomain(input.domain);
   if (!domain) throw new AppError("VALIDATION_ERROR", "Enter a valid domain.");
-  assertLanguageForLocation(input.locationCode, input.languageCode);
+  assertKeywordLanguageForLocation(input.locationCode, input.languageCode);
   const row = await ProjectRepository.updateProjectWebsite(
     input.projectId,
     organizationId,

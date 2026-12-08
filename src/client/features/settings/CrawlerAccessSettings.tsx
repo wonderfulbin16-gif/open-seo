@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -23,46 +24,58 @@ const formatDate = (value: string) => new Date(value).toLocaleDateString();
 
 type Credential = Awaited<ReturnType<typeof listCrawlerCredentials>>[number];
 
-const COLUMNS: GridColumn<Credential>[] = [
-  {
-    id: "host",
-    header: "Domain",
-    width: "minmax(180px, 1fr)",
-    cell: (credential) => <span className="o-ws-mono">{credential.host}</span>,
-  },
-  {
-    id: "type",
-    header: "Type",
-    width: "150px",
-    hideBelow: 560,
-    cell: () => <span className="o-ws-muted">Shopify signature</span>,
-  },
-  {
-    id: "added",
-    header: "Added",
-    width: "110px",
-    hideBelow: 640,
-    cell: (credential) => (
-      <span className="o-ws-muted">{formatDate(credential.createdAt)}</span>
-    ),
-  },
-  {
-    id: "expires",
-    header: "Expires",
-    width: "150px",
-    cell: (credential) =>
-      isCrawlerAccessExpired(credential.expiresAt) ? (
-        <span className="o-ws-status" data-tone="bad">
-          Expired
-          {credential.expiresAt ? ` ${formatDate(credential.expiresAt)}` : ""}
-        </span>
-      ) : (
+function crawlerColumns(
+  t: ReturnType<typeof useLocale>["t"],
+): GridColumn<Credential>[] {
+  return [
+    {
+      id: "host",
+      header: t("Domain", "域名"),
+      width: "minmax(180px, 1fr)",
+      cell: (credential) => (
+        <span className="o-ws-mono">{credential.host}</span>
+      ),
+    },
+    {
+      id: "type",
+      header: t("Type", "类型"),
+      width: "150px",
+      hideBelow: 560,
+      cell: () => (
         <span className="o-ws-muted">
-          {credential.expiresAt ? formatDate(credential.expiresAt) : "Unknown"}
+          {t("Shopify signature", "Shopify 签名")}
         </span>
       ),
-  },
-];
+    },
+    {
+      id: "added",
+      header: t("Added", "添加时间"),
+      width: "110px",
+      hideBelow: 640,
+      cell: (credential) => (
+        <span className="o-ws-muted">{formatDate(credential.createdAt)}</span>
+      ),
+    },
+    {
+      id: "expires",
+      header: t("Expires", "到期时间"),
+      width: "150px",
+      cell: (credential) =>
+        isCrawlerAccessExpired(credential.expiresAt) ? (
+          <span className="o-ws-status" data-tone="bad">
+            {t("Expired", "已过期")}
+            {credential.expiresAt ? ` ${formatDate(credential.expiresAt)}` : ""}
+          </span>
+        ) : (
+          <span className="o-ws-muted">
+            {credential.expiresAt
+              ? formatDate(credential.expiresAt)
+              : t("Unknown", "未知")}
+          </span>
+        ),
+    },
+  ];
+}
 
 /**
  * Shopify crawler-access signatures saved on this project. The audit crawler
@@ -70,6 +83,7 @@ const COLUMNS: GridColumn<Credential>[] = [
  * the same host pick them up too.
  */
 export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const [isAdding, setIsAdding] = useState(false);
   const [removing, setRemoving] = useState<Credential | null>(null);
@@ -87,7 +101,7 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
         queryKey: crawlerCredentialsQueryKey,
       });
       setRemoving(null);
-      toast.success("Crawler access removed");
+      toast.success(t("Crawler access removed", "已移除爬虫访问权限"));
     },
   });
 
@@ -98,10 +112,13 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
   return (
     <Section
       title="Shopify"
-      description="Let the audit crawler through Shopify's bot protection."
+      description={t(
+        "Let the audit crawler through Shopify's bot protection.",
+        "允许审计爬虫通过 Shopify 的机器人防护。",
+      )}
       actions={
         <Btn size="sm" onClick={() => setIsAdding((value) => !value)}>
-          {isAdding ? "Cancel" : "Connect"}
+          {isAdding ? t("Cancel", "取消") : t("Connect", "连接")}
         </Btn>
       }
       flush
@@ -111,9 +128,10 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
           {isAdding ? (
             <div className="o-ws-shopify-form">
               <p className="o-ws-muted">
-                Paste the signature you created in Shopify admin under Online
-                Store → Preferences → Crawler access. Every audit of that domain
-                in your organization sends it with each request.
+                {t(
+                  "Paste the signature you created in Shopify admin under Online Store → Preferences → Crawler access. Every audit of that domain in your organization sends it with each request.",
+                  "请粘贴在 Shopify 后台「在线商店 → 偏好设置 → 爬虫访问」中创建的签名。你的组织审计该域名时，每次请求都会附带此签名。",
+                )}
               </p>
               <CrawlerAccessForm
                 projectId={projectId}
@@ -125,14 +143,17 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
           {credentialsQuery.isError ? (
             <LoadError
               error={credentialsQuery.error}
-              fallback="We couldn't load your crawler access."
+              fallback={t(
+                "We couldn't load your crawler access.",
+                "无法加载爬虫访问设置。",
+              )}
               onRetry={() => void credentialsQuery.refetch()}
               retrying={credentialsQuery.isFetching}
             />
           ) : credentials.length > 0 ? (
             <DataGrid
-              label="Shopify crawler access"
-              columns={COLUMNS}
+              label={t("Shopify crawler access", "Shopify 爬虫访问")}
+              columns={crawlerColumns(t)}
               rows={credentials}
               getRowId={(credential) => credential.id}
               actionsWidth="48px"
@@ -140,8 +161,11 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label={`Remove crawler access for ${credential.host}`}
-                  title="Remove"
+                  aria-label={t(
+                    `Remove crawler access for ${credential.host}`,
+                    `移除 ${credential.host} 的爬虫访问权限`,
+                  )}
+                  title={t("Remove", "移除")}
                   disabled={deleteMutation.isPending}
                   onClick={() => setRemoving(credential)}
                 >
@@ -154,14 +178,19 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
       ) : null}
       {removing ? (
         <ConfirmAction
-          title={`Remove crawler access for ${removing.host}?`}
-          confirmLabel="Remove"
+          title={t(
+            `Remove crawler access for ${removing.host}?`,
+            `移除 ${removing.host} 的爬虫访问权限？`,
+          )}
+          confirmLabel={t("Remove", "移除")}
           pending={deleteMutation.isPending}
           onClose={() => setRemoving(null)}
           onConfirm={() => deleteMutation.mutate(removing.id)}
         >
-          Audits of {removing.host} stop sending this signature, so Shopify may
-          block the crawler again.
+          {t(
+            `Audits of ${removing.host} stop sending this signature, so Shopify may block the crawler again.`,
+            `审计 ${removing.host} 时将停止发送此签名，Shopify 可能会再次阻止爬虫。`,
+          )}
         </ConfirmAction>
       ) : null}
     </Section>

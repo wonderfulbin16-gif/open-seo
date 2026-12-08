@@ -131,7 +131,8 @@ export async function fetchKeywordMetricsForList(
   },
 ): Promise<KeywordMetricRow[]> {
   const useGoogleAds =
-    getKeywordDataProvider(params.locationCode) === "google_ads";
+    getKeywordDataProvider(params.locationCode, params.languageCode) ===
+    "google_ads";
   const rows: KeywordMetricRow[] = [];
 
   for (let i = 0; i < params.keywords.length; i += KEYWORD_METRICS_BATCH_SIZE) {

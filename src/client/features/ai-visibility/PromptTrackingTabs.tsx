@@ -1,10 +1,11 @@
+import { useLocale } from "@/client/lib/locale";
 import { useNavigate } from "@tanstack/react-router";
 import { Seg } from "@/client/components/optic";
 
 export const PROMPT_TRACKING_TABS = [
-  { value: "prompts", label: "Prompts" },
-  { value: "competitors", label: "Competitors" },
-  { value: "citations", label: "Citations" },
+  { value: "prompts", label: "Prompts", chineseLabel: "提示词" },
+  { value: "competitors", label: "Competitors", chineseLabel: "竞争对手" },
+  { value: "citations", label: "Citations", chineseLabel: "引用" },
 ] as const;
 export type PromptTrackingTab = (typeof PROMPT_TRACKING_TABS)[number]["value"];
 
@@ -22,10 +23,11 @@ export function ViewSwitch({
   tab: PromptTrackingTab;
   counts: Partial<Record<PromptTrackingTab, number>>;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   return (
     <Seg
-      label="View"
+      label={t("View", "查看")}
       value={tab}
       onChange={(next) =>
         void navigate({
@@ -40,7 +42,7 @@ export function ViewSwitch({
         value: item.value,
         label: (
           <>
-            {item.label}
+            {t(item.label, item.chineseLabel)}
             {counts[item.value] != null ? (
               <span className="av-seg-count">{counts[item.value]}</span>
             ) : null}

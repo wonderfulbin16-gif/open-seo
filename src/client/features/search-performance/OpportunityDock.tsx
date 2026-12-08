@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CopyIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { SelectionDock, Spinner } from "@/client/components/optic";
 import { copyQueries, useSaveQueriesAsKeywords } from "./actions";
@@ -16,6 +17,7 @@ export function OpportunityDock({
   picked: Set<string>;
   onPickedChange: (next: Set<string>) => void;
 }) {
+  const { t } = useLocale();
   const queries = [...picked];
   const clear = () => onPickedChange(new Set());
   const save = useSaveQueriesAsKeywords(projectId, clear);
@@ -35,7 +37,7 @@ export function OpportunityDock({
         onClick={() => void copyQueries(queries)}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy", "复制")}</span>
       </button>
       <button
         type="button"
@@ -48,7 +50,7 @@ export function OpportunityDock({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        <span className="o-t">Save as keywords</span>
+        <span className="o-t">{t("Save as keywords", "保存为关键词")}</span>
       </button>
       <TrackRankingsMenu
         projectId={projectId}

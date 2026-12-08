@@ -1214,7 +1214,7 @@ export function isLanguageServedForLocation(
   languageCode: string,
 ): boolean {
   if (getKeywordDataProvider(locationCode) !== "labs") return true;
-  return getLanguageOptions(locationCode).some(
+  return getLabsLanguageOptions(locationCode).some(
     (option) => option.code === languageCode,
   );
 }
@@ -1284,18 +1284,30 @@ const MULTI_LANGUAGE_LOCATIONS: Record<number, readonly string[]> = {
   2704: ["en", "vi"], // Vietnam
 };
 
-/**
- * Languages to offer for a location. Restricts the global SERP_LANGUAGE_OPTIONS
- * list to the languages DataForSEO supports for that country, so a picker
- * isn't a wall of irrelevant options.
- */
-export function getLanguageOptions(
-  locationCode: number,
-): readonly (typeof SERP_LANGUAGE_OPTIONS)[number][] {
-  const codes = new Set(
-    MULTI_LANGUAGE_LOCATIONS[locationCode] ?? [getLanguageCode(locationCode)],
+// DataForSEO Labs publishes English and Spanish for the US. The separate
+// Google Ads and Google SERP endpoints accept Simplified Chinese for this
+// market, so it can be a project default without sending it to Labs.
+const ADDITIONAL_ADS_LANGUAGES: Partial<Record<number, readonly string[]>> = {
+  [DEFAULT_LOCATION_CODE]: ["zh-CN"],
+};
+
+function getLabsLanguageCodes(locationCode: number): readonly string[] {
+  return (
+    MULTI_LANGUAGE_LOCATIONS[locationCode] ?? [getLanguageCode(locationCode)]
   );
-  return SERP_LANGUAGE_OPTIONS.filter((language) => codes.has(language.code));
+}
+
+export function getLabsLanguageOptions(locationCode: number) {
+  const codes = getLabsLanguageCodes(locationCode);
+  return SERP_LANGUAGE_OPTIONS.filter(({ code }) => codes.includes(code));
+}
+
+export function getLanguageOptions(locationCode: number) {
+  const codes = [
+    ...getLabsLanguageCodes(locationCode),
+    ...(ADDITIONAL_ADS_LANGUAGES[locationCode] ?? []),
+  ];
+  return SERP_LANGUAGE_OPTIONS.filter(({ code }) => codes.includes(code));
 }
 
 /**
@@ -1345,15 +1357,18 @@ export function isLabsLocationCode(locationCode: number): boolean {
 }
 
 /**
- * Which DataForSEO API serves keyword data for this location. Unknown codes
- * fall back to Labs so behavior for arbitrary codes is unchanged (Labs
- * rejects unsupported locations with its own error).
+ * Which DataForSEO API serves keyword data for this location and language.
+ * A caller checking country-level Labs coverage can omit the language.
  */
 export function getKeywordDataProvider(
   locationCode: number,
+  languageCode?: string,
 ): KeywordDataProvider {
-  return LOCATION_CODES.has(locationCode) &&
-    !LABS_LOCATION_CODES.has(locationCode)
+  const adsLanguage =
+    languageCode != null &&
+    ADDITIONAL_ADS_LANGUAGES[locationCode]?.includes(languageCode);
+  return adsLanguage ||
+    (LOCATION_CODES.has(locationCode) && !LABS_LOCATION_CODES.has(locationCode))
     ? "google_ads"
     : "labs";
 }

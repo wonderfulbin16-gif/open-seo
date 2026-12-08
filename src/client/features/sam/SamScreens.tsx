@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ComponentType, ReactNode } from "react";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Panel, SectionMessage, Spinner } from "@/client/components/optic";
@@ -51,6 +52,7 @@ export function SamError({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <SamScreen>
       <Panel>
@@ -71,7 +73,7 @@ export function SamError({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Try again
+                {t("Try again", "重试")}
               </button>
             ) : null
           }

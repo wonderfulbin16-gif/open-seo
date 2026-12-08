@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -45,6 +46,7 @@ export function LocalTrackerDetail({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ["localSeo", projectId, "tracker", trackerId],
     queryFn: () => getLocalTracker({ data: { projectId, trackerId } }),
@@ -70,15 +72,18 @@ export function LocalTrackerDetail({
     // belongs to this project. Deleted, or a link from another project.
     const missing = getErrorCode(query.error) === "VALIDATION_ERROR";
     return (
-      <PageFrame head={<PageHead title="Local SEO" />}>
+      <PageFrame head={<PageHead title={t("Local SEO", "本地 SEO")} />}>
         <section className="o-panel o-thick o-cast">
           <SectionMessage
             icon={missing ? MagnifyingGlassMinusIcon : WarningIcon}
             tone={missing ? "neutral" : "bad"}
             title={
               missing
-                ? "This business isn't tracked in this project"
-                : "Couldn't open this business"
+                ? t(
+                    "This business isn't tracked in this project",
+                    "此项目没有跟踪该商家",
+                  )
+                : t("Couldn't open this business", "无法打开此商家")
             }
             actions={
               <>
@@ -90,7 +95,7 @@ export function LocalTrackerDetail({
                     onClick={() => void query.refetch()}
                   >
                     {query.isFetching ? <Spinner size="xs" /> : null}
-                    Try again
+                    {t("Try again", "重试")}
                   </button>
                 )}
                 <Link
@@ -102,13 +107,16 @@ export function LocalTrackerDetail({
                   to="/p/$projectId/local-seo"
                   params={{ projectId }}
                 >
-                  All businesses
+                  {t("All businesses", "所有商家")}
                 </Link>
               </>
             }
           >
             {missing
-              ? "It may have been deleted, or the link is from another project."
+              ? t(
+                  "It may have been deleted, or the link is from another project.",
+                  "它可能已被删除，或链接来自其他项目。",
+                )
               : getStandardErrorMessage(query.error, "Something went wrong.")}
           </SectionMessage>
         </section>
@@ -129,6 +137,7 @@ function TrackerContent({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const { t } = useLocale();
   const { tracker, keywords, checks, scans, estimate } = data;
   const unit = useDistanceUnit();
   const [confirming, setConfirming] = useState(false);
@@ -165,7 +174,7 @@ function TrackerContent({
           title={tracker.title}
           description={
             <>
-              {tracker.address ?? "No public address"}
+              {tracker.address ?? t("No public address", "无公开地址")}
               <span className="o-ls-sep" aria-hidden>
                 ·
               </span>
@@ -175,7 +184,9 @@ function TrackerContent({
               <span className="o-ls-sep" aria-hidden>
                 ·
               </span>
-              <span className="o-ls-nowrap">Mobile searches</span>
+              <span className="o-ls-nowrap">
+                {t("Mobile searches", "移动端搜索")}
+              </span>
             </>
           }
           actions={
@@ -185,11 +196,11 @@ function TrackerContent({
                 className="o-btn o-btn-secondary"
                 disabled={Boolean(active)}
                 title={busyTitle}
-                aria-label="Change area"
+                aria-label={t("Change area", "更改区域")}
                 onClick={() => setChangingArea(true)}
               >
                 <GridNineIcon aria-hidden />
-                <span className="o-ls-lbl">Change area</span>
+                <span className="o-ls-lbl">{t("Change area", "更改区域")}</span>
               </button>
               {active ? (
                 <CheckMeter data={data} checkId={active.id} />
@@ -201,12 +212,15 @@ function TrackerContent({
                   title={
                     keywords.length
                       ? undefined
-                      : "Add keywords to check rankings"
+                      : t(
+                          "Add keywords to check rankings",
+                          "添加关键词以检查排名",
+                        )
                   }
                   onClick={() => openCheck?.()}
                 >
                   <PlayIcon aria-hidden />
-                  Check rankings
+                  {t("Check rankings", "检查排名")}
                 </button>
               )}
             </>

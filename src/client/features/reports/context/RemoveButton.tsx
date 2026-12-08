@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
 
@@ -7,7 +8,7 @@ import { TrashIcon } from "@phosphor-icons/react";
  */
 export function RemoveButton({
   label,
-  confirmLabel = "Remove",
+  confirmLabel,
   pending,
   onConfirm,
 }: {
@@ -17,6 +18,8 @@ export function RemoveButton({
   pending: boolean;
   onConfirm: () => void;
 }) {
+  const { t } = useLocale();
+  const actionLabel = confirmLabel ?? t("Remove", "移除");
   const [confirming, setConfirming] = useState(false);
 
   if (confirming) {
@@ -27,7 +30,7 @@ export function RemoveButton({
           className="o-btn o-btn-quiet o-sm"
           onClick={() => setConfirming(false)}
         >
-          Cancel
+          {t("Cancel", "取消")}
         </button>
         <button
           type="button"
@@ -41,7 +44,7 @@ export function RemoveButton({
             onConfirm();
           }}
         >
-          {confirmLabel}
+          {actionLabel}
         </button>
       </span>
     );
@@ -53,7 +56,7 @@ export function RemoveButton({
       className="o-btn o-btn-quiet o-sm o-icon-btn"
       disabled={pending}
       aria-label={label}
-      title={confirmLabel}
+      title={actionLabel}
       onClick={() => setConfirming(true)}
     >
       <TrashIcon aria-hidden />

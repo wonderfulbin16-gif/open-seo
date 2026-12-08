@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
@@ -55,6 +56,7 @@ export function TrackerEditor({
   onClose: () => void;
   onSaved: (state: AiTrackerState, run?: AiRun) => void;
 }) {
+  const { t } = useLocale();
   const adding = mode === TrackerEditorMode.Prompts;
   const [generating, setGenerating] = useState(false);
   const [review, setReview] = useState<TrackerSetupReviewData | null>(null);
@@ -138,7 +140,11 @@ export function TrackerEditor({
   });
   return (
     <GlassDialog
-      title={adding ? "Add prompts" : "Tracking settings"}
+      title={
+        adding
+          ? t("Add prompts", "添加提示词")
+          : t("Tracking settings", "跟踪设置")
+      }
       open={open}
       busy={save.isPending || generating}
       closeButton
@@ -161,8 +167,10 @@ export function TrackerEditor({
       {!adding && !review && schedule}
       {!state.providerConfigured && (
         <Note tone="warn">
-          An administrator needs to configure the DataForSEO API key before we
-          can collect data.
+          {t(
+            "An administrator needs to configure the DataForSEO API key before we can collect data.",
+            "管理员需要先配置 DataForSEO API 密钥，才能收集数据。",
+          )}
         </Note>
       )}
       {review ? (
@@ -221,7 +229,7 @@ export function TrackerEditor({
                           className="o-ws-link"
                           onClick={onManageTracking}
                         >
-                          Tracking settings
+                          {t("Tracking settings", "跟踪设置")}
                         </button>
                         .
                       </p>
@@ -248,7 +256,9 @@ export function TrackerEditor({
               disabled={generating}
               pending={prepare.isPending}
             >
-              {adding ? "Review prompts" : "Review changes"}
+              {adding
+                ? t("Review prompts", "检查提示词")
+                : t("Review changes", "确认更改")}
             </Btn>
           </div>
         </form>

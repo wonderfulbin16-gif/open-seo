@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
@@ -10,6 +11,7 @@ export function RetryButton({
   pending: boolean;
   onClick: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <button
       type="button"
@@ -18,20 +20,21 @@ export function RetryButton({
       onClick={onClick}
     >
       {pending ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("Try again", "重试")}
     </button>
   );
 }
 
 /** "Reports ›": the way back to the reports list. */
 export function ReportsCrumb({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   return (
     <Link
       className="o-crumb-link"
       to="/p/$projectId/reports"
       params={{ projectId }}
     >
-      Reports
+      {t("Reports", "报告")}
     </Link>
   );
 }

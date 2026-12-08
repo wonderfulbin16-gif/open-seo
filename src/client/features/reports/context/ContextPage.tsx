@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
@@ -20,12 +21,12 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import {
   PROJECT_CONTEXT_SECTION_KEYS,
-  PROJECT_CONTEXT_SECTION_LABELS,
   type ProjectContextUpdate,
 } from "@/types/schemas/projectContext";
 import {
   BusinessPanel,
   storedBusiness,
+  businessFieldLabel,
   type BusinessDrafts,
   type BusinessKey,
 } from "./BusinessPanel";
@@ -43,6 +44,7 @@ const BUSINESS_KEYS: BusinessKey[] = ["brand", ...PROJECT_CONTEXT_SECTION_KEYS];
  * another project.
  */
 export function ContextPage({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
     queryFn: () => getProjectContext({ data: { projectId } }),
@@ -61,7 +63,7 @@ export function ContextPage({ projectId }: { projectId: string }) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the project context"
+          title={t("Couldn't load the project context", "无法加载背景资料")}
           actions={
             <button
               type="button"
@@ -74,11 +76,14 @@ export function ContextPage({ projectId }: { projectId: string }) {
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again", "重试")}
             </button>
           }
         >
-          {getStandardErrorMessage(contextQuery.error, "Something went wrong.")}
+          {getStandardErrorMessage(
+            contextQuery.error,
+            t("Something went wrong.", "出现错误，请重试。"),
+          )}
         </SectionMessage>
       </Panel>
     );
@@ -96,10 +101,14 @@ export function ContextPage({ projectId }: { projectId: string }) {
 }
 
 function Head() {
+  const { t } = useLocale();
   return (
     <PageHead
-      title="Context"
-      description="What your agents know about this project. They read it before they work and add what they learn."
+      title={t("Context", "背景资料")}
+      description={t(
+        "What your agents know about this project. They read it before they work and add what they learn.",
+        "智能体在开始工作前会阅读这些背景资料，并补充新了解到的信息。",
+      )}
     />
   );
 }
@@ -111,6 +120,7 @@ function ContextForm({
   projectId: string;
   context: ProjectContextData;
 }) {
+  const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const update = useContextUpdate(projectId);
   // Only the fields the user touched are pinned; the rest render straight from
@@ -201,35 +211,37 @@ function ContextForm({
 
   const filled = (key: BusinessKey) =>
     changed.includes(key) ? "unsaved" : stored[key] ? "filled" : "empty";
+  const fieldsToRestore = new Intl.ListFormat(locale, {
+    type: "conjunction",
+  }).format(changed.map((key) => businessFieldLabel(key, t)));
   const outline: OutlineItem[] = [
     {
       anchor: "cx-business",
-      label: "The business",
+      label: t("The business", "业务信息"),
       fields: BUSINESS_KEYS.map((key) => ({
         anchor: key,
-        label:
-          key === "brand" ? "Brand name" : PROJECT_CONTEXT_SECTION_LABELS[key],
+        label: businessFieldLabel(key, t),
         state: filled(key),
       })),
     },
     {
       anchor: "cx-competitors",
-      label: "Competitors",
+      label: t("Competitors", "竞争对手"),
       count: context.competitors.length,
     },
     {
       anchor: "cx-key-pages",
-      label: "Key pages",
+      label: t("Key pages", "关键页面"),
       count: context.keyPages.length,
     },
     {
       anchor: "cx-custom",
-      label: "Custom sections",
+      label: t("Custom sections", "自定义章节"),
       count: context.customSections.length,
     },
     {
       anchor: "cx-log",
-      label: "Research log",
+      label: t("Research log", "研究记录"),
       count: context.researchLog.length,
     },
   ];
@@ -274,8 +286,11 @@ function ContextForm({
       </PageFrame>
       {confirmDiscard ? (
         <ConfirmAction
-          title={`Discard ${changed.length === 1 ? "this change" : `${changed.length} changes`}?`}
-          confirmLabel="Discard"
+          title={t(
+            `Discard ${changed.length === 1 ? "this change" : `${changed.length} changes`}?`,
+            `放弃这 ${changed.length} 项更改？`,
+          )}
+          confirmLabel={t("Discard", "放弃")}
           onClose={() => setConfirmDiscard(false)}
           onConfirm={() => {
             setDrafts({});
@@ -283,13 +298,10 @@ function ContextForm({
           }}
         >
           {changed.length > 1
-            ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(
-                changed.map((key) =>
-                  key === "brand"
-                    ? "Brand name"
-                    : PROJECT_CONTEXT_SECTION_LABELS[key],
-                ),
-              )} go back to what is saved.`
+            ? t(
+                `${fieldsToRestore} go back to what is saved.`,
+                `${fieldsToRestore}将恢复为已保存的内容。`,
+              )
             : null}
         </ConfirmAction>
       ) : null}

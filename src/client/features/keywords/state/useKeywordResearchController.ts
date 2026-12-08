@@ -1,3 +1,8 @@
+import { useProjectMarket } from "@/client/features/projects/useProjectMarket";
+import {
+  getKeywordDataProvider,
+  isLabsLocationCode,
+} from "@/shared/keyword-locations";
 import { hasKeywordWildcard } from "@/shared/keyword-wildcard";
 import {
   useCallback,
@@ -71,6 +76,16 @@ export function useKeywordResearchController(
     locationCode,
     setPreferredLocationCode,
   } = input;
+  const projectMarket = useProjectMarket(input.projectId);
+  const marketReady = projectMarket !== undefined;
+  const marketLanguage = (code: number | undefined) =>
+    code == null || code === projectMarket?.locationCode
+      ? projectMarket?.languageCode
+      : undefined;
+  const languageCode = marketLanguage(locationCode);
+  const usesLabsData = (code: number) =>
+    isLabsLocationCode(code) &&
+    getKeywordDataProvider(code, marketLanguage(code)) === "labs";
   const {
     groupKeywords: preferredGroupKeywords,
     setGroupKeywords: setPreferredGroupKeywords,
@@ -99,7 +114,13 @@ export function useKeywordResearchController(
     serpError,
     serpOutOfCredits,
     serpRetrying,
-  } = useKeywordSerpAnalysis(input.projectId, locationCode, input.locationName);
+  } = useKeywordSerpAnalysis(
+    input.projectId,
+    locationCode,
+    input.locationName,
+    languageCode,
+    marketReady,
+  );
 
   const {
     history,
@@ -126,6 +147,8 @@ export function useKeywordResearchController(
       keywordInput: input.keywordInput,
       locationCode,
       displayedLocationCode,
+      languageCode,
+      marketReady,
       locationName: input.locationName,
       resultLimit: input.resultLimit,
       mode: input.keywordMode,
@@ -146,6 +169,7 @@ export function useKeywordResearchController(
         mode: input.keywordMode,
         clickstream: input.clickstream,
         groupKeywords,
+        languageCode,
       })
     : null;
 
@@ -164,6 +188,7 @@ export function useKeywordResearchController(
     {
       ...input,
       locationCode: displayedLocationCode,
+      marketLanguage,
     },
     (value) => {
       setPreferredLocationCode(value.locationCode);
@@ -266,6 +291,7 @@ export function useKeywordResearchController(
   return {
     preferredGroupKeywords,
     setPreferredGroupKeywords,
+    usesLabsData,
     activeFilterCount,
     activeSerpKeyword,
     confirmSave,

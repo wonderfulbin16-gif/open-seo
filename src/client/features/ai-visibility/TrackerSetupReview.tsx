@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Btn } from "@/client/components/optic";
 import { aiMarketLabel, type AiCostEstimate } from "@/shared/ai-visibility";
 import { EngineLabel } from "./EngineLabel";
@@ -33,21 +34,31 @@ export function TrackerSetupReview({
   onSave: () => void;
   onSaveAndSchedule: () => void;
 }) {
+  const { t } = useLocale();
   const paused = !enabled && !creating;
   return (
     <div className="flex flex-col gap-4">
       <p className="text-(--o-ink-2)">
-        Review your changes before saving.{" "}
+        {t("Review your changes before saving.", "请确认更改后再保存。")}{" "}
         {enabled
-          ? "These settings apply to your enabled schedule."
+          ? t(
+              "These settings apply to your enabled schedule.",
+              "这些设置将应用于已启用的计划。",
+            )
           : creating
-            ? "Tracking runs weekly. The first check is a week from now; use Run now for results sooner."
-            : "Track weekly to collect fresh answers once a week. A tracker that has never run on a schedule also runs its first check now."}
+            ? t(
+                "Tracking runs weekly. The first check is a week from now; use Run now for results sooner.",
+                "跟踪每周运行，首次检查将在一周后执行。点击「立即运行」可以提前查看结果。",
+              )
+            : t(
+                "Track weekly to collect fresh answers once a week. A tracker that has never run on a schedule also runs its first check now.",
+                "启用每周跟踪，每周收集一次新回答。还没按计划运行过的跟踪器会立即执行首次检查。",
+              )}
       </p>
       <dl className="av-review-box grid grid-cols-2 gap-4">
         {review.patch.engines && (
           <div>
-            <dt className="text-(--o-ink-2)">Engines</dt>
+            <dt className="text-(--o-ink-2)">{t("Engines", "引擎")}</dt>
             <dd className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
               {review.patch.engines?.map((engine) => (
                 <EngineLabel key={engine} engine={engine} />
@@ -57,19 +68,19 @@ export function TrackerSetupReview({
         )}
         {review.patch.prompts !== undefined && (
           <div>
-            <dt className="text-(--o-ink-2)">New prompts</dt>
+            <dt className="text-(--o-ink-2)">{t("New prompts", "新提示词")}</dt>
             <dd className="mt-1">{review.patch.prompts?.length ?? 0}</dd>
           </div>
         )}
         {review.patch.prompts?.[0]?.topic && (
           <div>
-            <dt className="text-(--o-ink-2)">Topic</dt>
+            <dt className="text-(--o-ink-2)">{t("Topic", "主题")}</dt>
             <dd className="mt-1">{review.patch.prompts[0].topic}</dd>
           </div>
         )}
         {review.patch.locationCode && review.patch.languageCode && (
           <div>
-            <dt className="text-(--o-ink-2)">Market</dt>
+            <dt className="text-(--o-ink-2)">{t("Market", "市场")}</dt>
             <dd className="mt-1">
               {aiMarketLabel({
                 locationCode: review.patch.locationCode,
@@ -84,7 +95,9 @@ export function TrackerSetupReview({
           className="av-review-box max-h-56 space-y-2 overflow-y-auto"
           data-ph-mask
         >
-          <h3 className="font-semibold">Prompts to add</h3>
+          <h3 className="font-semibold">
+            {t("Prompts to add", "要添加的提示词")}
+          </h3>
           {review.patch.prompts.map((prompt) => (
             <p key={prompt.text} className="whitespace-pre-wrap">
               {prompt.text}
@@ -106,7 +119,7 @@ export function TrackerSetupReview({
       {!!error && <AiQueryError error={error} />}
       <div className="o-dialog-actions flex-wrap">
         <Btn variant="quiet" disabled={pending} onClick={onBack}>
-          Back to editing
+          {t("Back to editing", "返回编辑")}
         </Btn>
         <Btn
           variant={paused ? "secondary" : "primary"}
@@ -115,10 +128,10 @@ export function TrackerSetupReview({
           onClick={onSave}
         >
           {enabled
-            ? "Save reviewed changes"
+            ? t("Save reviewed changes", "保存已确认的更改")
             : creating
-              ? "Save and track weekly"
-              : "Save as paused"}
+              ? t("Save and track weekly", "保存并每周跟踪")
+              : t("Save as paused", "保存并保持暂停")}
         </Btn>
         {paused && (
           <Btn
@@ -129,7 +142,7 @@ export function TrackerSetupReview({
             pending={pending && scheduling}
             onClick={onSaveAndSchedule}
           >
-            Save and track weekly
+            {t("Save and track weekly", "保存并每周跟踪")}
           </Btn>
         )}
       </div>

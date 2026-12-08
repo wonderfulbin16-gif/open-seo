@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
@@ -19,18 +20,19 @@ export function TopicField({
   value: string;
   onChange: (topic: string) => void;
 }) {
+  const { t } = useLocale();
   const topicId = useId();
   // Kept separately so typing a saved topic's name doesn't hide the input.
   const [creating, setCreating] = useState(!topics.includes(value));
   const items = [
     ...topics.map((name) => ({ value: name, label: name })),
-    { value: "", label: "New topic" },
+    { value: "", label: t("New topic", "新主题") },
   ];
   return (
     <>
       {topics.length > 0 && (
         <Field>
-          <FieldLabel>Topic</FieldLabel>
+          <FieldLabel>{t("Topic", "主题")}</FieldLabel>
           <Select
             items={items}
             value={creating ? "" : value}
@@ -39,7 +41,7 @@ export function TopicField({
               onChange(name ?? "");
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Topic">
+            <SelectTrigger className="w-full" aria-label={t("Topic", "主题")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -54,7 +56,9 @@ export function TopicField({
       )}
       {creating && (
         <Field>
-          <FieldLabel htmlFor={topicId}>Topic name</FieldLabel>
+          <FieldLabel htmlFor={topicId}>
+            {t("Topic name", "主题名称")}
+          </FieldLabel>
           <Input
             id={topicId}
             required

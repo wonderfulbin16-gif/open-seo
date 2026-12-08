@@ -20,6 +20,8 @@ export function useKeywordSerpAnalysis(
   projectId: string,
   locationCode: number | undefined,
   locationName: string | undefined,
+  languageCode: string | undefined,
+  marketReady: boolean,
 ) {
   const [serpKeyword, setSerpKeywordState] = useState<string | null>(null);
   const [serpPage, setSerpPageState] = useState(0);
@@ -35,6 +37,7 @@ export function useKeywordSerpAnalysis(
     serpKeyword,
     locationCode,
     locationName,
+    languageCode,
   ];
 
   const serpQuery = useQuery({
@@ -66,7 +69,7 @@ export function useKeywordSerpAnalysis(
     retry: false,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
-    enabled: !!serpKeyword,
+    enabled: !!serpKeyword && marketReady,
   });
 
   const { refetch: refetchSerp } = serpQuery;

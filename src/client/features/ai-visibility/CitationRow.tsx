@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CaretRightIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -57,6 +58,7 @@ export function SourceRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useLocale();
   const url = safeHttpUrl(row.url || `https://${row.domain}`);
   const name = row.title || row.url || row.domain;
   const path = row.url
@@ -141,8 +143,8 @@ export function SourceRow({
         <div className="av-cited-in" role="row">
           <span role="cell">
             <span className="av-cited-h">
-              Cited in answers to {prompts.length}{" "}
-              {prompts.length === 1 ? "prompt" : "prompts"}
+              {t("Cited in answers to", "在以下问题的回答中被引用")}{" "}
+              {prompts.length} {prompts.length === 1 ? "prompt" : "prompts"}
             </span>
             <ul>
               {prompts.map((prompt) => (

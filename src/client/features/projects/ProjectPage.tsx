@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { WorkspacePage } from "@/client/features/settings/optic/layout";
+import { useLocale } from "@/client/lib/locale";
 import { projectsQueryOptions } from "./projectQueries";
 
 /**
@@ -20,6 +21,7 @@ export function ProjectPage({
   nav?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.find((entry) => entry.id === projectId);
 
@@ -30,7 +32,7 @@ export function ProjectPage({
       parent={
         <>
           <Link className="o-crumb-link" to="/projects">
-            Projects
+            {t("Projects", "项目")}
           </Link>
           <CaretRightIcon aria-hidden />
           {project ? (

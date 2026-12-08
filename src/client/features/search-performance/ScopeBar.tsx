@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import {
@@ -118,6 +119,7 @@ export function ScopeBar({
   fetching: boolean;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() =>
     draftFromSearch(search),
@@ -141,7 +143,7 @@ export function ScopeBar({
   return (
     <div className="sp-scope o-lens o-thick o-cast" data-glass="bar">
       <Seg
-        label="Date range"
+        label={t("Date range", "日期范围")}
         value={search.range ?? "last_28_days"}
         onChange={(range) => onSearchChange({ range, page: undefined })}
         options={SEARCH_PERFORMANCE_RANGES.map((range) => ({
@@ -153,7 +155,11 @@ export function ScopeBar({
       <div className="sp-chips">
         {chips.map((chip) => (
           <span key={chip.id} className="o-chip">
-            <button type="button" onClick={openSheet} title="Edit filters">
+            <button
+              type="button"
+              onClick={openSheet}
+              title={t("Edit filters", "编辑筛选")}
+            >
               <span className="o-k">{chip.name}</span>
               <span className="sp-chip-v">{chip.value}</span>
             </button>
@@ -181,7 +187,9 @@ export function ScopeBar({
             }
           >
             <FunnelSimpleIcon aria-hidden />
-            {chips.length > 0 ? "Edit filters" : "Filter"}
+            {chips.length > 0
+              ? t("Edit filters", "编辑筛选")
+              : t("Filter", "筛选")}
             {chips.length === 0 ? <span className="o-kbd">F</span> : null}
           </PopoverTrigger>
           <PopoverContent
@@ -204,7 +212,9 @@ export function ScopeBar({
       </div>
       <span className="o-grow" />
       <span className="sp-scope-end">
-        {fetching ? <Spinner label="Updating the report" /> : null}
+        {fetching ? (
+          <Spinner label={t("Updating the report", "正在更新报告")} />
+        ) : null}
         {report ? (
           <span className="sp-dates">
             {formatPeriod(report.range.startDate, report.range.endDate)}

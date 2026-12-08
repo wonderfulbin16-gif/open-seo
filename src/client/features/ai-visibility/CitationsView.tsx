@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { LinkIcon } from "@phosphor-icons/react";
@@ -31,6 +32,7 @@ export function CitationsView({
   collecting: boolean;
   views: ReactNode;
 }) {
+  const { t } = useLocale();
   const [groupBy, setGroupBy] = useState<"url" | "domain">("url");
   const [ownership, setOwnership] = useState<Ownership>("all");
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
@@ -96,8 +98,13 @@ export function CitationsView({
         <span className="o-ic">
           <LinkIcon aria-hidden />
         </span>
-        <h3>No citations yet</h3>
-        <p>Run your prompts to see which pages AI answers cite.</p>
+        <h3>{t("No citations yet", "暂无引用")}</h3>
+        <p>
+          {t(
+            "Run your prompts to see which pages AI answers cite.",
+            "运行提示词，查看 AI 回答引用了哪些页面。",
+          )}
+        </p>
       </div>
     );
   } else if (query.isError && !data) {
@@ -133,11 +140,21 @@ export function CitationsView({
   } else if (!data.rows.length) {
     body = (
       <div className="o-msg o-msg-divider o-compact">
-        <h3>{collecting ? "Collecting answers" : "No citations match"}</h3>
+        <h3>
+          {collecting
+            ? t("Collecting answers", "正在收集回答")
+            : t("No citations match", "没有引用符合条件")}
+        </h3>
         <p>
           {collecting
-            ? "Cited pages appear here as answers arrive."
-            : "Try another owner or more AI models."}
+            ? t(
+                "Cited pages appear here as answers arrive.",
+                "收到回答后，此处将显示被引用的页面。",
+              )
+            : t(
+                "Try another owner or more AI models.",
+                "请尝试其他归属类型或选择更多 AI 模型。",
+              )}
         </p>
       </div>
     );
@@ -146,23 +163,34 @@ export function CitationsView({
       <div
         className="o-tbl av-stbl"
         role="table"
-        aria-label={groupBy === "domain" ? "Cited sites" : "Cited pages"}
+        aria-label={
+          groupBy === "domain"
+            ? t("Cited sites", "被引用网站")
+            : t("Cited pages", "被引用页面")
+        }
         aria-busy={query.isFetching}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span role="columnheader">
-            <span className="o-sr">Expand</span>
+            <span className="o-sr">{t("Expand", "展开")}</span>
           </span>
-          <Th>{groupBy === "domain" ? "Site" : "Cited page"}</Th>
-          {columns.owner ? <Th>Owner</Th> : null}
-          <Th end>Answers</Th>
-          {columns.prompts ? <Th end>Prompts</Th> : null}
+          <Th>
+            {groupBy === "domain"
+              ? t("Site", "网站")
+              : t("Cited page", "被引用页面")}
+          </Th>
+          {columns.owner ? <Th>{t("Owner", "归属")}</Th> : null}
+          <Th end>{t("Answers", "回答")}</Th>
+          {columns.prompts ? <Th end>{t("Prompts", "提示词")}</Th> : null}
           {columns.models.map((engine) => (
             <Th
               key={engine}
               end
-              help={`Answers from ${AI_ENGINE_LABELS[engine]}`}
+              help={t(
+                `Answers from ${AI_ENGINE_LABELS[engine]}`,
+                `来自 ${AI_ENGINE_LABELS[engine]} 的回答`,
+              )}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>
@@ -197,41 +225,41 @@ export function CitationsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Citations
+          {t("Citations", "引用")}
         </h2>
         {views}
       </header>
       {runId ? (
         <div className="av-toolbar">
           <Seg
-            label="Group citations by"
+            label={t("Group citations by", "引用分组依据")}
             value={groupBy}
             onChange={(value) => {
               setGroupBy(value);
               reset();
             }}
             options={[
-              { value: "url", label: "Pages" },
-              { value: "domain", label: "Sites" },
+              { value: "url", label: t("Pages", "页面") },
+              { value: "domain", label: t("Sites", "网站") },
             ]}
           />
           <Seg
-            label="Owner"
+            label={t("Owner", "归属")}
             value={ownership}
             onChange={(value) => {
               setOwnership(value);
               reset();
             }}
             options={[
-              { value: "all", label: "All owners" },
-              { value: "own", label: "Yours" },
-              { value: "competitor", label: "Competitors" },
-              { value: "other", label: "Third party" },
+              { value: "all", label: t("All owners", "所有归属类型") },
+              { value: "own", label: t("Yours", "自有") },
+              { value: "competitor", label: t("Competitors", "竞争对手") },
+              { value: "other", label: t("Third party", "第三方") },
             ]}
           />
           {state.engines.length > 1 ? (
             <EngineFilter
-              label="Filter AI models"
+              label={t("Filter AI models", "筛选 AI 模型")}
               engines={state.engines}
               value={engines}
               onChange={(next) => {

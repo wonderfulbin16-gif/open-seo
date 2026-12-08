@@ -63,7 +63,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
       });
       onClose();
       toast.success(t("Project created", "项目已创建"));
-      toastInitialAudit(created.initialAudit);
+      toastInitialAudit(created.initialAudit, t);
       // Continue setup through the new project’s dashboard.
       void navigate({
         to: "/p/$projectId",

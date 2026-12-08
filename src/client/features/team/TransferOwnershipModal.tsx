@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmAction } from "@/client/components/optic";
@@ -21,13 +22,16 @@ export function TransferOwnershipModal({
   onClose: () => void;
   onTransferred: () => void;
 }) {
+  const { t } = useLocale();
   const displayName = member.user.name || member.user.email;
 
   const transferMutation = useMutation({
     mutationFn: () => transferOwnership({ data: { memberId: member.id } }),
     onSuccess: () => {
       captureClientEvent("team:ownership_transfer");
-      toast.success(`${displayName} is now the owner`);
+      toast.success(
+        t(`${displayName} is now the owner`, `${displayName} 已成为所有者`),
+      );
       onTransferred();
       onClose();
     },
@@ -35,8 +39,14 @@ export function TransferOwnershipModal({
       const teamChanged = isTeamChangedError(error);
       toast.error(
         teamChanged
-          ? "Your team changed while this was open. Ownership didn't change."
-          : "We couldn't transfer ownership. Ownership didn't change.",
+          ? t(
+              "Your team changed while this was open. Ownership didn't change.",
+              "团队成员信息已更新。请确认成员名单后再尝试转让所有权。",
+            )
+          : t(
+              "We couldn't transfer ownership. Ownership didn't change.",
+              "无法转让所有权。",
+            ),
       );
       // Refresh either way so the list and the caller's role are current.
       onTransferred();
@@ -50,20 +60,24 @@ export function TransferOwnershipModal({
   return (
     <ConfirmAction
       tone="default"
-      title="Transfer ownership?"
-      confirmLabel="Transfer ownership"
+      title={t("Transfer ownership?", "转让所有权？")}
+      confirmLabel={t("Transfer ownership", "转让所有权")}
       pending={transferMutation.isPending}
       onClose={onClose}
       onConfirm={() => transferMutation.mutate()}
     >
       <p>
-        <b data-ph-mask>{displayName}</b> becomes the owner of this organization
-        and manages its billing. You become an Admin and keep full access to
-        each project.
+        <b data-ph-mask>{displayName}</b>
+        {t(
+          " becomes the owner of this organization and manages its billing. You become an Admin and keep full access to each project.",
+          "将成为组织所有者并管理账单。你将成为管理员，仍有权访问所有项目。",
+        )}
       </p>
       <p>
-        Projects, data, and the subscription stay with the organization. Only
-        the new owner can transfer ownership again.
+        {t(
+          "Projects, data, and the subscription stay with the organization. Only the new owner can transfer ownership again.",
+          "项目、数据和订阅仍归组织所有。此后只有新所有者可以再次转让所有权。",
+        )}
       </p>
     </ConfirmAction>
   );

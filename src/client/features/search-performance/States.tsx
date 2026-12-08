@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   WarningIcon,
   ArrowClockwiseIcon,
@@ -13,12 +14,13 @@ const ROWS = [58, 44, 66, 38, 52, 62, 46, 56];
  * being fetched.
  */
 export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
+  const { t } = useLocale();
   return (
     <>
       <section
         className="o-panel o-thick o-cast sp-summary"
         aria-busy
-        aria-label="Loading performance"
+        aria-label={t("Loading performance", "正在加载表现数据")}
       >
         <div className="sp-tiles" aria-hidden>
           {(isWeb ? [0, 1, 2, 3] : [0, 1, 2]).map((index) => (
@@ -33,7 +35,10 @@ export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
           <div className="o-load-line sp-load-inline" role="status">
             <Spinner />
             <span>
-              Loading your Search Console data
+              {t(
+                "Loading your Search Console data",
+                "正在加载 Search Console 数据",
+              )}
               <span className="o-sep"> · </span>
               usually a few seconds
             </span>
@@ -118,6 +123,7 @@ export function ReportError({
   onRetry: () => void;
   inline: boolean;
 }) {
+  const { t } = useLocale();
   const message = getStandardErrorMessage(
     error,
     "Search Console didn't respond.",
@@ -130,7 +136,7 @@ export function ReportError({
       disabled={retrying}
     >
       {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("Try again", "重试")}
     </button>
   );
   if (inline) {
@@ -139,8 +145,11 @@ export function ReportError({
         <div className="o-error-strip">
           <WarningIcon aria-hidden />
           <span>
-            Couldn't update the report. {message} The numbers below are from
-            before.
+            {t("Couldn't update the report.", "无法更新报告。")} {message}{" "}
+            {t(
+              "The numbers below are from before.",
+              "下方显示的是之前的数据。",
+            )}
           </span>
           {retry}
         </div>
@@ -153,7 +162,12 @@ export function ReportError({
         <span className="o-ic o-bad">
           <WarningIcon aria-hidden />
         </span>
-        <h3>Couldn't load your Search Console data</h3>
+        <h3>
+          {t(
+            "Couldn't load your Search Console data",
+            "无法加载 Search Console 数据",
+          )}
+        </h3>
         <p>{message}</p>
         <div className="o-actions">{retry}</div>
       </div>
@@ -179,6 +193,7 @@ export function NoData({
   /** Set when a longer range is available. */
   onWiden?: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <section className="o-panel o-thick o-cast">
       <div className="o-msg">
@@ -188,8 +203,14 @@ export function NoData({
         <h3>No Search Console data for {period}</h3>
         <p>
           {filtered
-            ? "Nothing matches the filters you chose in these dates."
-            : "A new site can take a few days to show up."}
+            ? t(
+                "Nothing matches the filters you chose in these dates.",
+                "此期间没有符合所选条件的结果。",
+              )
+            : t(
+                "A new site can take a few days to show up.",
+                "新网站的数据可能需要几天才会显示。",
+              )}
         </p>
         <div className="o-actions">
           {filtered ? (
@@ -198,7 +219,7 @@ export function NoData({
               className="o-btn o-btn-secondary o-sm"
               onClick={onClearFilters}
             >
-              Clear filters
+              {t("Clear filters", "清除筛选")}
             </button>
           ) : null}
           {onWiden ? (
@@ -211,7 +232,7 @@ export function NoData({
               }
               onClick={onWiden}
             >
-              Show the last 3 months
+              {t("Show the last 3 months", "显示最近 3 个月")}
             </button>
           ) : null}
         </div>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
@@ -52,6 +53,7 @@ export function TrackingOverview({
   /** Notices about the latest run, shown under the numbers. */
   notices?: ReactNode;
 }) {
+  const { t } = useLocale();
   const [days, setDays] = useState<Days>(DEFAULT_AI_TREND_DAYS);
   const query = useQuery(aiTrendQueryOptions(projectId, days));
   const trend = query.data;
@@ -78,14 +80,14 @@ export function TrackingOverview({
             </h2>
             <span className="o-grow" />
             <Seg
-              label="Period"
+              label={t("Period", "时段")}
               size="sm"
               value={days}
               onChange={setDays}
               options={[
-                { value: 7, label: "7 days" },
-                { value: 28, label: "28 days" },
-                { value: 90, label: "90 days" },
+                { value: 7, label: t("7 days", "7 天") },
+                { value: 28, label: t("28 days", "28 天") },
+                { value: 90, label: t("90 days", "90 天") },
               ]}
             />
           </div>
@@ -100,24 +102,33 @@ export function TrackingOverview({
           ) : (
             <dl className="o-metrics">
               <Metric
-                label="Brand mentions"
-                help="How often answers name your brand, averaged over prompts and AI models."
+                label={t("Brand mentions", "品牌提及")}
+                help={t(
+                  "How often answers name your brand, averaged over prompts and AI models.",
+                  "所有提示词和 AI 模型的回答中，提及你的品牌的平均频率。",
+                )}
                 value={trend ? rate(trend.mentions.current) : undefined}
                 change={trend?.mentions}
                 compared={compared}
               />
               <Metric
-                label="Owned citations"
-                help="How often answers cite a page on your site."
+                label={t("Owned citations", "自有网站引用")}
+                help={t(
+                  "How often answers cite a page on your site.",
+                  "回答引用你网站上页面的频率。",
+                )}
                 value={trend ? rate(trend.citations.current) : undefined}
                 change={trend?.citations}
                 compared={compared}
               />
               <div
                 className="o-metric"
-                title="Your share of every tracked brand's mentions in the latest run, non-branded prompts only."
+                title={t(
+                  "Your share of every tracked brand's mentions in the latest run, non-branded prompts only.",
+                  "上次运行中，你的品牌在所有已跟踪品牌的提及量中所占的比例，仅统计非品牌相关提示词。",
+                )}
               >
-                <dt>Share of voice</dt>
+                <dt>{t("Share of voice", "声量份额")}</dt>
                 <dd>
                   {share === undefined ? (
                     <span className="o-ghost av-ghost-v" />
@@ -134,7 +145,7 @@ export function TrackingOverview({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Answers collected</dt>
+                <dt>{t("Answers collected", "已收集回答")}</dt>
                 <dd>
                   {trend && !trend.current.coverage.expected ? (
                     <span className="o-v o-nil">–</span>
@@ -169,7 +180,7 @@ export function TrackingOverview({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Visibility over time
+              {t("Visibility over time", "可见性趋势")}
               {trend ? (
                 <span className="o-hint">
                   {aiDay(trend.current.start)} – {aiDay(trend.current.end)}
@@ -191,15 +202,21 @@ export function TrackingOverview({
             </div>
           ) : query.isError ? (
             <div className="o-chart-empty av-chart-empty">
-              The trend isn't available right now.
+              {t("The trend isn't available right now.", "暂时无法查看趋势。")}
             </div>
           ) : points.length ? (
             <VisibilityChart points={points} />
           ) : (
             <div className="o-chart-empty av-chart-empty">
               {collecting
-                ? "The first points appear when this run finishes."
-                : `No finished runs in the last ${days} days.`}
+                ? t(
+                    "The first points appear when this run finishes.",
+                    "本次运行完成后，将显示首批点位。",
+                  )
+                : t(
+                    `No finished runs in the last ${days} days.`,
+                    `过去 ${days} 天没有已完成的运行。`,
+                  )}
             </div>
           )}
         </div>
@@ -220,28 +237,33 @@ export function TrackingOverview({
       ) : byModel ? (
         <div className="av-models">
           <div className="o-sub-head">
-            <h3 className="o-sub-title">By AI model</h3>
+            <h3 className="o-sub-title">{t("By AI model", "按 AI 模型")}</h3>
             <span className="av-key av-key-sm" aria-hidden>
               {SERIES.map((series) => (
                 <span key={series.key} className={series.className}>
                   <i />
-                  {series.key === "mention" ? "Mentions" : "Citations"}
+                  {series.key === "mention"
+                    ? t("Mentions", "提及")
+                    : t("Citations", "引用")}
                 </span>
               ))}
             </span>
           </div>
-          <ul className="av-models-list" aria-label="Rates by AI model">
+          <ul
+            className="av-models-list"
+            aria-label={t("Rates by AI model", "各 AI 模型的比例")}
+          >
             {byModel.map((row) => (
               <li key={row.engine}>
                 <EngineName engine={row.engine} />
                 <ModelBar
-                  label="Brand mentions"
+                  label={t("Brand mentions", "品牌提及")}
                   className="av-s-mention"
                   metric={row.mentions}
                   compared={compared}
                 />
                 <ModelBar
-                  label="Owned citations"
+                  label={t("Owned citations", "自有网站引用")}
                   className="av-s-citation"
                   metric={row.citations}
                   compared={compared}

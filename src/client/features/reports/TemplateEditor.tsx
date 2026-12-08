@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useId, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
@@ -19,49 +20,54 @@ import {
 } from "@/types/schemas/report-templates";
 import { Field, TextArea, TextInput } from "./fields";
 import { fullDate } from "./format";
+import {
+  INSTRUCTIONS_PLACEHOLDER,
+  INSTRUCTIONS_PLACEHOLDER_ZH,
+  OUTLINE,
+} from "./template-instructions";
 
 // Shape, plus the one rule the page can check itself: names are unique in a
 // project, ignoring case, as the service enforces. Any other refusal comes back
 // from the service and shows under the form.
-function formSchema(takenNames: Set<string>) {
+function formSchema(
+  takenNames: Set<string>,
+  t: ReturnType<typeof useLocale>["t"],
+) {
   return z.object({
     name: z
       .string()
       .trim()
-      .min(1, "Give the template a name.")
+      .min(1, t("Give the template a name.", "请输入模板名称。"))
       .refine(
         (name) => !takenNames.has(name.toLowerCase()),
-        "Another template in this project has this name.",
+        t(
+          "Another template in this project has this name.",
+          "此项目中已有同名模板。",
+        ),
       ),
     description: z
       .string()
       .trim()
-      .min(1, "Say in one line when to use this template."),
+      .min(
+        1,
+        t(
+          "Say in one line when to use this template.",
+          "请用一行说明此模板的适用场景。",
+        ),
+      ),
     instructions: z
       .string()
       .trim()
-      .min(1, "Say who the report is for and which sections it has."),
+      .min(
+        1,
+        t(
+          "Say who the report is for and which sections it has.",
+          "请说明报告的受众和所需章节。",
+        ),
+      ),
   });
 }
 type Values = z.infer<ReturnType<typeof formSchema>>;
-
-const INSTRUCTIONS_PLACEHOLDER = `Audience: the client's marketing lead, not technical.
-Sections, in order: Where we are / What we did this month / What moved / What to expect next.
-Tone: plain and confident. Gloss every SEO term. No exclamation points.
-Sign off as: Acme SEO
-Accent: #1C4ED8`;
-
-/**
- * The lines a good brief has, from the placeholder above. Each one the
- * instructions lack is offered as a chip that starts the line.
- */
-const OUTLINE = [
-  { label: "Audience", start: "Audience: " },
-  { label: "Sections", start: "Sections, in order: " },
-  { label: "Tone", start: "Tone: " },
-  { label: "Sign-off", start: "Sign off as: " },
-  { label: "Accent colour", start: "Accent: #" },
-];
 
 const hasLine = (text: string, start: string) => {
   const key = start.split(/[,:]/)[0].toLowerCase();
@@ -90,6 +96,7 @@ export function TemplateEditor({
   onCancelNew?: () => void;
   onDelete?: () => void;
 }) {
+  const { locale, t } = useLocale();
   const id = useId();
   const instructionsRef = useRef<HTMLTextAreaElement>(null);
   const initial: Values = {
@@ -117,7 +124,11 @@ export function TemplateEditor({
         is_update: !result.created,
         source: "app",
       });
-      toast.success(result.created ? "Template created" : "Template saved");
+      toast.success(
+        result.created
+          ? t("Template created", "已创建模板")
+          : t("Template saved", "已保存模板"),
+      );
       await onSaved(result.templateId);
     },
   });
@@ -128,6 +139,7 @@ export function TemplateEditor({
     validators: {
       onDynamic: formSchema(
         new Set(otherNames.map((name) => name.toLowerCase())),
+        t,
       ),
     },
     onSubmit: ({ value }) =>
@@ -164,7 +176,7 @@ export function TemplateEditor({
   const errorMessage = saveMutation.isError
     ? saveMutation.error instanceof Error && saveMutation.error.message
       ? saveMutation.error.message
-      : "Couldn't save the template. Try again."
+      : t("Couldn't save the template. Try again.", "无法保存模板，请重试。")
     : null;
 
   return (
@@ -173,7 +185,7 @@ export function TemplateEditor({
         <form.Form className="o-tp-form">
           <PanelHead
             id={`${id}-title`}
-            title={isNew ? "New template" : template.name}
+            title={isNew ? t("New template", "新建模板") : template.name}
             actions={
               onDelete ? (
                 <button
@@ -182,14 +194,18 @@ export function TemplateEditor({
                   onClick={onDelete}
                 >
                   <TrashIcon aria-hidden />
-                  Delete
+                  {t("Delete", "删除")}
                 </button>
               ) : null
             }
           >
             {template ? (
-              <span className="o-tp-when" title={fullDate(template.updatedAt)}>
-                Updated {formatRelativeTime(template.updatedAt)}
+              <span
+                className="o-tp-when"
+                title={fullDate(template.updatedAt, locale)}
+              >
+                {t("Updated", "更新时间")}{" "}
+                {formatRelativeTime(template.updatedAt, locale)}
               </span>
             ) : null}
           </PanelHead>
@@ -201,7 +217,7 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-name`}
-                    label="Name"
+                    label={t("Name", "名称")}
                     error={error}
                     count={{
                       value: field.state.value.length,
@@ -212,7 +228,10 @@ export function TemplateEditor({
                       id={`${id}-name`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. Monthly client check-in"
+                      placeholder={t(
+                        "e.g. Monthly client check-in",
+                        "例如：客户月度回顾",
+                      )}
                       maxLength={REPORT_TEMPLATE_MAX_NAME_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? `${id}-name-hint` : undefined}
@@ -232,8 +251,11 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-description`}
-                    label="When to use it"
-                    hint="One line. This is what an agent reads to decide whether this template fits."
+                    label={t("When to use it", "适用场景")}
+                    hint={t(
+                      "One line. This is what an agent reads to decide whether this template fits.",
+                      "请用一行说明适用场景。智能体会根据这段描述选择模板。",
+                    )}
                     error={error}
                     count={{
                       value: field.state.value.length,
@@ -244,7 +266,10 @@ export function TemplateEditor({
                       id={`${id}-description`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. The monthly update we send retainer clients."
+                      placeholder={t(
+                        "e.g. The monthly update we send retainer clients.",
+                        "例如：发送给长期服务客户的每月进展",
+                      )}
                       maxLength={REPORT_TEMPLATE_MAX_DESCRIPTION_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={`${id}-description-hint`}
@@ -264,20 +289,20 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-instructions`}
-                    label="Instructions"
+                    label={t("Instructions", "生成说明")}
                     meta={
                       missing.length > 0 ? (
                         <span className="o-tp-outline">
-                          <span>Add a line</span>
+                          <span>{t("Add a line", "添加一行")}</span>
                           {missing.map((item) => (
                             <button
-                              key={item.label}
+                              key={t(item.label, item.labelZh)}
                               type="button"
                               className="o-tp-line"
                               onClick={() => addLine(item.start)}
                             >
                               <PlusIcon aria-hidden />
-                              {item.label}
+                              {t(item.label, item.labelZh)}
                             </button>
                           ))}
                         </span>
@@ -285,16 +310,22 @@ export function TemplateEditor({
                     }
                     hint={
                       <>
-                        Brand voice for the whole project lives in{" "}
+                        {t(
+                          "Brand voice for the whole project lives in",
+                          "整个项目的品牌语气可在以下位置设置",
+                        )}{" "}
                         <Link
                           className="o-tp-link"
                           to="/p/$projectId/context"
                           params={{ projectId }}
                           hash="writing_preferences"
                         >
-                          Context › Writing preferences
+                          {t(
+                            "Context › Writing preferences",
+                            "背景资料 › 写作偏好",
+                          )}
                         </Link>
-                        .
+                        {t(".", "。")}
                       </>
                     }
                     error={error}
@@ -309,7 +340,10 @@ export function TemplateEditor({
                       name={field.name}
                       className="o-tp-brief"
                       value={field.state.value}
-                      placeholder={INSTRUCTIONS_PLACEHOLDER}
+                      placeholder={t(
+                        INSTRUCTIONS_PLACEHOLDER,
+                        INSTRUCTIONS_PLACEHOLDER_ZH,
+                      )}
                       maxLength={REPORT_TEMPLATE_MAX_INSTRUCTIONS_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={`${id}-instructions-hint`}
@@ -334,7 +368,7 @@ export function TemplateEditor({
                 ) : dirty ? (
                   <p className="o-tp-unsaved">
                     <i aria-hidden />
-                    Unsaved changes
+                    {t("Unsaved changes", "有未保存的更改")}
                   </p>
                 ) : null}
                 <span className="o-grow" />
@@ -345,7 +379,7 @@ export function TemplateEditor({
                     disabled={submitting}
                     onClick={onCancelNew}
                   >
-                    Cancel
+                    {t("Cancel", "取消")}
                   </button>
                 ) : !isNew && dirty ? (
                   <button
@@ -357,7 +391,7 @@ export function TemplateEditor({
                       form.reset(initial);
                     }}
                   >
-                    Discard changes
+                    {t("Discard changes", "放弃更改")}
                   </button>
                 ) : null}
                 <button
@@ -366,7 +400,9 @@ export function TemplateEditor({
                   disabled={submitting || !dirty}
                 >
                   {submitting ? <Spinner size="xs" /> : null}
-                  {isNew ? "Create template" : "Save changes"}
+                  {isNew
+                    ? t("Create template", "创建模板")
+                    : t("Save changes", "保存更改")}
                 </button>
               </footer>
             )}

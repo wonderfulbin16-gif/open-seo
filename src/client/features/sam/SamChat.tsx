@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BrainIcon, ChatCenteredSlashIcon } from "@phosphor-icons/react";
@@ -23,6 +24,7 @@ export function SamChat({
   projectId: string;
   activeSessionId: string | undefined;
 }) {
+  const { t } = useLocale();
   const optedIn = useSamBetaOptIn();
   const access = useSamAccess(projectId);
 
@@ -96,15 +98,18 @@ export function SamChat({
   }
 
   if (access.status === "checking") {
-    return <SamPending label="Checking AI setup" />;
+    return <SamPending label={t("Checking AI setup", "正在检查 AI 配置")} />;
   }
 
   if (access.status === "error") {
     return (
       <SamError
-        title="Couldn't check AI setup"
+        title={t("Couldn't check AI setup", "无法检查 AI 配置")}
         error={access.error}
-        fallback="Could not load AI agent setup status."
+        fallback={t(
+          "Could not load AI agent setup status.",
+          "无法加载 AI 智能体的配置状态。",
+        )}
         onRetry={access.onRetry}
         retrying={access.isRetrying}
       />
@@ -129,9 +134,9 @@ export function SamChat({
     if (sessionsQuery.isError && !sessionsQuery.data) {
       return (
         <SamError
-          title="Couldn't load your chats"
+          title={t("Couldn't load your chats", "无法加载你的对话")}
           error={sessionsQuery.error}
-          fallback="Failed to load your chats."
+          fallback={t("Failed to load your chats.", "加载对话失败。")}
           onRetry={() => void sessionsQuery.refetch()}
           retrying={sessionsQuery.isFetching}
         />
@@ -140,14 +145,14 @@ export function SamChat({
     if (createError) {
       return (
         <SamError
-          title="Couldn't start a new chat"
+          title={t("Couldn't start a new chat", "无法开始新对话")}
           error={createError}
-          fallback="Failed to start a new chat."
+          fallback={t("Failed to start a new chat.", "开始新对话失败。")}
           onRetry={startChat}
         />
       );
     }
-    return <SamPending label="Opening your chat" />;
+    return <SamPending label={t("Opening your chat", "正在打开对话")} />;
   }
 
   // Never open a chat the list has not confirmed. Wait for the list and the
@@ -157,14 +162,14 @@ export function SamChat({
       sessionsQuery.data !== undefined &&
       recheckedSessionId === activeSessionId;
     if (sessionsQuery.isFetching || (!confirmed && !sessionsQuery.isError)) {
-      return <SamPending label="Opening your chat" />;
+      return <SamPending label={t("Opening your chat", "正在打开对话")} />;
     }
     if (sessionsQuery.isError) {
       return (
         <SamError
-          title="Couldn't load your chats"
+          title={t("Couldn't load your chats", "无法加载你的对话")}
           error={sessionsQuery.error}
-          fallback="Failed to load your chats."
+          fallback={t("Failed to load your chats.", "加载对话失败。")}
           onRetry={() => void refetchSessions()}
         />
       );
@@ -174,18 +179,21 @@ export function SamChat({
         <Panel>
           <SectionMessage
             icon={ChatCenteredSlashIcon}
-            title="This chat isn't here"
+            title={t("This chat isn't here", "找不到此对话")}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => goToSession()}
               >
-                Go to your latest chat
+                {t("Go to your latest chat", "打开最近的对话")}
               </button>
             }
           >
-            It was archived, or it does not exist.
+            {t(
+              "It was archived, or it does not exist.",
+              "该对话可能已归档或不存在。",
+            )}
           </SectionMessage>
         </Panel>
       </SamScreen>
@@ -210,7 +218,7 @@ export function SamChat({
             params={{ projectId }}
           >
             <BrainIcon aria-hidden />
-            Project memory
+            {t("Project memory", "背景资料")}
           </Link>
         </header>
         {/* useAgentChat suspends while it fetches the session's history; this
@@ -221,7 +229,7 @@ export function SamChat({
           fallback={
             <div className="o-sam-wait o-sam-fill" role="status">
               <Spinner />
-              <span>Loading the conversation</span>
+              <span>{t("Loading the conversation", "正在加载对话")}</span>
             </div>
           }
         >

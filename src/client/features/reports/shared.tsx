@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useLocale } from "@/client/lib/locale";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { deleteReport, type ReportListItem } from "@/serverFunctions/reports";
 
@@ -31,6 +32,7 @@ export function formatCreatedBy(report: ReportListItem): string {
  * event and the invalidation cannot drift apart.
  */
 export function useDeleteReport(projectId: string, onDeleted?: () => void) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (reportId: string) =>
@@ -40,7 +42,7 @@ export function useDeleteReport(projectId: string, onDeleted?: () => void) {
         project_id: projectId,
         report_id: reportId,
       });
-      toast.success("Report deleted");
+      toast.success(t("Report deleted", "已删除报告"));
       void queryClient.invalidateQueries({
         queryKey: reportsQueryKey(projectId),
       });

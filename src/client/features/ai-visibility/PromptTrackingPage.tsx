@@ -1,17 +1,9 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ChatCenteredTextIcon,
-  PlusIcon,
-  SlidersHorizontalIcon,
-} from "@phosphor-icons/react";
+import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import {
-  PageFrame,
-  PageHead,
-  Panel,
-  SectionMessage,
-} from "@/client/components/optic";
+import { PageFrame, PageHead, Panel } from "@/client/components/optic";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import {
   saveAiVisibilityTracker,
@@ -36,12 +28,13 @@ import { prefetchRunNowCost, TrackingCostReview } from "./TrackingCostReview";
 import { TrackingOverview } from "./TrackingOverview";
 import {
   DESCRIPTION,
-  engineList,
   RunNotices,
   shareOfVoice,
   RunNowAction,
   StatusLine,
+  TrackingNoAnswers,
   TrackingSkeleton,
+  TrackingStart,
 } from "./TrackingParts";
 import { TrackingScheduleSummary } from "./TrackingScheduleSummary";
 import { PromptEditor, TrackerPatchReview } from "./TrackerPatchReview";
@@ -61,6 +54,7 @@ export function PromptTrackingPage({
   projectId: string;
   tab: PromptTrackingTab;
 }) {
+  const { t } = useLocale();
   const query = useAiVisibilityTracker(projectId);
   const projects = useQuery(projectsQueryOptions());
   const project = projects.data?.find((item) => item.id === projectId);
@@ -69,11 +63,16 @@ export function PromptTrackingPage({
   if (failed)
     return (
       <PageFrame
-        head={<PageHead title="Prompt Tracking" description={DESCRIPTION} />}
+        head={
+          <PageHead
+            title={t("Prompt Tracking", "提示词跟踪")}
+            description={t(...DESCRIPTION)}
+          />
+        }
       >
         <Panel>
           <AiLoadFailed
-            title="Prompt Tracking didn't load"
+            title={t("Prompt Tracking didn't load", "无法加载提示词跟踪")}
             error={failed.error}
             retry={() => void failed.refetch()}
             retrying={failed.isFetching}
@@ -106,6 +105,7 @@ function PromptTrackingContent({
   state: AiTrackerState;
   defaultMarket: ProjectMarket;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const [editorMode, setEditorMode] = useState<TrackerEditorMode | null>(null);
   const [managingTracking, setManagingTracking] = useState(false);
@@ -135,7 +135,11 @@ function PromptTrackingContent({
     setEditingPrompt(null);
     setChange(null);
     if (run) setSelectedRun(run);
-    toast.success(run ? "Run started" : "Prompt tracking saved");
+    toast.success(
+      run
+        ? t("Run started", "已开始运行")
+        : t("Prompt tracking saved", "已保存提示词跟踪设置"),
+    );
   };
   const pauseSchedule = useMutation({
     mutationFn: () =>
@@ -145,7 +149,7 @@ function PromptTrackingContent({
     onSuccess: (result) => {
       saved(result.state);
       setManagingTracking(false);
-      toast.success("Tracking paused");
+      toast.success(t("Tracking paused", "已暂停跟踪"));
     },
     onError: (error) => toast.error(getStandardErrorMessage(error)),
   });
@@ -207,12 +211,12 @@ function PromptTrackingContent({
       <PageFrame
         head={
           <PageHead
-            title="Prompt Tracking"
+            title={t("Prompt Tracking", "提示词跟踪")}
             description={
               state.configured ? (
                 <StatusLine run={liveRun} tracker={tracker} />
               ) : (
-                DESCRIPTION
+                t(...DESCRIPTION)
               )
             }
             actions={
@@ -224,7 +228,7 @@ function PromptTrackingContent({
                     onClick={() => setEditorMode(TrackerEditorMode.Settings)}
                   >
                     <SlidersHorizontalIcon aria-hidden />
-                    Tracking settings
+                    {t("Tracking settings", "跟踪设置")}
                   </button>
                   <RunNowAction
                     run={liveRun}
@@ -240,43 +244,24 @@ function PromptTrackingContent({
         }
       >
         {!state.configured ? (
-          <Panel>
-            <SectionMessage
-              icon={ChatCenteredTextIcon}
-              title="Add the questions your customers ask AI"
-              actions={
-                <button
-                  type="button"
-                  className="o-btn o-btn-primary"
-                  onClick={() => setEditorMode(TrackerEditorMode.Prompts)}
-                >
-                  <PlusIcon aria-hidden />
-                  Add prompts
-                </button>
-              }
-            >
-              We run them on a schedule.
-            </SectionMessage>
-          </Panel>
+          <TrackingStart
+            onAddPrompts={() => setEditorMode(TrackerEditorMode.Prompts)}
+          />
         ) : (
           <>
             {!liveRun ? (
-              <Panel>
-                <SectionMessage
-                  icon={ChatCenteredTextIcon}
-                  title="No answers yet"
-                >
-                  Use Run now to ask {engineList(state)} your{" "}
-                  {activePrompts.length}{" "}
-                  {activePrompts.length === 1 ? "prompt" : "prompts"} and see
-                  which answers name or cite you. Tracking settings can run them
-                  on a schedule.
-                </SectionMessage>
-              </Panel>
+              <TrackingNoAnswers
+                state={state}
+                promptCount={activePrompts.length}
+              />
             ) : (
               <TrackingOverview
                 projectId={projectId}
-                brand={ownBrand ? aiBrandLabel(ownBrand) : "Your brand"}
+                brand={
+                  ownBrand
+                    ? aiBrandLabel(ownBrand)
+                    : t("Your brand", "你的品牌")
+                }
                 collecting={busy}
                 share={share}
                 notices={
@@ -370,10 +355,10 @@ function PromptTrackingContent({
             });
             toast.success(
               run
-                ? "Run started"
+                ? t("Run started", "已开始运行")
                 : tracker.enabled
-                  ? "Tracking schedule saved"
-                  : "Tracking scheduled",
+                  ? t("Tracking schedule saved", "已保存跟踪计划")
+                  : t("Tracking scheduled", "已设置跟踪计划"),
             );
           }}
         />

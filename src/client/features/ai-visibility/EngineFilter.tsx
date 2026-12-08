@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Menu } from "@base-ui/react/menu";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import {
@@ -20,6 +21,7 @@ export function EngineFilter({
   onChange: (value: AiEngine[]) => void;
   label: string;
 }) {
+  const { t } = useLocale();
   const all = value.length === engines.length;
   return (
     <DropdownMenu>
@@ -39,14 +41,14 @@ export function EngineFilter({
                 <EngineMark key={engine} engine={engine} />
               ))}
             </span>
-            All AI models
+            {t("All AI models", "所有 AI 模型")}
           </>
         ) : value.length === 1 && value[0] ? (
           <EngineName engine={value[0]} />
         ) : value.length ? (
           `${value.length} AI models`
         ) : (
-          "No AI models"
+          t("No AI models", "没有 AI 模型")
         )}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>

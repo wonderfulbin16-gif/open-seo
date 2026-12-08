@@ -12,7 +12,13 @@ const LANGUAGES = {
   "zh-CN": "简体中文",
 };
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({
+  className,
+  label,
+}: {
+  className?: string;
+  label?: string;
+}) {
   const { locale, setLocale, t } = useLocale();
 
   return (
@@ -24,7 +30,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       }}
     >
       <SelectTrigger
-        aria-label={t("Language", "语言")}
+        aria-label={label ?? t("Language", "语言")}
         className={className}
         size="sm"
       >

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,15 +38,21 @@ type NavigationProps = {
 };
 
 export function SearchConsoleOnboardingStep(props: NavigationProps) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="o-ob-title">Connect Google Search Console</h1>
+        <h1 className="o-ob-title">
+          {t("Connect Google Search Console", "连接 Google Search Console")}
+        </h1>
         <p className="o-ob-lede">
-          See which Google searches bring people to your site.
+          {t(
+            "See which Google searches bring people to your site.",
+            "查看哪些 Google 搜索为你的网站带来访问。",
+          )}
         </p>
       </div>
 
@@ -56,7 +63,7 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           {projectsQuery.isError ? (
             <LoadError
               error={projectsQuery.error}
-              fallback="Couldn't load your project."
+              fallback={t("Couldn't load your project.", "无法加载项目。")}
               onRetry={() => void projectsQuery.refetch()}
               retrying={projectsQuery.isFetching}
             />
@@ -66,8 +73,8 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           <WizardFooter
             onBack={props.onBack}
             onSkip={props.onSkip}
-            skipLabel="Skip for now"
-            continueLabel="Save and continue"
+            skipLabel={t("Skip for now", "暂时跳过")}
+            continueLabel={t("Save and continue", "保存并继续")}
           />
         </>
       )}
@@ -82,6 +89,7 @@ function GscConnect({
   onBack,
   onSkip,
 }: { projectId: string } & NavigationProps) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const linking = useGoogleLinkPending();
   const [selection, setSelection] =
@@ -161,13 +169,16 @@ function GscConnect({
         <OnboardingWait />
       ) : connectionQuery.isError && !connection ? (
         <LoadError
-          fallback="Couldn't check your Google connection."
+          fallback={t(
+            "Couldn't check your Google connection.",
+            "无法检查 Google 连接。",
+          )}
           onRetry={() => void connectionQuery.refetch()}
           retrying={connectionQuery.isFetching}
         />
       ) : connected ? (
         <Note tone="ok">
-          Connected to{" "}
+          {t("Connected to", "已连接到")}{" "}
           <span className="font-mono break-all">{connection?.property}</span>.
         </Note>
       ) : (
@@ -189,9 +200,11 @@ function GscConnect({
                 <WizardFooter
                   onBack={onBack}
                   onSkip={onSkip}
-                  skipLabel="Skip for now"
+                  skipLabel={t("Skip for now", "暂时跳过")}
                   continueLabel={
-                    setSiteMutation.isPending ? "Saving…" : "Save and continue"
+                    setSiteMutation.isPending
+                      ? t("Saving…", "正在保存…")
+                      : t("Save and continue", "保存并继续")
                   }
                   continueAction={save ? undefined : null}
                   continueDisabled={save?.disabled}
@@ -212,7 +225,9 @@ function GscConnect({
               pending={linking}
               icon={<GoogleGlyph />}
             >
-              {linking ? "Opening Google…" : "Connect with Google"}
+              {linking
+                ? t("Opening Google…", "正在打开 Google…")
+                : t("Connect with Google", "通过 Google 连接")}
             </Btn>
           )}
         </div>
@@ -221,7 +236,7 @@ function GscConnect({
         <WizardFooter
           onBack={onBack}
           onSkip={connected ? undefined : onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("Skip for now", "暂时跳过")}
           onContinue={onNext}
           // Until it's connected, the step's own button is the way forward.
           continueAction={connected ? undefined : null}

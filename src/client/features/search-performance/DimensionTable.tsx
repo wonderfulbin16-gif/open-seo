@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
@@ -67,6 +68,7 @@ export function DimensionTable({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const { t } = useLocale();
   const [sort, setSort] = useState<GridSort>({ field: "clicks", dir: "desc" });
   const columns = useMemo(
     () => dimensionColumns(dimension, showPosition),
@@ -92,7 +94,9 @@ export function DimensionTable({
       <>
         <div className="o-load-line sp-load-line" role="status">
           <Spinner />
-          <span>Loading {noun.many} from Search Console</span>
+          <span>
+            {t("Loading", "正在加载")} {noun.many} from Search Console
+          </span>
         </div>
         <GhostRows cols={showPosition ? 5 : 4} />
       </>
@@ -111,14 +115,14 @@ export function DimensionTable({
         {isPastEnd ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title="This page is past the end"
+            title={t("This page is past the end", "已超出最后一页")}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => onPage(1)}
               >
-                Go to the first page
+                {t("Go to the first page", "前往第一页")}
               </button>
             }
           />
@@ -132,7 +136,7 @@ export function DimensionTable({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={onClearFilters}
               >
-                Clear filters
+                {t("Clear filters", "清除筛选")}
               </button>
             }
           />
@@ -141,7 +145,10 @@ export function DimensionTable({
             icon={MagnifyingGlassMinusIcon}
             title={`No ${noun.many} for these dates`}
           >
-            Search Console data can take a few days to appear for a new site.
+            {t(
+              "Search Console data can take a few days to appear for a new site.",
+              "新网站的 Search Console 数据可能需要几天才会显示。",
+            )}
           </Message>
         )}
       </>
@@ -158,7 +165,9 @@ export function DimensionTable({
     <>
       {error}
       <DataGrid
-        label={dimension === "query" ? "Queries" : "Pages"}
+        label={
+          dimension === "query" ? t("Queries", "查询词") : t("Pages", "页面")
+        }
         columns={columns}
         rows={rows}
         getRowId={(row) => row.key}

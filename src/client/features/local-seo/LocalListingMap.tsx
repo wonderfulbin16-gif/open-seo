@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { divIcon, type LatLngBoundsExpression } from "leaflet";
 import { MapContainer, Marker } from "react-leaflet";
@@ -24,6 +25,7 @@ export default function LocalListingMap({
   selected: number;
   onSelectedChange: (index: number) => void;
 }) {
+  const { t } = useLocale();
   const bounds = useMemo<LatLngBoundsExpression>(
     () =>
       listings.map(({ business }) => [business.latitude, business.longitude]),
@@ -36,7 +38,10 @@ export default function LocalListingMap({
       scrollWheelZoom={false}
       attributionControl={false}
       className="o-ls-leaflet"
-      aria-label="Matching listings on a Google Maps basemap"
+      aria-label={t(
+        "Matching listings on a Google Maps basemap",
+        "Google 地图上匹配的商家",
+      )}
     >
       <GoogleMapsTiles projectId={projectId} />
       {listings.map(({ business }, index) => (

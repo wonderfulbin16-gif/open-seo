@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useLayoutEffect, useRef } from "react";
 import { cssVars } from "@/client/components/optic";
 import {
@@ -40,6 +41,7 @@ export function AnswerGrid({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
+  const { t } = useLocale();
   const find = (runId: string, engine: AiEngine) =>
     executions.find(
       ({ run, observation }) =>
@@ -59,12 +61,15 @@ export function AnswerGrid({
       <div
         className="av-agrid"
         role="grid"
-        aria-label="Answers by AI model and run"
+        aria-label={t(
+          "Answers by AI model and run",
+          "各 AI 模型在每次运行中的回答",
+        )}
         style={cssVars({ "--runs": String(runs.length) })}
       >
         <div className="av-agrid-row av-agrid-head" role="row">
           <span role="columnheader">
-            <span className="o-sr">AI model</span>
+            <span className="o-sr">{t("AI model", "AI 模型")}</span>
           </span>
           {runs.map((run) => (
             <span
@@ -128,6 +133,7 @@ export function AnswerView({
   prompt: AiPrompt | undefined;
   selected: Execution;
 }) {
+  const { t } = useLocale();
   const { observation, run } = selected;
   const result = answerResult(observation);
   const own = observation.brands.find((brand) => brand.own);
@@ -145,17 +151,20 @@ export function AnswerView({
             <ResultMark result={result} />
             {own?.mentioned
               ? own.cited
-                ? "Mentions and cites you"
-                : "Mentions you"
+                ? t("Mentions and cites you", "提及并引用你的品牌")
+                : t("Mentions you", "提及你的品牌")
               : own?.cited
-                ? "Cites you without mentioning you"
-                : "Doesn't mention you"}
+                ? t(
+                    "Cites you without mentioning you",
+                    "引用你的网站，但未提及你的品牌",
+                  )
+                : t("Doesn't mention you", "未提及你的品牌")}
           </span>
         ) : null}
       </header>
       {prompt && observation.prompt !== prompt.text ? (
         <p className="av-collected" data-ph-mask>
-          Asked as: {observation.prompt}
+          {t("Asked as:", "实际提问：")} {observation.prompt}
         </p>
       ) : null}
       {observation.status === "completed" ? (
@@ -174,8 +183,8 @@ export function AnswerView({
           <p>
             {observation.error
               ? getStandardErrorMessage(new Error(observation.error))
-              : "This answer isn't available yet."}{" "}
-            It's left out of visibility rates.
+              : t("This answer isn't available yet.", "此回答尚不可用。")}{" "}
+            {t("It's left out of visibility rates.", "它不会计入可见性指标。")}
           </p>
         </div>
       )}

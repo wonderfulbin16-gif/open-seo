@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowUpIcon, SquareIcon } from "@phosphor-icons/react";
 
@@ -16,6 +17,7 @@ export function ChatComposer({
   /** Cancels the running turn; while busy the send button becomes Stop. */
   onStop: () => void;
 }) {
+  const { t } = useLocale();
   const [value, setValue] = useState("");
 
   function submit() {
@@ -44,13 +46,16 @@ export function ChatComposer({
       onSubmit={handleSubmit}
     >
       <label className="o-q">
-        <span className="o-sr">Message SAM</span>
+        <span className="o-sr">{t("Message SAM", "给 SAM 发消息")}</span>
         <textarea
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKey}
           rows={1}
-          placeholder="Ask SAM to research, analyze, or track anything…"
+          placeholder={t(
+            "Ask SAM to research, analyze, or track anything…",
+            "让 SAM 开展研究、分析或跟踪…",
+          )}
         />
       </label>
       <div className="o-search-tools">
@@ -58,8 +63,8 @@ export function ChatComposer({
           <button
             type="button"
             className="o-btn o-btn-secondary o-icon-btn o-sam-send"
-            aria-label="Stop"
-            title="Stop"
+            aria-label={t("Stop", "停止")}
+            title={t("Stop", "停止")}
             onClick={onStop}
           >
             <SquareIcon aria-hidden />
@@ -68,8 +73,8 @@ export function ChatComposer({
           <button
             type="submit"
             className="o-btn o-btn-primary o-icon-btn o-sam-send"
-            aria-label="Send message"
-            title="Send (Enter)"
+            aria-label={t("Send message", "发送消息")}
+            title={t("Send (Enter)", "发送（Enter）")}
             disabled={!value.trim()}
           >
             <ArrowUpIcon aria-hidden />

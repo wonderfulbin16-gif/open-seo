@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { cn } from "cn";
 import { cssVars, Switch } from "@/client/components/optic";
@@ -35,6 +36,7 @@ function MetricTiles({
   onToggle: (key: MetricKey) => void;
   compact: boolean;
 }) {
+  const { t } = useLocale();
   const metrics = METRICS.filter(
     (metric) => showPosition || metric.key !== "position",
   );
@@ -42,7 +44,7 @@ function MetricTiles({
     <div
       className={cn("sp-tiles", compact && "sp-compact")}
       role="group"
-      aria-label="Metrics shown in the chart"
+      aria-label={t("Metrics shown in the chart", "图表显示的指标")}
       style={cssVars({ "--n": String(metrics.length) })}
     >
       {metrics.map((metric) => {
@@ -122,6 +124,7 @@ export function Performance({
   /** The drawer's narrower version. */
   compact?: boolean;
 }) {
+  const { t } = useLocale();
   const [picked, setPicked] = useState<MetricKey[]>(initialMetrics);
   const [compare, setCompare] = useState(true);
   // A search type without position drops that line.
@@ -170,7 +173,7 @@ export function Performance({
           <span className="o-grow" />
           {noData ? null : (
             <label className="sp-compare">
-              <span>Previous period</span>
+              <span>{t("Previous period", "上一时段")}</span>
               <Switch checked={compare} onCheckedChange={setCompare} />
             </label>
           )}
@@ -180,8 +183,13 @@ export function Performance({
             className="sp-chart-empty"
             style={{ height: compact ? 180 : 220 }}
           >
-            <b>No search data for these dates</b>
-            <span>New sites and pages can take a few days to appear.</span>
+            <b>{t("No search data for these dates", "此期间暂无搜索数据")}</b>
+            <span>
+              {t(
+                "New sites and pages can take a few days to appear.",
+                "新网站和页面的数据可能需要几天才会显示。",
+              )}
+            </span>
           </div>
         ) : (
           <PerformanceChart

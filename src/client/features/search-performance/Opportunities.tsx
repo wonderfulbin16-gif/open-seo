@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { MagnifyingGlassMinusIcon, TargetIcon } from "@phosphor-icons/react";
 import {
@@ -46,6 +47,7 @@ export function Opportunities({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const { t } = useLocale();
   const [sort, setSort] = useState<GridSort>({
     field: "impressions",
     dir: "desc",
@@ -63,22 +65,29 @@ export function Opportunities({
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title="No opportunities match these filters"
+        title={t(
+          "No opportunities match these filters",
+          "没有机会符合筛选条件",
+        )}
         actions={
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("Clear filters", "清除筛选")}
           </button>
         }
       />
     ) : (
-      <Message icon={TargetIcon} title="No opportunities in these dates">
-        Opportunities are queries whose best page ranks 5 to 20, where a better
-        page could reach the top results. They appear here once Search Console
-        reports some.
+      <Message
+        icon={TargetIcon}
+        title={t("No opportunities in these dates", "此期间没有机会")}
+      >
+        {t(
+          "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
+          "优化机会指最佳页面排名在第 5 至 20 位的查询。改进页面后，有机会进入前列。Search Console 提供相关数据后会显示在这里。",
+        )}
       </Message>
     );
   }
@@ -86,14 +95,14 @@ export function Opportunities({
     return (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title="This page is past the end"
+        title={t("This page is past the end", "已超出最后一页")}
         actions={
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={() => onPage(1)}
           >
-            Go to the first page
+            {t("Go to the first page", "前往第一页")}
           </button>
         }
       />
@@ -102,9 +111,14 @@ export function Opportunities({
 
   return (
     <>
-      <p className="sp-tab-note">Queries where your best page ranks 5 to 20.</p>
+      <p className="sp-tab-note">
+        {t(
+          "Queries where your best page ranks 5 to 20.",
+          "你的网站最佳页面排在第 5 至 20 位的查询词。",
+        )}
+      </p>
       <DataGrid
-        label="Opportunities"
+        label={t("Opportunities", "优化机会")}
         columns={columns}
         rows={pageRows}
         getRowId={(row) => row.query}

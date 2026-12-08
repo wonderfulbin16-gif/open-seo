@@ -7,11 +7,20 @@ export function toastInitialAudit(
     | { status: "started" | "pending" }
     | { status: "unavailable"; code: string }
     | null,
+  t: (english: string, chinese: string) => string = (english) => english,
 ) {
   if (initialAudit?.status === "unavailable")
-    toast.warning("Website saved. The first scan could not start.", {
-      description: getStandardErrorMessage(new Error(initialAudit.code)),
-    });
+    toast.warning(
+      t(
+        "Website saved. The first scan could not start.",
+        "网站已保存，但无法开始首次扫描。",
+      ),
+      {
+        description: getStandardErrorMessage(new Error(initialAudit.code)),
+      },
+    );
   else if (initialAudit?.status === "started")
-    toast.success("Your 50-page site scan is running");
+    toast.success(
+      t("Your 50-page site scan is running", "正在扫描网站的 50 个页面"),
+    );
 }

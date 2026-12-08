@@ -16,6 +16,7 @@ import {
   CollapsibleTrigger,
 } from "@/client/components/ui/collapsible";
 import { useCopy } from "@/client/hooks/useCopy";
+import { useLocale } from "@/client/lib/locale";
 
 // Turn a tool part type ("tool-get_serp_results") into a readable label
 // ("Get serp results"). SAM exposes the full MCP tool surface, too many tools
@@ -77,15 +78,18 @@ function MessageActions({
   onUndo?: () => void;
   onStartEdit?: () => void;
 }) {
+  const { t } = useLocale();
   const { copied, copy } = useCopy();
   return (
     <div className="o-sam-acts">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Copy message"
-        title="Copy"
-        onClick={() => void copy(messageText(message), "Message copied")}
+        aria-label={t("Copy message", "复制消息")}
+        title={t("Copy", "复制")}
+        onClick={() =>
+          void copy(messageText(message), t("Message copied", "已复制消息"))
+        }
       >
         {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
       </button>
@@ -93,8 +97,8 @@ function MessageActions({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Edit message"
-          title="Edit and resend"
+          aria-label={t("Edit message", "编辑消息")}
+          title={t("Edit and resend", "编辑并重新发送")}
           onClick={onStartEdit}
         >
           <PencilSimpleIcon aria-hidden />
@@ -104,8 +108,11 @@ function MessageActions({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Undo from this message"
-          title="Undo: remove this message and everything after it"
+          aria-label={t("Undo from this message", "从此条消息开始撤销")}
+          title={t(
+            "Undo: remove this message and everything after it",
+            "撤销此条消息及后续所有消息",
+          )}
           onClick={onUndo}
         >
           <ArrowUUpLeftIcon aria-hidden />
@@ -125,6 +132,7 @@ function ReasoningBlock({
   part: Extract<UIMessage["parts"][number], { type: "reasoning" }>;
   live: boolean;
 }) {
+  const { t } = useLocale();
   // Persisted parts can keep a stale state:"streaming" (interrupted or
   // multi-segment turns), so only trust it while the message is actually
   // being generated; otherwise finished replies show hanging spinners.
@@ -133,7 +141,11 @@ function ReasoningBlock({
     <Collapsible className="o-sam-think">
       <CollapsibleTrigger className="o-sam-think-trigger">
         {isStreaming ? <Spinner size="xs" /> : <CaretRightIcon aria-hidden />}
-        <span>{isStreaming ? "Thinking…" : "Thought process"}</span>
+        <span>
+          {isStreaming
+            ? t("Thinking…", "正在思考…")
+            : t("Thought process", "思考过程")}
+        </span>
       </CollapsibleTrigger>
       <CollapsibleContent className="o-sam-think-body">
         {part.text}
@@ -151,10 +163,15 @@ function ToolBadge({
   part: UIMessage["parts"][number];
   live: boolean;
 }) {
+  const { t } = useLocale();
   const label = humanizeToolLabel(part.type);
   const skillName = skillNameFromPart(part);
-  const runningText = skillName ? `Activating ${skillName}` : label;
-  const doneText = skillName ? `Skill: ${skillName}` : label;
+  const runningText = skillName
+    ? t(`Activating ${skillName}`, `正在加载技能 ${skillName}`)
+    : label;
+  const doneText = skillName
+    ? t(`Skill: ${skillName}`, `技能：${skillName}`)
+    : label;
   const state = "state" in part ? part.state : undefined;
   const isDone = state === "output-available";
   // A "running" part in a message that is no longer being generated never
@@ -201,6 +218,7 @@ export function ChatMessage({
   onUndo?: () => void;
   onEdit?: (newText: string) => void;
 }) {
+  const { t } = useLocale();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -215,7 +233,7 @@ export function ChatMessage({
         <div className="o-sam-msg o-user o-sam-editing">
           <textarea
             className="o-textarea"
-            aria-label="Edit message"
+            aria-label={t("Edit message", "编辑消息")}
             value={draft}
             autoFocus
             onChange={(event) => setDraft(event.target.value)}
@@ -233,14 +251,14 @@ export function ChatMessage({
               className="o-btn o-btn-quiet o-sm"
               onClick={() => setEditing(false)}
             >
-              Cancel
+              {t("Cancel", "取消")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-primary o-sm"
               onClick={submit}
             >
-              Save and resend
+              {t("Save and resend", "保存并重新发送")}
             </button>
           </div>
         </div>

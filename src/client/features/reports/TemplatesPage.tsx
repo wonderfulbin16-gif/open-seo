@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -49,6 +50,7 @@ export function TemplatesPage({
   selected: TemplateSelection | undefined;
   onSelect: (selection: TemplateSelection | undefined) => void;
 }) {
+  const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const [dirty, setDirty] = useState(false);
   // A pick made while the editor holds unsaved changes waits for a confirm.
@@ -82,7 +84,7 @@ export function TemplatesPage({
         project_id: projectId,
         template_id: templateId,
       });
-      toast.success("Template deleted");
+      toast.success(t("Template deleted", "已删除模板"));
       setPendingDelete(null);
       setDirty(false);
       await invalidate();
@@ -117,7 +119,7 @@ export function TemplatesPage({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your templates"
+          title={t("Couldn't load your templates", "无法加载你的模板")}
           actions={
             <button
               type="button"
@@ -130,13 +132,13 @@ export function TemplatesPage({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again", "重试")}
             </button>
           }
         >
           {getStandardErrorMessage(
             templatesQuery.error,
-            "Something went wrong.",
+            t("Something went wrong.", "出现错误，请重试。"),
           )}
         </SectionMessage>
       </Panel>
@@ -147,10 +149,13 @@ export function TemplatesPage({
         <Panel className="o-tp-list" labelledBy="tp-list-title">
           <PanelHead
             id="tp-list-title"
-            title="Templates"
+            title={t("Templates", "模板")}
             count={
               templates.length > 0
-                ? `${templates.length} of ${REPORT_TEMPLATE_MAX_PER_PROJECT}`
+                ? t(
+                    `${templates.length} of ${REPORT_TEMPLATE_MAX_PER_PROJECT}`,
+                    `${templates.length} / ${REPORT_TEMPLATE_MAX_PER_PROJECT}`,
+                  )
                 : null
             }
           />
@@ -159,15 +164,16 @@ export function TemplatesPage({
               <span className="o-tp-intro-ic">
                 <LayoutIcon aria-hidden />
               </span>
-              <h3>No templates yet</h3>
+              <h3>{t("No templates yet", "暂无模板")}</h3>
               <p>
-                A template is a brief for a kind of report you send often: who
-                it is for, which sections it has and how it sounds. Write your
-                first one in the editor.
+                {t(
+                  "A template is a brief for a kind of report you send often: who it is for, which sections it has and how it sounds. Write your first one in the editor.",
+                  "模板用于定义常用报告的受众、章节和行文风格。请在编辑器中编写第一个模板。",
+                )}
               </p>
             </div>
           ) : (
-            <ul className="o-tp-items" aria-label="Templates">
+            <ul className="o-tp-items" aria-label={t("Templates", "模板")}>
               {templates.map((template) => (
                 <li key={template.id}>
                   <button
@@ -180,7 +186,8 @@ export function TemplatesPage({
                     <b>{template.name}</b>
                     <span>{template.description}</span>
                     <small>
-                      Updated {formatRelativeTime(template.updatedAt)}
+                      {t("Updated", "更新时间")}{" "}
+                      {formatRelativeTime(template.updatedAt, locale)}
                     </small>
                   </button>
                 </li>
@@ -189,16 +196,18 @@ export function TemplatesPage({
                 <li>
                   <span className="o-tp-item o-tp-draft" aria-current="true">
                     <i className="o-row-lens" aria-hidden />
-                    <b>New template</b>
-                    <span>Not saved yet</span>
+                    <b>{t("New template", "新建模板")}</b>
+                    <span>{t("Not saved yet", "尚未保存")}</span>
                   </span>
                 </li>
               ) : null}
             </ul>
           )}
           <p className="o-tp-note">
-            Your agent follows a template when you name it, or ask for the kind
-            of report it describes.
+            {t(
+              "Your agent follows a template when you name it, or ask for the kind of report it describes.",
+              "当你点名使用某个模板，或要求生成与之匹配的报告时，智能体会遵循该模板。",
+            )}
           </p>
         </Panel>
 
@@ -232,7 +241,7 @@ export function TemplatesPage({
         head={
           <PageHead
             parent={<ReportsCrumb projectId={projectId} />}
-            title="Report templates"
+            title={t("Report templates", "报告模板")}
             actions={
               <div className="o-rd-actions">
                 <button
@@ -241,13 +250,16 @@ export function TemplatesPage({
                   disabled={!templates || atCap || active === "new"}
                   title={
                     atCap
-                      ? `A project holds up to ${REPORT_TEMPLATE_MAX_PER_PROJECT} templates. Delete one to add another.`
+                      ? t(
+                          `A project holds up to ${REPORT_TEMPLATE_MAX_PER_PROJECT} templates. Delete one to add another.`,
+                          `每个项目最多可保存 ${REPORT_TEMPLATE_MAX_PER_PROJECT} 个模板。请先删除一个现有模板。`,
+                        )
                       : undefined
                   }
                   onClick={() => pick("new")}
                 >
                   <PlusIcon aria-hidden />
-                  New template
+                  {t("New template", "新建模板")}
                 </button>
               </div>
             }
@@ -259,8 +271,8 @@ export function TemplatesPage({
 
       {pendingPick !== null ? (
         <ConfirmAction
-          title="Discard your changes?"
-          confirmLabel="Discard changes"
+          title={t("Discard your changes?", "放弃你的更改？")}
+          confirmLabel={t("Discard changes", "放弃更改")}
           onClose={() => setPendingPick(null)}
           onConfirm={() => {
             setDirty(false);
@@ -272,14 +284,19 @@ export function TemplatesPage({
 
       {pendingDelete ? (
         <ConfirmAction
-          title={`Delete “${pendingDelete.name}”?`}
-          confirmLabel="Delete template"
+          title={t(
+            `Delete “${pendingDelete.name}”?`,
+            `删除“${pendingDelete.name}”？`,
+          )}
+          confirmLabel={t("Delete template", "删除模板")}
           pending={deleteMutation.isPending}
           onClose={() => setPendingDelete(null)}
           onConfirm={() => deleteMutation.mutate(pendingDelete.id)}
         >
-          Agents can no longer follow it. Reports already written from it stay
-          as they are.
+          {t(
+            "Agents can no longer follow it. Reports already written from it stay as they are.",
+            "删除后，智能体将无法再使用此模板。已生成的报告会保留。",
+          )}
         </ConfirmAction>
       ) : null}
     </div>
@@ -287,10 +304,11 @@ export function TemplatesPage({
 }
 
 function TemplatesLoading() {
+  const { t } = useLocale();
   return (
     <div className="o-tp" aria-busy>
       <Panel className="o-tp-list">
-        <PanelHead title="Templates" />
+        <PanelHead title={t("Templates", "模板")} />
         <div className="o-tp-items" aria-hidden>
           {[64, 48].map((width, index) => (
             <div key={index} className={cn("o-tp-item", "o-tp-ghost")}>

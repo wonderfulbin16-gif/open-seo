@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChatCenteredTextIcon, PlusIcon } from "@phosphor-icons/react";
@@ -50,6 +51,7 @@ export function PromptResearchKeyword({
   head: ReactNode;
   band: ReactNode;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
@@ -137,7 +139,7 @@ export function PromptResearchKeyword({
     body = (
       <div className="av-divider">
         <AiLoadFailed
-          title="This research didn't go through"
+          title={t("This research didn't go through", "研究未成功")}
           error={research.error}
           retry={() => void research.refetch()}
           retrying={research.isFetching}
@@ -151,7 +153,7 @@ export function PromptResearchKeyword({
           <ChatCenteredTextIcon aria-hidden />
         </span>
         <h3>No prompts found for “{keyword}”</h3>
-        <p>Try a shorter, broader term.</p>
+        <p>{t("Try a shorter, broader term.", "请尝试更短、范围更广的词。")}</p>
       </div>
     );
   else
@@ -166,7 +168,12 @@ export function PromptResearchKeyword({
           <span className="o-cell o-cb" role="columnheader">
             <Checkbox
               label={
-                all ? "Clear selection" : "Select all prompts you don't track"
+                all
+                  ? t("Clear selection", "清除选择")
+                  : t(
+                      "Select all prompts you don't track",
+                      "选择全部未跟踪的提示词",
+                    )
               }
               checked={all}
               indeterminate={chosen.length > 0 && !all}
@@ -177,18 +184,32 @@ export function PromptResearchKeyword({
               }
             />
           </span>
-          <Th>Prompt</Th>
-          <Th help="Whether ChatGPT's answer names your brand">
-            {columns.sources ? "Brand" : <span className="o-sr">Brand</span>}
+          <Th>{t("Prompt", "提示词")}</Th>
+          <Th
+            help={t(
+              "Whether ChatGPT's answer names your brand",
+              "ChatGPT 的回答是否提及你的品牌",
+            )}
+          >
+            {columns.sources ? (
+              t("Brand", "品牌")
+            ) : (
+              <span className="o-sr">{t("Brand", "品牌")}</span>
+            )}
           </Th>
           {columns.site ? (
-            <Th help="Whether ChatGPT's answer cites a page on your site">
-              Site
+            <Th
+              help={t(
+                "Whether ChatGPT's answer cites a page on your site",
+                "ChatGPT 的回答是否引用了你网站上的页面",
+              )}
+            >
+              {t("Site", "网站")}
             </Th>
           ) : null}
-          {columns.sources ? <Th>Sources</Th> : null}
+          {columns.sources ? <Th>{t("Sources", "来源")}</Th> : null}
           <span role="columnheader">
-            <span className="o-sr">Details</span>
+            <span className="o-sr">{t("Details", "详情")}</span>
           </span>
         </div>
         <div className="o-tbody" role="rowgroup">
@@ -230,7 +251,7 @@ export function PromptResearchKeyword({
                 onClick={track}
               >
                 <PlusIcon aria-hidden />
-                <span className="o-t">Track prompts</span>
+                <span className="o-t">{t("Track prompts", "跟踪提示词")}</span>
               </button>
             </SelectionDock>
           ) : null

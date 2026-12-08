@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -68,6 +69,7 @@ export function PromptsView({
   onReview: (patch: AiTrackerPatch) => void;
   reducePending: boolean;
 }) {
+  const { t } = useLocale();
   const [search, setSearch] = useState("");
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
   // Archiving keeps a prompt's history for when it is added back; archived
@@ -81,7 +83,7 @@ export function PromptsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Tracked prompts
+          {t("Tracked prompts", "已跟踪的提示词")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -94,7 +96,7 @@ export function PromptsView({
           onClick={onSetup}
         >
           <PlusIcon aria-hidden />
-          Add prompts
+          {t("Add prompts", "添加提示词")}
         </button>
       </header>
       <div className="av-toolbar">
@@ -157,6 +159,7 @@ function ExportAnswersMenu({
   projectId: string;
   runId: string;
 }) {
+  const { t } = useLocale();
   const exportMutation = useMutation({
     mutationFn: (format: "json" | "csv") =>
       exportAiVisibilityData({
@@ -183,19 +186,21 @@ function ExportAnswersMenu({
         render={<button type="button" className="o-btn o-btn-secondary o-sm" />}
       >
         <DownloadSimpleIcon aria-hidden />
-        <span className="o-export-label">Export</span>
+        <span className="o-export-label">{t("Export", "导出")}</span>
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60 p-1.5">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Export the latest run's answers</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {t("Export the latest run's answers", "导出上次运行的回答")}
+          </DropdownMenuLabel>
           <DropdownMenuItem onClick={() => exportMutation.mutate("csv")}>
             <DownloadSimpleIcon aria-hidden />
-            Download CSV
+            {t("Download CSV", "下载 CSV")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => exportMutation.mutate("json")}>
             <BracketsCurlyIcon aria-hidden />
-            Download JSON
+            {t("Download JSON", "下载 JSON")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

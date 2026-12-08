@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState } from "react";
 import {
   ArrowDownIcon,
@@ -63,13 +64,14 @@ export function PromptFilters({
   branded: BrandedFilter;
   onBranded: (value: BrandedFilter) => void;
 }) {
+  const { t } = useLocale();
   return (
     <>
       <label className="o-field av-search">
         <MagnifyingGlassIcon aria-hidden />
         <input
-          aria-label="Search tracked prompts"
-          placeholder="Search prompts"
+          aria-label={t("Search tracked prompts", "搜索已跟踪的提示词")}
+          placeholder={t("Search prompts", "搜索提示词")}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
         />
@@ -77,7 +79,7 @@ export function PromptFilters({
           <button
             type="button"
             className="av-field-clear"
-            aria-label="Clear search"
+            aria-label={t("Clear search", "清除搜索")}
             onClick={() => onSearch("")}
           >
             <XIcon aria-hidden />
@@ -85,13 +87,16 @@ export function PromptFilters({
         ) : null}
       </label>
       <Seg
-        label="Branded prompts"
+        label={t("Branded prompts", "品牌相关提示词")}
         value={branded}
         onChange={onBranded}
         options={[
-          { value: BrandedFilter.All, label: "All" },
-          { value: BrandedFilter.NonBranded, label: "Non-branded" },
-          { value: BrandedFilter.Branded, label: "Branded" },
+          { value: BrandedFilter.All, label: t("All", "全部") },
+          {
+            value: BrandedFilter.NonBranded,
+            label: t("Non-branded", "非品牌相关"),
+          },
+          { value: BrandedFilter.Branded, label: t("Branded", "品牌相关") },
         ]}
       />
     </>
@@ -138,6 +143,7 @@ export function PromptTable({
   onReview: (patch: AiTrackerPatch) => void;
   onClearFilters: () => void;
 }) {
+  const { t } = useLocale();
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>(null);
   const [archiving, setArchiving] = useState<{
@@ -215,11 +221,14 @@ export function PromptTable({
         <span className="o-ic">
           <MagnifyingGlassIcon aria-hidden />
         </span>
-        <h3>No prompts match</h3>
+        <h3>{t("No prompts match", "没有匹配的提示词")}</h3>
         <p>
           {search
             ? `Nothing tracked contains “${search}”.`
-            : "No tracked prompts match this filter."}
+            : t(
+                "No tracked prompts match this filter.",
+                "没有已跟踪的提示词符合筛选条件。",
+              )}
         </p>
         <div className="o-actions">
           <button
@@ -227,7 +236,7 @@ export function PromptTable({
             className="o-btn o-btn-secondary o-sm"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("Clear filters", "清除筛选")}
           </button>
         </div>
       </div>
@@ -261,12 +270,14 @@ export function PromptTable({
         ref={boxRef}
         className="o-tbl av-ptbl"
         role="table"
-        aria-label="Tracked prompts"
+        aria-label={t("Tracked prompts", "已跟踪的提示词")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span role="columnheader">
-            <span className="o-th o-static av-prompt-th">Prompt</span>
+            <span className="o-th o-static av-prompt-th">
+              {t("Prompt", "提示词")}
+            </span>
           </span>
           {engines.map((engine) => (
             <span key={engine} role="columnheader" className="av-eng-th">
@@ -302,7 +313,7 @@ export function PromptTable({
               )
             : null}
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("Actions", "操作")}</span>
           </span>
         </div>
         {topics.map((topic) => {
@@ -382,7 +393,7 @@ export function PromptTable({
       {archiving && (
         <ConfirmAction
           title={`Archive ${archiving.kind}?`}
-          confirmLabel="Archive"
+          confirmLabel={t("Archive", "归档")}
           onConfirm={() => {
             onReduce({ archivePromptIds: archiving.promptIds });
             setArchiving(null);
@@ -392,8 +403,10 @@ export function PromptTable({
           {archiving.kind === "topic"
             ? `This stops tracking every prompt in "${archiving.name}".`
             : `This stops tracking "${archiving.name}".`}{" "}
-          You can't view archived prompts yet. Their answer history is kept and
-          returns if you add the same prompt again.
+          {t(
+            "You can't view archived prompts yet. Their answer history is kept and returns if you add the same prompt again.",
+            "暂时无法查看已归档的提示词。历史回答会保留，重新添加相同提示词后会恢复显示。",
+          )}
         </ConfirmAction>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Btn } from "@/client/components/optic";
 
 export function GoogleConnectedState({
@@ -21,6 +22,7 @@ export function GoogleConnectedState({
   canManageAccounts: boolean;
   disabled: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <>
       <div className="o-ws-gcard-prop">
@@ -47,13 +49,13 @@ export function GoogleConnectedState({
               pending={disconnecting}
               onClick={onDisconnect}
             >
-              Disconnect project
+              {t("Disconnect project", "断开项目连接")}
             </Btn>
           ) : null}
           <Btn size="sm" onClick={onChange}>
             {canManage
-              ? "Change property or account"
-              : "Manage Google accounts"}
+              ? t("Change property or account", "更改资源或账号")
+              : t("Manage Google accounts", "管理 Google 账号")}
           </Btn>
         </fieldset>
       ) : null}

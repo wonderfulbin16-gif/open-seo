@@ -11,6 +11,10 @@ import {
 import { getDomainRouteState } from "@/client/features/domain/domainRouteState";
 import { useProjectMarket } from "@/client/features/projects/useProjectMarket";
 import { pageHead } from "@/client/lib/pageHead";
+import {
+  DEFAULT_LOCATION_CODE,
+  isLanguageServedForLocation,
+} from "@/shared/keyword-locations";
 
 const DEFAULT_DOMAIN_SEARCH = {
   domain: "",
@@ -54,6 +58,13 @@ function DomainOverviewRoute() {
   const search = Route.useSearch();
   const projectMarket = useProjectMarket(projectId);
   const routeState = getDomainRouteState(search, projectMarket);
+  const usesEnglishFallback =
+    projectMarket != null &&
+    routeState.locationCode === DEFAULT_LOCATION_CODE &&
+    !isLanguageServedForLocation(
+      projectMarket.locationCode,
+      projectMarket.languageCode,
+    );
 
   return (
     <DomainOverviewPage
@@ -66,6 +77,7 @@ function DomainOverviewRoute() {
       }}
       navigate={navigate}
       routeState={routeState}
+      usesEnglishFallback={usesEnglishFallback}
     />
   );
 }

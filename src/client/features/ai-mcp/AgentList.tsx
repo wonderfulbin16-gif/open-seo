@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   ClaudeIcon,
   GrokIcon,
@@ -15,6 +16,7 @@ const AGENTS = [
 ];
 
 export function AgentList() {
+  const { t } = useLocale();
   return (
     <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       {AGENTS.map(({ name, Icon }) => (
@@ -26,7 +28,9 @@ export function AgentList() {
           {name}
         </li>
       ))}
-      <li className="text-xs text-muted-foreground">or any MCP client</li>
+      <li className="text-xs text-muted-foreground">
+        {t("or any MCP client", "也支持其他 MCP 客户端")}
+      </li>
     </ul>
   );
 }

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   CrownIcon,
   FolderLockIcon,
@@ -15,17 +16,22 @@ import {
 } from "@/client/components/ui/dropdown-menu";
 import { hasOrgPermission } from "@/lib/org-permissions";
 
-const ROLE_LABELS: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
-  member: "Member",
+type Translate = ReturnType<typeof useLocale>["t"];
+
+const ROLE_LABELS: Record<string, [string, string]> = {
+  owner: ["Owner", "所有者"],
+  admin: ["Admin", "管理员"],
+  member: ["Member", "成员"],
 };
 
-function formatRole(role: string) {
+function formatRole(role: string, t: Translate) {
   return role
     .split(",")
-    .map((name) => ROLE_LABELS[name.trim()] ?? name.trim())
-    .join(", ");
+    .map((name) => {
+      const labels = ROLE_LABELS[name.trim()];
+      return labels ? t(...labels) : name.trim();
+    })
+    .join(t(", ", "、"));
 }
 
 // projectIds: the projects a Member was picked for; null opens every project.
@@ -57,6 +63,7 @@ const NAMED_PROJECTS = 3;
 function pickedProjects(
   projectIds: string[] | null,
   projectNames: Map<string, string>,
+  t: Translate,
 ) {
   if (!projectIds) return null;
   const names = projectIds.flatMap((id) => {
@@ -65,9 +72,9 @@ function pickedProjects(
   });
   const hidden = names.length - NAMED_PROJECTS;
   return names.length === 0
-    ? "No projects"
-    : names.slice(0, NAMED_PROJECTS).join(", ") +
-        (hidden > 0 ? ` +${hidden} more` : "");
+    ? t("No projects", "暂无项目")
+    : names.slice(0, NAMED_PROJECTS).join(t(", ", "、")) +
+        (hidden > 0 ? t(` +${hidden} more`, `，另有 ${hidden} 个`) : "");
 }
 
 function Person({
@@ -107,11 +114,13 @@ function Person({
 
 export function teamColumns(
   projectNames: Map<string, string>,
+  t: Translate,
+  dateLocale: string | undefined,
 ): GridColumn<TeamRow>[] {
   return [
     {
       id: "member",
-      header: "Member",
+      header: t("Member", "成员"),
       width: "minmax(240px, 1fr)",
       cell: (row) => {
         if (row.kind === "invitation") {
@@ -121,7 +130,7 @@ export function teamColumns(
               pending
               initial={invitation.email.charAt(0)}
               name={invitation.email}
-              projects={pickedProjects(invitation.projectIds, projectNames)}
+              projects={pickedProjects(invitation.projectIds, projectNames, t)}
             />
           );
         }
@@ -132,18 +141,20 @@ export function teamColumns(
             name={
               <>
                 {member.user.name || member.user.email}
-                {isSelf ? <span className="o-ws-faint"> (you)</span> : null}
+                {isSelf ? (
+                  <span className="o-ws-faint">{t(" (you)", "（你）")}</span>
+                ) : null}
               </>
             }
             detail={member.user.name ? member.user.email : undefined}
-            projects={pickedProjects(member.projectIds, projectNames)}
+            projects={pickedProjects(member.projectIds, projectNames, t)}
           />
         );
       },
     },
     {
       id: "role",
-      header: "Role",
+      header: t("Role", "角色"),
       width: "120px",
       cell: (row) => (
         <span className="o-ws-tag">
@@ -151,24 +162,25 @@ export function teamColumns(
             row.kind === "member"
               ? row.member.role
               : (row.invitation.role ?? "member"),
+            t,
           )}
         </span>
       ),
     },
     {
       id: "status",
-      header: "Status",
+      header: t("Status", "状态"),
       width: "minmax(150px, 200px)",
       hideBelow: 560,
       cell: (row) =>
         row.kind === "member" ? (
           <span className="o-ws-status" data-tone="ok">
-            Active
+            {t("Active", "已加入")}
           </span>
         ) : (
           <span className="o-ws-status" data-tone="warn">
-            Invited · expires{" "}
-            {new Date(row.invitation.expiresAt).toLocaleDateString()}
+            {t("Invited · expires ", "已邀请 · 到期时间 ")}
+            {new Date(row.invitation.expiresAt).toLocaleDateString(dateLocale)}
           </span>
         ),
     },
@@ -217,6 +229,7 @@ export function MemberMenu({
   onEditAccess: () => void;
   onTransferOwnership: () => void;
 }) {
+  const { t } = useLocale();
   const memberIsOwner = hasOrgPermission(member.role, {
     billing: ["manage"],
   });
@@ -229,17 +242,22 @@ export function MemberMenu({
   if (!canRemove) return null;
 
   return (
-    <RowMenu label={`Actions for ${member.user.email}`}>
+    <RowMenu
+      label={t(
+        `Actions for ${member.user.email}`,
+        `${member.user.email} 的操作`,
+      )}
+    >
       {canEditAccess ? (
         <DropdownMenuItem onClick={onEditAccess}>
           <FolderLockIcon />
-          Edit access
+          {t("Edit access", "编辑权限")}
         </DropdownMenuItem>
       ) : null}
       {canTransferOwnership ? (
         <DropdownMenuItem onClick={onTransferOwnership}>
           <CrownIcon />
-          Transfer ownership
+          {t("Transfer ownership", "转让所有权")}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem
@@ -248,7 +266,7 @@ export function MemberMenu({
         onClick={onRemove}
       >
         <TrashIcon />
-        Remove member
+        {t("Remove member", "移除成员")}
       </DropdownMenuItem>
     </RowMenu>
   );
@@ -268,11 +286,17 @@ export function InvitationMenu({
   /** Opens the cancel confirmation. */
   onCancel: () => void;
 }) {
+  const { t } = useLocale();
   return (
-    <RowMenu label={`Actions for the invitation to ${invitation.email}`}>
+    <RowMenu
+      label={t(
+        `Actions for the invitation to ${invitation.email}`,
+        `${invitation.email} 的邀请操作`,
+      )}
+    >
       <DropdownMenuItem disabled={isResending} onClick={onResend}>
         <PaperPlaneRightIcon />
-        Resend invitation
+        {t("Resend invitation", "重新发送邀请")}
       </DropdownMenuItem>
       <DropdownMenuItem
         variant="destructive"
@@ -280,7 +304,7 @@ export function InvitationMenu({
         onClick={onCancel}
       >
         <TrashIcon />
-        Cancel invitation
+        {t("Cancel invitation", "取消邀请")}
       </DropdownMenuItem>
     </RowMenu>
   );

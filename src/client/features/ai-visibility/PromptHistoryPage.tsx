@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -24,6 +25,7 @@ export function PromptHistoryPage({
   projectId: string;
   promptId: string;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const trackerQuery = useAiVisibilityTracker(projectId);
   const [checking, setChecking] = useState(false);
@@ -69,7 +71,7 @@ export function PromptHistoryPage({
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
               >
-                Prompt Tracking
+                {t("Prompt Tracking", "提示词跟踪")}
               </Link>
             }
             title={
@@ -124,7 +126,10 @@ export function PromptHistoryPage({
         ) : history.isError ? (
           <Panel>
             <AiLoadFailed
-              title="This prompt's answers didn't load"
+              title={t(
+                "This prompt's answers didn't load",
+                "无法加载此提示词的回答",
+              )}
               error={history.error}
               retry={() => void history.refetch()}
               retrying={history.isFetching}
@@ -161,11 +166,21 @@ export function PromptHistoryPage({
 }
 
 function PromptMeta({ prompt }: { prompt: AiPrompt | undefined }) {
-  if (!prompt) return <span className="av-status-dim">No longer tracked</span>;
+  const { t } = useLocale();
+  if (!prompt)
+    return (
+      <span className="av-status-dim">
+        {t("No longer tracked", "已停止跟踪")}
+      </span>
+    );
   return (
     <>
-      {prompt.branded ? <span className="av-pill">Branded</span> : null}
-      {prompt.paused ? <span className="av-pill">Paused</span> : null}
+      {prompt.branded ? (
+        <span className="av-pill">{t("Branded", "品牌相关")}</span>
+      ) : null}
+      {prompt.paused ? (
+        <span className="av-pill">{t("Paused", "已暂停")}</span>
+      ) : null}
     </>
   );
 }
@@ -173,11 +188,12 @@ function PromptMeta({ prompt }: { prompt: AiPrompt | undefined }) {
 /** How a run started from this page ended. While it runs, the head's meter
  *  is its progress. */
 function RunLine({ run }: { run: AiRun }) {
+  const { t } = useLocale();
   return (
     <span className="av-status" role="status">
       <span className="av-status-dim">
-        Run {run.status === "failed" ? "failed" : "finished"} · {run.completed}{" "}
-        of {run.expected} answers collected
+        {t("Run", "运行")} {run.status === "failed" ? "failed" : "finished"} ·{" "}
+        {run.completed} of {run.expected} answers collected
         {run.failed ? `, ${run.failed} failed` : ""}
       </span>
     </span>

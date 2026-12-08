@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CopyIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -32,16 +33,19 @@ export function DeleteReportDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <ConfirmAction
-      title={`Delete “${title}”?`}
-      confirmLabel="Delete report"
+      title={t(`Delete “${title}”?`, `删除“${title}”？`)}
+      confirmLabel={t("Delete report", "删除报告")}
       pending={pending}
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      The report and any public link to it are gone for good. This cannot be
-      undone.
+      {t(
+        "The report and any public link to it are gone for good. This cannot be undone.",
+        "删除后，此报告及其公开链接将永久失效。",
+      )}
     </ConfirmAction>
   );
 }
@@ -61,6 +65,7 @@ export function ShareReportDialog({
   >;
   onClose: () => void;
 }) {
+  const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const id = useId();
   const { projectId, id: reportId } = report;
@@ -95,9 +100,9 @@ export function ShareReportDialog({
   const copy = async () => {
     try {
       await copyText(url);
-      toast.success("Link copied");
+      toast.success(t("Link copied", "已复制链接"));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("Couldn't copy to the clipboard", "无法复制到剪贴板"));
     }
   };
 
@@ -113,7 +118,9 @@ export function ShareReportDialog({
         showCloseButton={false}
       >
         <div className="flex min-w-0 flex-col gap-1.5">
-          <DialogTitle className="o-rp-dlg-title">Share report</DialogTitle>
+          <DialogTitle className="o-rp-dlg-title">
+            {t("Share report", "分享报告")}
+          </DialogTitle>
           <DialogDescription className="o-dialog-body truncate">
             {report.title}
           </DialogDescription>
@@ -122,11 +129,17 @@ export function ShareReportDialog({
         <div className="o-rp-share">
           <div className="o-toggle-row">
             <span>
-              <b id={`${id}-label`}>Public link</b>
+              <b id={`${id}-label`}>{t("Public link", "公开链接")}</b>
               <small id={`${id}-help`}>
                 {shared
-                  ? "Anyone with the link can read it. No sign-in needed."
-                  : "Only members of your organization can open it. A link that was open can keep loading for up to a minute."}
+                  ? t(
+                      "Anyone with the link can read it. No sign-in needed.",
+                      "拥有链接的任何人均可阅读，无需登录。",
+                    )
+                  : t(
+                      "Only members of your organization can open it. A link that was open can keep loading for up to a minute.",
+                      "仅组织成员可以打开。之前已打开的链接最多会再保持可用一分钟。",
+                    )}
               </small>
             </span>
             {/* The toggle follows the click while the request is in flight;
@@ -148,7 +161,7 @@ export function ShareReportDialog({
                   <input
                     readOnly
                     value={url}
-                    aria-label="Share link"
+                    aria-label={t("Share link", "分享链接")}
                     onFocus={(event) => event.target.select()}
                   />
                 </div>
@@ -157,8 +170,8 @@ export function ShareReportDialog({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Open link"
-                  title="Open link"
+                  aria-label={t("Open link", "打开链接")}
+                  title={t("Open link", "打开链接")}
                 >
                   <ArrowSquareOutIcon aria-hidden />
                 </a>
@@ -168,13 +181,19 @@ export function ShareReportDialog({
                   onClick={() => void copy()}
                 >
                   <CopyIcon aria-hidden />
-                  Copy link
+                  {t("Copy link", "复制链接")}
                 </button>
               </div>
               <p className="o-rp-share-note">
-                Shows the latest saved version. Hidden from search engines.
+                {t(
+                  "Shows the latest saved version. Hidden from search engines.",
+                  "显示最近一次保存的版本。搜索引擎无法索引。",
+                )}
                 {report.sharedAt
-                  ? ` Link created ${formatRelativeTime(report.sharedAt)}.`
+                  ? t(
+                      ` Link created ${formatRelativeTime(report.sharedAt, locale)}.`,
+                      `链接创建于${formatRelativeTime(report.sharedAt, locale)}。`,
+                    )
                   : ""}
               </p>
             </div>
@@ -187,14 +206,14 @@ export function ShareReportDialog({
           <p className="o-rp-error" role="alert">
             {getStandardErrorMessage(
               mutation.error,
-              "Failed to update sharing",
+              t("Failed to update sharing", "无法更新分享设置"),
             )}
           </p>
         ) : null}
 
         <div className="o-dialog-actions">
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Done
+            {t("Done", "完成")}
           </button>
         </div>
       </DialogContent>

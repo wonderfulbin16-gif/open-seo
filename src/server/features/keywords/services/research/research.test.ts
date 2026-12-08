@@ -61,6 +61,30 @@ const customer = {
   userEmail: "user@example.com",
 };
 
+it("routes US Simplified Chinese keyword research through Google Ads", async () => {
+  mocks.fetchAdsRows.mockResolvedValueOnce([]);
+  const result = await research(
+    {
+      projectId: "project_1",
+      keywords: ["咖啡机"],
+      locationCode: 2840,
+      languageCode: "zh-CN",
+      resultLimit: 150,
+      mode: "auto",
+      clickstream: false,
+      groupKeywords: false,
+    },
+    customer,
+  );
+
+  expect(result.source).toBe("google_ads");
+  expect(mocks.fetchAdsRows).toHaveBeenCalledWith(
+    expect.objectContaining({ locationCode: 2840, languageCode: "zh-CN" }),
+    customer,
+  );
+  expect(mocks.fetchRows).not.toHaveBeenCalled();
+});
+
 it("keeps shared-volume keywords independently filterable through research and cache", async () => {
   const seed: KeywordResearchRow = {
     keyword: "caregiving",

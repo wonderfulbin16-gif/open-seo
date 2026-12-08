@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CaretRightIcon } from "@phosphor-icons/react";
@@ -101,6 +102,7 @@ export function TopicRow({
   actions: RowActions;
   onRename: () => void;
 }) {
+  const { t } = useLocale();
   const paused = prompts.every((prompt) => prompt.paused);
   const r = rates(rows);
   return (
@@ -120,7 +122,9 @@ export function TopicRow({
           <CaretRightIcon aria-hidden data-open={open ? "" : undefined} />
           <span className="av-topic-name">{topic}</span>
           <span className="av-topic-count">{shownCount}</span>
-          {paused ? <span className="av-pill">Paused</span> : null}
+          {paused ? (
+            <span className="av-pill">{t("Paused", "已暂停")}</span>
+          ) : null}
         </button>
       </span>
       <RateCells rates={r} loading={loading} cited={columns.cited} />
@@ -273,24 +277,29 @@ function PromptTags({
   paused: boolean;
   notRun: boolean;
 }) {
+  const { t } = useLocale();
   const tags: ReactNode[] = [];
   // While collecting, the model columns show a pending dot per answer.
   if (notRun)
     tags.push(
       <span key="new" className="av-pill">
-        Not run yet
+        {t("Not run yet", "尚未运行")}
       </span>,
     );
   if (paused)
     tags.push(
       <span key="paused" className="av-pill">
-        Paused
+        {t("Paused", "已暂停")}
       </span>,
     );
   if (branded)
     tags.push(
-      <span key="branded" className="av-pill" title="Names your brand">
-        Branded
+      <span
+        key="branded"
+        className="av-pill"
+        title={t("Names your brand", "提及你的品牌")}
+      >
+        {t("Branded", "品牌相关")}
       </span>,
     );
   return tags.length ? <span className="av-ptags">{tags}</span> : null;
@@ -305,6 +314,7 @@ function RateCells({
   loading: boolean;
   cited: boolean;
 }) {
+  const { t } = useLocale();
   const cell = (count: number) => (
     <span className="o-cell o-num" role="cell">
       {loading ? (
@@ -313,7 +323,9 @@ function RateCells({
         <Pct
           value={pct(count, r.eligible)}
           title={
-            r.eligible ? `${count} of ${r.eligible} answers` : "No answers yet"
+            r.eligible
+              ? `${count} of ${r.eligible} answers`
+              : t("No answers yet", "暂无回答")
           }
         />
       )}

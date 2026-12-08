@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Spinner } from "@/client/components/optic";
 
 /**
@@ -17,6 +18,7 @@ export function SaveDock({
   onSave: () => void;
   onDiscard: () => void;
 }) {
+  const { locale, t } = useLocale();
   const open = count > 0 || pending;
   return (
     <div className="o-dock" data-selecting={open ? "" : undefined}>
@@ -25,17 +27,25 @@ export function SaveDock({
         data-glass="bar"
         data-off={open ? undefined : ""}
         role="toolbar"
-        aria-label="Unsaved changes"
+        aria-label={t("Unsaved changes", "有未保存的更改")}
         aria-hidden={open ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
           <i className="o-cx-dot" aria-hidden />
           <span>
             {pending ? (
-              "Saving"
+              t("Saving", "正在保存")
             ) : (
               <>
-                <b>{count}</b> unsaved {count === 1 ? "change" : "changes"}
+                {locale === "zh-CN" ? (
+                  <>
+                    有 <b>{count}</b> 项未保存的更改
+                  </>
+                ) : (
+                  <>
+                    <b>{count}</b> unsaved {count === 1 ? "change" : "changes"}
+                  </>
+                )}
               </>
             )}
           </span>
@@ -48,18 +58,18 @@ export function SaveDock({
           tabIndex={open ? undefined : -1}
           onClick={onDiscard}
         >
-          Discard
+          {t("Discard", "放弃")}
         </button>
         <button
           type="button"
           className="o-btn o-btn-primary"
           disabled={pending}
           tabIndex={open ? undefined : -1}
-          title="Save changes (⌘S)"
+          title={t("Save changes (⌘S)", "保存更改（⌘S）")}
           onClick={onSave}
         >
           {pending ? <Spinner size="xs" /> : null}
-          Save changes
+          {t("Save changes", "保存更改")}
         </button>
       </div>
     </div>

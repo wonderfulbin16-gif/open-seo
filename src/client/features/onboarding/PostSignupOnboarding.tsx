@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { OnboardingCard } from "./OnboardingCard";
 import { ONBOARDING_STEPS } from "./onboardingModel";
@@ -30,16 +31,17 @@ export function PostSignupOnboarding({
   accountMenu,
   suggestedDomain,
 }: PostSignupOnboardingProps) {
+  const { t } = useLocale();
   return (
     <>
       {accountMenu}
       <OnboardingCard
         step={step + 1}
         steps={[
-          "Website",
+          t("Website", "网站"),
           "Google Search Console",
-          "Preferences",
-          "Agent setup",
+          t("Preferences", "偏好设置"),
+          t("Agent setup", "AI 助手设置"),
         ]}
         onStepChange={onStepChange}
         disabled={isSaving}

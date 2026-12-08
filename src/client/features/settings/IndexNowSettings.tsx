@@ -1,39 +1,30 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  CaretRightIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  DownloadSimpleIcon,
-  ArrowClockwiseIcon,
-} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useAppForm } from "@/client/components/form/useAppForm";
-import { SafeExternalLink } from "@/client/components/SafeExternalLink";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/client/components/ui/collapsible";
 import {
   checkIndexNowKeyFiles,
   getIndexNowSetup,
   setUpIndexNow,
   submitIndexNowUrls,
 } from "@/serverFunctions/indexnow";
+import { IndexNowKeyFileStep } from "./IndexNowKeyFileStep";
 import { Step } from "@/client/features/every-app/Step";
 import { getFieldError } from "@/client/lib/forms";
 import { Btn, btnClass, CopyButton } from "@/client/components/optic";
 import { LoadError, Row, Section } from "./optic/layout";
 
-const urlsSchema = z.object({
-  urls: z
-    .string()
-    .refine((value) => splitUrls(value).length > 0, "Enter at least one URL."),
-});
+function urlSubmissionSchema(urlRequired: string) {
+  return z.object({
+    urls: z
+      .string()
+      .refine((value) => splitUrls(value).length > 0, urlRequired),
+  });
+}
 
 function splitUrls(value: string) {
   return value
@@ -44,41 +35,14 @@ function splitUrls(value: string) {
 
 const AGENT_PROMPT = "Submit the pages I just published to IndexNow.";
 
-type KeyFileHost = Awaited<
-  ReturnType<typeof checkIndexNowKeyFiles>
->["hosts"][number];
-
-const KEY_FILE_LABELS: Record<KeyFileHost["status"], string> = {
-  found: "Found",
-  missing: "Not found",
-  wrong_content: "Should contain only the key",
-  redirects: "Redirects. The file must load at this address itself",
-  moved: "Redirects to another address",
-  unreachable: "Couldn't reach this address",
-  unknown: "Couldn't check right now",
-};
-
-// A host that forwards to another one or doesn't load has no pages to
-// submit, so it doesn't need the file.
-const isUnused = (host: KeyFileHost) =>
-  host.status === "moved" || host.status === "unreachable";
-
 const pluralUrls = (count: number) => `${count} URL${count === 1 ? "" : "s"}`;
-
-function downloadKeyFile(key: string) {
-  const url = URL.createObjectURL(new Blob([key], { type: "text/plain" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${key}.txt`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 /**
  * IndexNow tells Bing and the other participating engines which pages
  * changed. The site proves ownership by hosting the project's key file.
  */
 export function IndexNowSettings({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const urlsId = useId();
   const setupQueryKey = ["indexnow-setup", projectId];
@@ -110,7 +74,11 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   const form = useAppForm({
     defaultValues: { urls: "" },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: urlsSchema },
+    validators: {
+      onDynamic: urlSubmissionSchema(
+        t("Enter at least one URL.", "请至少输入一个网址。"),
+      ),
+    },
     onSubmit: async ({ value, formApi }) => {
       const result = await submitMutation.mutateAsync(splitUrls(value.urls));
       const failed = result.hosts.filter((host) => host.status === "failed");
@@ -119,15 +87,21 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
         .reduce((count, host) => count + host.urlCount, 0);
 
       for (const host of failed) {
-        toast.error("Couldn't submit to IndexNow", {
+        toast.error(t("Couldn't submit to IndexNow", "无法提交到 IndexNow"), {
           description: host.message,
           duration: 10_000,
         });
       }
-      if (sent > 0) toast.success(`Submitted ${pluralUrls(sent)}`);
+      if (sent > 0)
+        toast.success(
+          t(`Submitted ${pluralUrls(sent)}`, `已提交 ${sent} 个网址`),
+        );
       if (result.skipped.length > 0) {
         toast.warning(
-          `Skipped ${pluralUrls(result.skipped.length)} not on ${setupQuery.data?.domain}`,
+          t(
+            `Skipped ${pluralUrls(result.skipped.length)} not on ${setupQuery.data?.domain}`,
+            `已跳过不属于 ${setupQuery.data?.domain} 的 ${result.skipped.length} 个网址`,
+          ),
         );
       }
       if (failed.length > 0) {
@@ -137,15 +111,17 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
     },
   });
 
-  const description =
-    "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.";
+  const description = t(
+    "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.",
+    "页面发布或更新后，可立即通过 IndexNow 通知 Bing 等搜索引擎。DuckDuckGo 和 Yahoo 的部分搜索结果也来自 Bing。Google 不使用 IndexNow。",
+  );
 
   if (setupQuery.isError) {
     return (
       <Section id="indexnow" title="IndexNow" description={description}>
         <LoadError
           error={setupQuery.error}
-          fallback="Couldn't load IndexNow."
+          fallback={t("Couldn't load IndexNow.", "无法加载 IndexNow。")}
           onRetry={() => void setupQuery.refetch()}
           retrying={setupQuery.isFetching}
         />
@@ -158,39 +134,52 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   return (
     <Section id="indexnow" title="IndexNow" description={description}>
       {!domain ? (
-        <Row label="Add your website first">
+        <Row label={t("Add your website first", "请先添加网站")}>
           <Link
             to="/p/$projectId/settings"
             params={{ projectId }}
             className={btnClass("secondary", "sm")}
           >
-            General settings
+            {t("General settings", "常规设置")}
           </Link>
         </Row>
       ) : !key ? (
         <Row
-          label="Set up IndexNow"
-          description={`Creates a key that proves you own ${domain}.`}
+          label={t("Set up IndexNow", "配置 IndexNow")}
+          description={t(
+            `Creates a key that proves you own ${domain}.`,
+            `创建用于验证 ${domain} 所有权的密钥。`,
+          )}
         >
           <Btn
             size="sm"
             pending={setUpMutation.isPending}
             onClick={() => setUpMutation.mutate()}
           >
-            Set up IndexNow
+            {t("Set up IndexNow", "配置 IndexNow")}
           </Btn>
         </Row>
       ) : (
         <ol className="o-ws-steps o-ws-indexnow">
-          <KeyFileStep
+          <IndexNowKeyFileStep
             domain={domain}
             indexNowKey={key}
             hosts={keyFilesQuery.data?.hosts}
             isChecking={keyFilesQuery.isFetching}
             onCheck={() => void keyFilesQuery.refetch()}
           />
-          <Step title="Submit pages when you publish or update them">
-            <p>Paste just the pages that changed, not your whole site.</p>
+          <Step
+            title={t(
+              "Submit pages when you publish or update them",
+              "发布或更新页面后提交链接",
+            )}
+          >
+            <p>
+              {t(
+                "Paste just the pages that changed, not your whole site.",
+                "仅粘贴发生变更的页面链接。",
+              )}
+            </p>
             <form.AppForm>
               <form.Form className="o-ws-indexnow-form">
                 <form.Field name="urls">
@@ -199,7 +188,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                     return (
                       <div className="o-ws-stack">
                         <label htmlFor={urlsId} className="o-ws-faint">
-                          URLs, one per line
+                          {t("URLs, one per line", "每行输入一个网址")}
                         </label>
                         <textarea
                           id={urlsId}
@@ -240,7 +229,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                       className="o-ws-fit"
                       pending={isSubmitting}
                     >
-                      Submit to IndexNow
+                      {t("Submit to IndexNow", "提交到 IndexNow")}
                     </Btn>
                   )}
                 </form.Subscribe>
@@ -249,18 +238,20 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
             <div className="o-ws-agent-tip">
               <div>
                 <p>
-                  Or ask your agent:{" "}
+                  {t("Or ask your agent: ", "也可以请你的智能体代为处理：")}
                   <span className="o-ws-quote">“{AGENT_PROMPT}”</span>
                 </p>
                 <p className="o-ws-faint">
-                  If it can edit your site&rsquo;s code, it can add the key file
-                  too.
+                  {t(
+                    "If it can edit your site’s code, it can add the key file too.",
+                    "如果智能体可以编辑网站代码，也可以请它添加密钥文件。",
+                  )}
                 </p>
               </div>
               <CopyButton
                 value={AGENT_PROMPT}
-                successMessage="Prompt copied"
-                label="Copy prompt"
+                successMessage={t("Prompt copied", "已复制提示词")}
+                label={t("Copy prompt", "复制提示词")}
                 variant="quiet"
                 iconOnly
               />
@@ -269,123 +260,5 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
         </ol>
       )}
     </Section>
-  );
-}
-
-function KeyFileStep({
-  domain,
-  indexNowKey,
-  hosts,
-  isChecking,
-  onCheck,
-}: {
-  domain: string;
-  indexNowKey: string;
-  hosts: KeyFileHost[] | undefined;
-  isChecking: boolean;
-  onCheck: () => void;
-}) {
-  const used = hosts?.filter((host) => !isUnused(host)) ?? [];
-  // Until the check answers, list both addresses without a status.
-  const shown: { host: string; status?: KeyFileHost["status"] }[] = !hosts
-    ? [{ host: domain }, { host: `www.${domain}` }]
-    : used.length > 0
-      ? used
-      : hosts;
-  const verified =
-    used.length > 0 && used.every((host) => host.status === "found");
-
-  return (
-    <Step
-      done={verified}
-      title={
-        verified ? "Your key file is set up" : "Add this key file to your site"
-      }
-    >
-      {verified ? null : (
-        <>
-          <Btn
-            size="sm"
-            className="o-ws-fit"
-            icon={<DownloadSimpleIcon aria-hidden />}
-            onClick={() => downloadKeyFile(indexNowKey)}
-          >
-            Download key file
-          </Btn>
-          <p>Put it at the root of your site, so it opens at:</p>
-        </>
-      )}
-      <ul className="o-ws-keyfiles">
-        {shown.map((host) => (
-          <li key={host.host}>
-            <SafeExternalLink
-              url={`https://${host.host}/${indexNowKey}.txt`}
-              label={`https://${host.host}/${indexNowKey}.txt`}
-              className="o-ws-ext o-ws-mono"
-            />
-            {host.status ? <KeyFileStatus status={host.status} /> : null}
-          </li>
-        ))}
-      </ul>
-      <Btn
-        size="sm"
-        variant="quiet"
-        className="o-ws-fit o-ws-tight"
-        icon={<ArrowClockwiseIcon aria-hidden />}
-        pending={isChecking}
-        onClick={onCheck}
-      >
-        Check again
-      </Btn>
-      {verified ? null : (
-        <Collapsible>
-          <CollapsibleTrigger className="o-ws-disclose">
-            <CaretRightIcon aria-hidden />
-            How do I add a file to my site?
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <ul className="o-ws-bullets o-ws-disclosed">
-              <li>
-                Site built from code: put the file in the folder your site
-                serves as-is, often called <code>public</code> or{" "}
-                <code>static</code>.
-              </li>
-              <li>
-                WordPress: upload it with your host's file manager or SFTP to
-                the folder that holds <code>wp-config.php</code>. SEO plugins
-                like Rank Math can also submit to IndexNow for you.
-              </li>
-              <li>
-                On Cloudflare: turn on Crawler Hints in Cloudflare's caching
-                settings and it submits changed pages to IndexNow for you.
-              </li>
-              <li>
-                Website builders like Webflow, Shopify, Squarespace and Wix
-                usually don't let you add files at the root. Check whether yours
-                already supports IndexNow.
-              </li>
-            </ul>
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-    </Step>
-  );
-}
-
-function KeyFileStatus({ status }: { status: KeyFileHost["status"] }) {
-  const problem =
-    status === "missing" ||
-    status === "wrong_content" ||
-    status === "redirects";
-  const Icon =
-    status === "found" ? CheckCircleIcon : problem ? XCircleIcon : undefined;
-  return (
-    <span
-      className="o-ws-keystatus"
-      data-tone={status === "found" ? "ok" : problem ? "bad" : undefined}
-    >
-      {Icon ? <Icon aria-hidden /> : null}
-      {KEY_FILE_LABELS[status]}
-    </span>
   );
 }

@@ -15,7 +15,7 @@ import {
   sectionTableBudget,
   type McpTableColumn,
 } from "@/server/mcp/table";
-import { assertLanguageForLocation } from "@/server/lib/market";
+import { assertKeywordLanguageForLocation } from "@/server/lib/market";
 import { toolErrorMessage } from "@/server/mcp/tool-error-message";
 import { LOCAL_VOLUME_COST_USD, creditsForProviderUsd } from "@/shared/billing";
 import {
@@ -155,7 +155,7 @@ export const researchKeywordsTool = {
             item,
             context.project,
           );
-          assertLanguageForLocation(locationCode, languageCode);
+          assertKeywordLanguageForLocation(locationCode, languageCode);
           const data = await KeywordResearchService.research(
             {
               projectId: args.projectId,

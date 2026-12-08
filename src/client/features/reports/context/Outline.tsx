@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { useLozenge } from "@/client/components/optic";
 
@@ -20,6 +21,12 @@ const FIELD_STATE_LABEL = {
   unsaved: "Unsaved changes",
 };
 
+const FIELD_STATE_LABEL_ZH = {
+  filled: "已填写",
+  empty: "空白",
+  unsaved: "未保存的更改",
+};
+
 function scrollTo(anchor: string) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document
@@ -33,6 +40,7 @@ function scrollTo(anchor: string) {
  * edits. A long form stays navigable without scrolling past everything.
  */
 export function Outline({ items }: { items: OutlineItem[] }) {
+  const { t } = useLocale();
   const navRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const lozengeRef = useRef<HTMLSpanElement>(null);
@@ -66,7 +74,11 @@ export function Outline({ items }: { items: OutlineItem[] }) {
   }, [anchors]);
 
   return (
-    <nav ref={navRef} className="o-cx-rail" aria-label="On this page">
+    <nav
+      ref={navRef}
+      className="o-cx-rail"
+      aria-label={t("On this page", "本页目录")}
+    >
       <div ref={boxRef} className="o-cx-rail-box">
         <span ref={lozengeRef} className="o-lz o-thick o-cast" aria-hidden />
         <ul className="o-cx-rail-list">
@@ -102,7 +114,10 @@ export function Outline({ items }: { items: OutlineItem[] }) {
                         <i data-state={field.state} aria-hidden />
                         <span>{field.label}</span>
                         <span className="o-sr">
-                          {FIELD_STATE_LABEL[field.state]}
+                          {t(
+                            FIELD_STATE_LABEL[field.state],
+                            FIELD_STATE_LABEL_ZH[field.state],
+                          )}
                         </span>
                       </a>
                     </li>

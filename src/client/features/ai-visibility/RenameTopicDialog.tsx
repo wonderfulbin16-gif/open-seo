@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { Btn, GlassDialog } from "@/client/components/optic";
 import { Field, FieldLabel } from "@/client/components/ui/field";
@@ -13,11 +14,16 @@ export function RenameTopicDialog({
   onClose: () => void;
   onRename: (name: string) => void;
 }) {
+  const { t } = useLocale();
   const inputId = useId();
   const [name, setName] = useState(topic);
   const next = name.trim();
   return (
-    <GlassDialog title="Rename topic" closeButton onClose={onClose}>
+    <GlassDialog
+      title={t("Rename topic", "重命名主题")}
+      closeButton
+      onClose={onClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -25,7 +31,9 @@ export function RenameTopicDialog({
         }}
       >
         <Field>
-          <FieldLabel htmlFor={inputId}>Topic name</FieldLabel>
+          <FieldLabel htmlFor={inputId}>
+            {t("Topic name", "主题名称")}
+          </FieldLabel>
           <Input
             id={inputId}
             autoFocus
@@ -36,14 +44,14 @@ export function RenameTopicDialog({
         </Field>
         <div className="o-dialog-actions">
           <Btn variant="quiet" onClick={onClose}>
-            Cancel
+            {t("Cancel", "取消")}
           </Btn>
           <Btn
             type="submit"
             variant="primary"
             disabled={!next || next === topic}
           >
-            Rename
+            {t("Rename", "重命名")}
           </Btn>
         </div>
       </form>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { sort } from "remeda";
@@ -69,6 +70,7 @@ export function LocalKeywordsTable({
   onSelect: (keywordId: string, scanId?: string) => void;
   onManage: (() => void) | null;
 }) {
+  const { t } = useLocale();
   const { keywords, scans } = data;
   const rows = useMemo(
     () =>
@@ -90,23 +92,28 @@ export function LocalKeywordsTable({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="ls-keywords-title">
-          Keywords
+          {t("Keywords", "关键词")}
           <span className="o-count">{keywords.length}</span>
         </h2>
         {onHistoryChange ? (
           <Seg
             size="sm"
-            label="Keywords view"
+            label={t("Keywords view", "关键词视图")}
             value={history ? "history" : "latest"}
             onChange={(value) => onHistoryChange(value === "history")}
             options={[
-              { value: "latest", label: "Latest" },
-              { value: "history", label: "History" },
+              { value: "latest", label: t("Latest", "最新") },
+              { value: "history", label: t("History", "历史记录") },
             ]}
           />
         ) : null}
         {history ? (
-          <span className="o-hint">Average rank where found, per check</span>
+          <span className="o-hint">
+            {t(
+              "Average rank where found, per check",
+              "每次检查中发现商家时的平均排名",
+            )}
+          </span>
         ) : null}
         <span className="o-grow" />
         {/* Disabled, not hidden, while a check runs, so the header stays put. */}
@@ -114,11 +121,15 @@ export function LocalKeywordsTable({
           type="button"
           className="o-btn o-btn-secondary o-sm"
           disabled={!onManage}
-          title={onManage ? undefined : "Wait for the check to finish"}
+          title={
+            onManage
+              ? undefined
+              : t("Wait for the check to finish", "等待检查完成")
+          }
           onClick={() => onManage?.()}
         >
           <PencilSimpleIcon aria-hidden />
-          Edit keywords
+          {t("Edit keywords", "编辑关键词")}
         </button>
       </header>
       {history ? (
@@ -152,6 +163,7 @@ function LatestTable({
   selectedKeywordId?: string;
   onSelect: (keywordId: string) => void;
 }) {
+  const { t } = useLocale();
   const [sortState, setSortState] = useState<GridSort & { field: SortField }>({
     field: "keyword",
     dir: "asc",
@@ -178,7 +190,7 @@ function LatestTable({
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       // Stops growing, so the numbers sit next to the keywords on wide screens.
       width: "minmax(200px, 440px)",
       sortable: true,
@@ -191,20 +203,26 @@ function LatestTable({
     },
     {
       id: "averageRank",
-      header: "Avg. rank",
+      header: t("Avg. rank", "平均排名"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Average position where the business was found",
+      help: t(
+        "Average position where the business was found",
+        "发现该商家时的平均排名",
+      ),
       cell: (row) => <RankValue value={row.latest?.summary?.averageRank} />,
     },
     {
       id: "top3",
-      header: "In top 3",
+      header: t("In top 3", "进入前 3 名"),
       width: "128px",
       align: "end",
       sortable: true,
-      help: "Share of points where the business ranked 1 to 3",
+      help: t(
+        "Share of points where the business ranked 1 to 3",
+        "商家排名第 1 至 3 位的点位占比",
+      ),
       cell: (row) =>
         row.latest?.summary?.top3Percent == null ? (
           <span className="o-nil">–</span>
@@ -214,11 +232,14 @@ function LatestTable({
     },
     {
       id: "found",
-      header: "Found at",
+      header: t("Found at", "发现位置"),
       width: "120px",
       align: "end",
       sortable: true,
-      help: "Points where the business was in the top 20",
+      help: t(
+        "Points where the business was in the top 20",
+        "商家进入前 20 名的点位",
+      ),
       hideBelow: 520,
       cell: (row) =>
         row.latest?.summary ? (
@@ -235,7 +256,7 @@ function LatestTable({
   if (rows.length === 0) return null;
   return (
     <DataGrid
-      label="Tracked keywords"
+      label={t("Tracked keywords", "已跟踪的关键词")}
       columns={columns}
       rows={sorted}
       getRowId={(row) => row.id}
@@ -304,9 +325,10 @@ function ScanNote({
   scan: Scan | undefined;
   newestCheckId: string | undefined;
 }) {
+  const { t } = useLocale();
   if (!scan)
     return newestCheckId ? (
-      <span className="o-ls-status">Not checked</span>
+      <span className="o-ls-status">{t("Not checked", "未检查")}</span>
     ) : null;
   const status = STATUS_LABEL[scan.status];
   if (status)

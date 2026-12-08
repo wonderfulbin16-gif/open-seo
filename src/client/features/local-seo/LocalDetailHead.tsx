@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { PageFrame, PageHead } from "@/client/components/optic";
@@ -15,6 +16,7 @@ export function DetailHead({
   description?: ReactNode;
   actions?: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <PageHead
       parent={
@@ -23,7 +25,7 @@ export function DetailHead({
           to="/p/$projectId/local-seo"
           params={{ projectId }}
         >
-          Local SEO
+          {t("Local SEO", "本地 SEO")}
         </Link>
       }
       title={title}
@@ -35,6 +37,7 @@ export function DetailHead({
 
 /** First load: the page keeps its shape while the business loads. */
 export function DetailLoading({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   return (
     <PageFrame
       head={
@@ -52,7 +55,7 @@ export function DetailLoading({ projectId }: { projectId: string }) {
       <section
         className="o-panel o-overview o-ls-ov o-thick o-cast"
         aria-busy
-        aria-label="Loading"
+        aria-label={t("Loading", "正在加载")}
       >
         <div className="o-ov-main">
           <div className="o-ov-top">

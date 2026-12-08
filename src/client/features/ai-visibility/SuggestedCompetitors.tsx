@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ export function SuggestedCompetitors({
   state: AiTrackerState;
   runId: string;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const sources = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "sources", "suggested", runId],
@@ -62,10 +64,13 @@ export function SuggestedCompetitors({
     <section className="av-suggest" aria-labelledby="av-suggest-title">
       <div className="av-suggest-head">
         <h3 className="o-sub-title" id="av-suggest-title">
-          Suggested competitors
+          {t("Suggested competitors", "推荐竞争对手")}
         </h3>
         <span className="o-hint">
-          Other sites AI answers cite most for your prompts
+          {t(
+            "Other sites AI answers cite most for your prompts",
+            "你的提示词对应的 AI 回答中，最常被引用的其他网站",
+          )}
         </span>
       </div>
       <ul className="av-suggest-list">
@@ -74,7 +79,7 @@ export function SuggestedCompetitors({
             <Favicon domain={row.domain} />
             <span className="av-suggest-domain">{row.domain}</span>
             <span className="av-suggest-count">
-              Cited in {row.answerCount}{" "}
+              {t("Cited in", "引用于")} {row.answerCount}{" "}
               {row.answerCount === 1 ? "answer" : "answers"}
             </span>
             <button
@@ -84,7 +89,7 @@ export function SuggestedCompetitors({
               onClick={() => add.mutate(row.domain)}
             >
               <PlusIcon aria-hidden />
-              Add
+              {t("Add", "添加")}
             </button>
           </li>
         ))}

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
 import { Btn, ConfirmAction, SectionMessage } from "@/client/components/optic";
+import { LanguageSwitcher } from "@/client/components/LanguageSwitcher";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import {
   aiTrackerQueryOptions,
@@ -23,6 +24,7 @@ import {
   clearLastProjectId,
   getLastProjectId,
 } from "@/client/lib/active-project";
+import { useLocale } from "@/client/lib/locale";
 import { getFieldError } from "@/client/lib/forms";
 import { toastInitialAudit } from "@/client/features/projects/initialAuditToast";
 import { archiveProject, updateProject } from "@/serverFunctions/projects";
@@ -31,22 +33,23 @@ import { isDefaultProjectName } from "@/shared/ai-visibility";
 import type { ProjectSummary } from "./types";
 
 export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const projects = projectsQuery.data;
 
   if (projectsQuery.isPending) {
     return (
-      <Section title="General">
-        <GhostRows rows={3} label="Loading the project" />
+      <Section title={t("General", "常规")}>
+        <GhostRows rows={3} label={t("Loading the project", "正在加载项目")} />
       </Section>
     );
   }
   if (!projects) {
     return (
-      <Section title="General">
+      <Section title={t("General", "常规")}>
         <LoadError
           error={projectsQuery.error}
-          fallback="Failed to load the project."
+          fallback={t("Failed to load the project.", "无法加载项目。")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -56,13 +59,15 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
   const project = projects.find((entry) => entry.id === projectId);
   if (!project) {
     return (
-      <Section title="General">
+      <Section title={t("General", "常规")}>
         <SectionMessage
           icon={FolderDashedIcon}
-          title="This project was not found"
+          title={t("This project was not found", "找不到此项目")}
         >
-          It may have been archived or deleted. Pick another one on the Projects
-          page.
+          {t(
+            "It may have been archived or deleted. Pick another one on the Projects page.",
+            "此项目可能已被归档或删除。请在项目页选择其他项目。",
+          )}
         </SectionMessage>
       </Section>
     );
@@ -72,32 +77,46 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
       {projectsQuery.isError ? (
         <LoadError
           error={projectsQuery.error}
-          fallback="Failed to refresh the project."
+          fallback={t("Failed to refresh the project.", "无法刷新项目。")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
       ) : null}
       {/* key resets the form's local state when switching between projects */}
       <GeneralSection key={project.id} project={project} />
+      <Section title={t("Preferences", "偏好设置")}>
+        <Row
+          label={t("Interface language", "界面语言")}
+          description={t(
+            "Change the OpenSEO interface language in this browser.",
+            "切换当前浏览器中的 OpenSEO 界面语言。",
+          )}
+        >
+          <LanguageSwitcher label={t("Interface language", "界面语言")} />
+        </Row>
+      </Section>
       <ArchiveSection project={project} canArchive={projects.length > 1} />
     </>
   );
 }
 
-const generalSchema = z.object({
-  name: z.string().trim().min(1, "Enter a project name."),
-  domain: z.string(),
-  market: z.object({ locationCode: z.number(), languageCode: z.string() }),
-});
+function projectSettingsSchema(nameRequired: string) {
+  return z.object({
+    name: z.string().trim().min(1, nameRequired),
+    domain: z.string(),
+    market: z.object({ locationCode: z.number(), languageCode: z.string() }),
+  });
+}
 
 function GeneralSection({ project }: { project: ProjectSummary }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const nameId = useId();
   const domainId = useId();
   const [keepBrand, setKeepBrand] = useState(false);
 
   const updateMutation = useMutation({
-    mutationFn: (values: z.infer<typeof generalSchema>) =>
+    mutationFn: (values: z.infer<ReturnType<typeof projectSettingsSchema>>) =>
       updateProject({
         data: {
           projectId: project.id,
@@ -125,8 +144,8 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
         queryKey: aiVisibilityKey(project.id),
       });
       setKeepBrand(false);
-      toast.success("Project updated");
-      toastInitialAudit(saved.initialAudit);
+      toast.success(t("Project updated", "项目已更新"));
+      toastInitialAudit(saved.initialAudit, t);
     },
   });
 
@@ -140,7 +159,11 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
       },
     },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: generalSchema },
+    validators: {
+      onDynamic: projectSettingsSchema(
+        t("Enter a project name.", "请输入项目名称。"),
+      ),
+    },
     onSubmit: async ({ value, formApi }) => {
       await updateMutation.mutateAsync(value);
       // The saved values are the new baseline, so Save disables again. An edit
@@ -154,7 +177,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
     <form.AppForm>
       <form.Form>
         <Section
-          title="General"
+          title={t("General", "常规")}
           footer={
             <>
               <form.Subscribe selector={(state) => state.values.name}>
@@ -177,7 +200,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
                     disabled={isDefaultValue}
                     pending={isSubmitting}
                   >
-                    Save changes
+                    {t("Save changes", "保存更改")}
                   </Btn>
                 )}
               </form.Subscribe>
@@ -190,7 +213,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
               return (
                 <Row
                   field
-                  label="Name"
+                  label={t("Name", "名称")}
                   htmlFor={nameId}
                   error={error}
                   hintId={`${nameId}-hint`}
@@ -218,14 +241,21 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
                 field
                 label={
                   <>
-                    Website<span className="o-ws-opt">optional</span>
+                    {t("Website", "网站")}
+                    <span className="o-ws-opt">{t("optional", "选填")}</span>
                   </>
                 }
                 htmlFor={domainId}
                 description={
                   isEveryAppClientAuthMode()
-                    ? "Adding your website starts a 50-page site audit."
-                    : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."
+                    ? t(
+                        "Adding your website starts a 50-page site audit.",
+                        "添加网站后会开始进行 50 页的网站审计。",
+                      )
+                    : t(
+                        "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits.",
+                        "添加网站后会开始扫描 50 个页面并启用 JavaScript 渲染。渲染会消耗额度。",
+                      )
                 }
               >
                 <input
@@ -247,8 +277,11 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
               <Row
                 field
                 labeled
-                label="Market"
-                description="Keyword, SERP, and domain data uses this country and language unless a call asks for a different one."
+                label={t("Market", "市场")}
+                description={t(
+                  "Keyword, SERP, and domain data uses this country and language unless a call asks for a different one.",
+                  "关键词、搜索结果和域名数据默认使用此国家或地区和语言，除非查询时另行指定。",
+                )}
               >
                 <ProjectMarketFields
                   value={field.state.value}
@@ -278,6 +311,7 @@ function BrandChangeNote({
   keeping: boolean;
   onKeep: () => void;
 }) {
+  const { t } = useLocale();
   const renamed = name.trim();
   const changing =
     !project.brandName &&
@@ -293,18 +327,24 @@ function BrandChangeNote({
   if (keeping)
     return (
       <p className="o-ws-foot-note">
-        We’ll keep tracking “{project.name}” in AI search.
+        {t(
+          `We’ll keep tracking “${project.name}” in AI search.`,
+          `我们会继续跟踪“${project.name}”在 AI 搜索中的表现。`,
+        )}
       </p>
     );
   return (
     <p className="o-ws-foot-note">
-      We’ll start checking for “{renamed}” in AI search.{" "}
+      {t(
+        `We’ll start checking for “${renamed}” in AI search.`,
+        `我们会开始跟踪“${renamed}”在 AI 搜索中的表现。`,
+      )}{" "}
       <button
         type="button"
         className="o-ws-link o-ws-text-btn"
         onClick={onKeep}
       >
-        Keep tracking “{project.name}”
+        {t(`Keep tracking “${project.name}”`, `继续跟踪“${project.name}”`)}
       </button>
     </p>
   );
@@ -317,6 +357,7 @@ function ArchiveSection({
   project: ProjectSummary;
   canArchive: boolean;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
@@ -327,7 +368,7 @@ function ArchiveSection({
       await queryClient.invalidateQueries({
         queryKey: projectsQueryOptions().queryKey,
       });
-      toast.success("Project archived");
+      toast.success(t("Project archived", "项目已归档"));
       setConfirming(false);
       // Re-resolve to a remaining project via the landing redirect.
       void navigate({ to: "/" });
@@ -335,35 +376,40 @@ function ArchiveSection({
   });
 
   return (
-    <Section title="Archive">
+    <Section title={t("Archive", "归档")}>
       <Row
-        label="Archive this project"
+        label={t("Archive this project", "归档此项目")}
         description={
           canArchive
-            ? "It leaves your workspace and its scheduled rank tracking stops. You can restore it later from the Projects page."
-            : "You can't archive your only project."
+            ? t(
+                "It leaves your workspace and its scheduled rank tracking stops. You can restore it later from the Projects page.",
+                "归档后，此项目会从工作区移除，并停止定期排名跟踪。你可以在项目页恢复它。",
+              )
+            : t("You can't archive your only project.", "无法归档唯一的项目。")
         }
       >
         <Btn
           variant="danger"
           size="sm"
           disabled={!canArchive}
-          aria-label={`Archive ${project.name}`}
+          aria-label={t(`Archive ${project.name}`, `归档 ${project.name}`)}
           onClick={() => setConfirming(true)}
         >
-          Archive project
+          {t("Archive project", "归档项目")}
         </Btn>
       </Row>
       {confirming ? (
         <ConfirmAction
-          title={`Archive “${project.name}”?`}
-          confirmLabel="Archive project"
+          title={t(`Archive “${project.name}”?`, `归档“${project.name}”？`)}
+          confirmLabel={t("Archive project", "归档项目")}
           pending={archiveMutation.isPending}
           onClose={() => setConfirming(false)}
           onConfirm={() => archiveMutation.mutate()}
         >
-          It leaves your workspace and its scheduled rank tracking stops. Its
-          data stays, and you can restore it from the Projects page.
+          {t(
+            "It leaves your workspace and its scheduled rank tracking stops. Its data stays, and you can restore it from the Projects page.",
+            "归档后，此项目会从工作区移除，并停止定期排名跟踪。项目数据会保留，你可以在项目页恢复它。",
+          )}
         </ConfirmAction>
       ) : null}
     </Section>
