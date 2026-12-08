@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/client/components/ui/dialog";
+import { useLocale } from "@/client/lib/locale";
 import { Btn, btnClass } from "./Button";
 
 /**
@@ -49,6 +50,7 @@ export function GlassDialog({
   className?: string;
   children?: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <Dialog
       open={open}
@@ -88,7 +90,7 @@ export function GlassDialog({
         {closeButton ? (
           <DialogClose
             disabled={busy}
-            aria-label="Close"
+            aria-label={t("Close", "关闭")}
             className={cn(btnClass("quiet", "sm"), "o-icon-btn o-dialog-x")}
           >
             <XIcon aria-hidden />
@@ -139,6 +141,7 @@ export function ConfirmAction({
   /** Shown between the description and the buttons, e.g. a warning or a cost. */
   extra?: ReactNode;
 }) {
+  const { t } = useLocale();
   const [typed, setTyped] = useState("");
   const matches =
     typeToConfirm === undefined ||
@@ -166,7 +169,13 @@ export function ConfirmAction({
         {extra}
         {typeToConfirm !== undefined ? (
           <label className="o-dialog-type">
-            <span>{typeLabel ?? `Type ${typeToConfirm} to confirm`}</span>
+            <span>
+              {typeLabel ??
+                t(
+                  `Type ${typeToConfirm} to confirm`,
+                  `请输入 ${typeToConfirm} 以确认`,
+                )}
+            </span>
             <input
               className="o-input"
               value={typed}
@@ -180,7 +189,7 @@ export function ConfirmAction({
         ) : null}
         <div className="o-dialog-actions">
           <Btn variant="quiet" disabled={pending} onClick={onClose}>
-            Cancel
+            {t("Cancel", "取消")}
           </Btn>
           <Btn
             variant={tone === "danger" ? "destroy" : "primary"}

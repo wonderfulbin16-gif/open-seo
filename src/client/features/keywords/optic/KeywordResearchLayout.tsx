@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, type ReactNode } from "react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import { formatLocationLabel } from "@/shared/keyword-locations";
@@ -45,6 +46,7 @@ export function KeywordResearchLayout({
   onResearch,
   onShowRecentSearches,
 }: Props) {
+  const { t } = useLocale();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   usePageShortcuts({
@@ -70,7 +72,7 @@ export function KeywordResearchLayout({
         head={
           controller.hasSearched ? (
             <PageHead
-              title="Keyword Research"
+              title={t("Keyword Research", "关键词研究")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -89,14 +91,17 @@ export function KeywordResearchLayout({
                   onClick={onShowRecentSearches}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("Recent searches", "最近搜索")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Keyword Research"
-              description="Find keyword ideas, how often people search for them, and who ranks today."
+              title={t("Keyword Research", "关键词研究")}
+              description={t(
+                "Find keyword ideas, how often people search for them, and who ranks today.",
+                "发现关键词建议，了解搜索量和当前排名。",
+              )}
             />
           )
         }
@@ -159,12 +164,13 @@ function SaveDialog({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   if (!controller.showSaveDialog) return null;
   const count = controller.selectedKeywordRows.length;
   return (
     <ConfirmAction
       title={`Save ${fmtInt(count)} ${count === 1 ? "keyword" : "keywords"}`}
-      confirmLabel="Save keywords"
+      confirmLabel={t("Save keywords", "保存关键词")}
       tone="default"
       pending={controller.savePending}
       onClose={() => controller.setShowSaveDialog(false)}
@@ -178,7 +184,10 @@ function SaveDialog({
         ) : null
       }
     >
-      They go to Saved keywords in this project.
+      {t(
+        "They go to Saved keywords in this project.",
+        "关键词将保存到当前项目的「已保存关键词」。",
+      )}
     </ConfirmAction>
   );
 }

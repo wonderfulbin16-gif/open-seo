@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -48,6 +49,7 @@ export function ImportKeywordsDialog({
   projectId: string;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [tag, setTag] = useState("");
@@ -109,17 +111,19 @@ export function ImportKeywordsDialog({
       >
         <div className="o-sk-dialog-head">
           <DialogTitle className="o-sk-dialog-title">
-            Import keywords
+            {t("Import keywords", "导入关键词")}
           </DialogTitle>
           <DialogDescription className="o-dialog-body">
-            Paste one keyword per line, or a CSV with keywords in the first
-            column. They’re saved for this project’s country and language.
+            {t(
+              "Paste one keyword per line, or a CSV with keywords in the first column. They’re saved for this project’s country and language.",
+              "每行粘贴一个关键词，也可粘贴首列为关键词的 CSV。关键词将按当前项目的国家或地区和语言保存。",
+            )}
           </DialogDescription>
         </div>
         <div className="o-sk-form">
           <div className="o-sk-form-field">
             <label className="o-sk-label" htmlFor={listId}>
-              Keywords
+              {t("Keywords", "关键词")}
             </label>
             <textarea
               id={listId}
@@ -136,13 +140,16 @@ export function ImportKeywordsDialog({
               {tooMany
                 ? `${fmtInt(keywords.length)} keywords. Import up to ${fmtInt(MAX_IMPORT_KEYWORDS)} at a time.`
                 : keywords.length === 0
-                  ? "Duplicates and a “keyword” header row are skipped."
+                  ? t(
+                      "Duplicates and a “keyword” header row are skipped.",
+                      "会跳过重复项和包含「keyword」的表头行。",
+                    )
                   : `${fmtInt(keywords.length)} ${noun} to import`}
             </p>
           </div>
           <div className="o-sk-form-field">
             <label className="o-sk-label" htmlFor={tagId}>
-              Tag <span className="o-sk-optional">optional</span>
+              {t("Tag", "标签")} <span className="o-sk-optional">optional</span>
             </label>
             <span className="o-field">
               <input
@@ -150,17 +157,28 @@ export function ImportKeywordsDialog({
                 value={tag}
                 maxLength={64}
                 onChange={(event) => setTag(event.target.value)}
-                placeholder="Client list"
+                placeholder={t("Client list", "客户列表")}
               />
             </span>
           </div>
           <div className="o-toggle-row o-sk-toggle">
             <label htmlFor={statsId}>
-              <b>Fetch volume, difficulty and CPC now</b>
+              <b>
+                {t(
+                  "Fetch volume, difficulty and CPC now",
+                  "立即获取搜索量、难度和每次点击费用",
+                )}
+              </b>
               <small id={statsNoteId}>
                 {fetchStats
-                  ? "Uses credits for each keyword."
-                  : "They’re saved without numbers until you update stats."}
+                  ? t(
+                      "Uses credits for each keyword.",
+                      "每个关键词都会消耗积分。",
+                    )
+                  : t(
+                      "They’re saved without numbers until you update stats.",
+                      "关键词将先保存，更新数据后才会显示指标。",
+                    )}
               </small>
             </label>
             <Switch
@@ -178,7 +196,7 @@ export function ImportKeywordsDialog({
             disabled={pending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel", "取消")}
           </button>
           <button
             type="button"
@@ -194,10 +212,10 @@ export function ImportKeywordsDialog({
           >
             {pending ? <Spinner size="xs" /> : null}
             {pending
-              ? "Importing"
+              ? t("Importing", "正在导入")
               : keywords.length > 0 && !tooMany
                 ? `Import ${fmtInt(keywords.length)} ${noun}`
-                : "Import"}
+                : t("Import", "导入")}
           </button>
         </div>
       </DialogContent>

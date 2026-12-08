@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
@@ -79,6 +80,7 @@ export function TrackerPage({
   onEdit: (keywordCount: number) => void;
   onAddLocation: (keywordCount: number) => void;
 }) {
+  const { t } = useLocale();
   const planStatus = useHostedPlanGate();
   const [addOpen, setAddOpen] = useState(false);
   const [historyRow, setHistoryRow] = useState<RankTrackingRow | null>(null);
@@ -260,7 +262,7 @@ export function TrackerPage({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the rankings"
+              title={t("Couldn't load the rankings", "无法加载排名")}
               actions={
                 <button
                   type="button"
@@ -273,7 +275,7 @@ export function TrackerPage({
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               }
             >

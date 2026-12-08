@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { sort } from "remeda";
 import {
@@ -128,6 +129,7 @@ export function RankingsPanel({
   projectId: string;
   domain: string | null;
 }) {
+  const { t } = useLocale();
   const summariesQuery = useQuery({
     queryKey: ["rankTrackingConfigSummaries", projectId],
     queryFn: () => getRankTrackingConfigSummaries({ data: { projectId } }),
@@ -157,7 +159,7 @@ export function RankingsPanel({
   return (
     <DashPanel
       id="rankings"
-      title="Rankings"
+      title={t("Rankings", "排名")}
       icon={<TrendUpIcon className="o-dash-src-ic" aria-hidden />}
       meta={
         <MetaParts
@@ -172,21 +174,21 @@ export function RankingsPanel({
       action={
         configs.length > 1 ? (
           <PanelLink to="/p/$projectId/rank-tracking" params={{ projectId }}>
-            All {configs.length} sites
+            {t("All", "全部")} {configs.length} sites
           </PanelLink>
         ) : (
           <PanelLink
             to="/p/$projectId/rank-tracking/$configId"
             params={{ projectId, configId: config.id }}
           >
-            Rank tracking
+            {t("Rank tracking", "排名跟踪")}
           </PanelLink>
         )
       }
     >
       {resultsQuery.isError ? (
         <PanelError
-          title="Couldn't load rankings"
+          title={t("Couldn't load rankings", "无法加载排名")}
           error={resultsQuery.error}
           icon={WarningIcon}
           retrying={resultsQuery.isFetching}
@@ -217,7 +219,7 @@ export function RankingsPanel({
           <span className="o-ic">
             <TrendUpIcon aria-hidden />
           </span>
-          <h3>Waiting for the first check</h3>
+          <h3>{t("Waiting for the first check", "等待首次检查")}</h3>
           <p>
             Positions for {fmtInt(config.keywordCount)} keywords appear here
             once {config.domain} has been checked.
@@ -226,14 +228,20 @@ export function RankingsPanel({
       ) : (
         <div className="o-dash-body">
           <dl className="o-dash-stats">
-            <Stat label="In the top 3" value={fmtInt(summary.top3)}>
+            <Stat
+              label={t("In the top 3", "进入前 3 名")}
+              value={fmtInt(summary.top3)}
+            >
               <Delta change={summary.top3Change} unit="" label={vs} />
             </Stat>
-            <Stat label="In the top 10" value={fmtInt(summary.top10)}>
+            <Stat
+              label={t("In the top 10", "进入前 10 名")}
+              value={fmtInt(summary.top10)}
+            >
               <Delta change={summary.top10Change} unit="" label={vs} />
             </Stat>
             <Stat
-              label="Average position"
+              label={t("Average position", "平均排名")}
               value={summary.avg == null ? "–" : summary.avg.toFixed(1)}
               nil={summary.avg == null}
             >
@@ -246,7 +254,9 @@ export function RankingsPanel({
             </Stat>
           </dl>
           <div className="o-dash-chart-head">
-            <h3 className="o-sub-title">Biggest moves</h3>
+            <h3 className="o-sub-title">
+              {t("Biggest moves", "排名变动最大")}
+            </h3>
             {summary.hasPrevious ? (
               <span className="o-hint o-tnum">
                 {fmtInt(summary.up)} up · {fmtInt(summary.down)} down of{" "}
@@ -259,7 +269,9 @@ export function RankingsPanel({
               Moves show after the next check, compared with this one.
             </p>
           ) : summary.moves.length === 0 ? (
-            <p className="o-dash-quiet">No position changes this week.</p>
+            <p className="o-dash-quiet">
+              {t("No position changes this week.", "本周排名无变化。")}
+            </p>
           ) : (
             <ul className="o-dash-list o-dash-moves">
               {summary.moves.slice(0, 5).map((move) => (
@@ -292,10 +304,13 @@ export function RankingsPanel({
 }
 
 function MoveLabel({ move }: { move: Move }) {
+  const { t } = useLocale();
   if (move.previous == null)
-    return <span className="o-delta o-up o-dash-move">New</span>;
+    return <span className="o-delta o-up o-dash-move">{t("New", "新增")}</span>;
   if (move.position == null)
-    return <span className="o-delta o-down o-dash-move">Lost</span>;
+    return (
+      <span className="o-delta o-down o-dash-move">{t("Lost", "已丢失")}</span>
+    );
   const Icon = move.change > 0 ? ArrowUpIcon : ArrowDownIcon;
   return (
     <span

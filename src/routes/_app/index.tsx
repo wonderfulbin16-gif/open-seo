@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useEffect } from "react";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_app/")({
 });
 
 function IndexRedirect() {
+  const { t } = useLocale();
   const navigate = useNavigate();
 
   // Open the remembered project at once instead of waiting on the project
@@ -57,7 +59,10 @@ function IndexRedirect() {
       return (
         <StatusScreen
           pending
-          description="Redirecting you to billing so you can start a hosted subscription."
+          description={t(
+            "Redirecting you to billing so you can start a hosted subscription.",
+            "正在转到计费页面，你可以在那里开始订阅托管服务。",
+          )}
         />
       );
     }
@@ -83,8 +88,11 @@ function IndexRedirect() {
   if (data?.length === 0 && !lastProjectId) {
     return (
       <StatusScreen
-        title="No projects yet"
-        description="You don't have access to any projects in this organization. Ask an admin to add you to one."
+        title={t("No projects yet", "暂无项目")}
+        description={t(
+          "You don't have access to any projects in this organization. Ask an admin to add you to one.",
+          "你还无法访问此组织中的任何项目。请联系管理员为你开通项目权限。",
+        )}
       />
     );
   }

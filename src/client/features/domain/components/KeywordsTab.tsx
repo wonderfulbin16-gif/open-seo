@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -83,6 +84,7 @@ export function KeywordsTab({
   onPageChange,
   onPageSizeChange,
 }: Props) {
+  const { t } = useLocale();
   // Scope filters consume part of DataForSEO's fixed filter budget.
   const maxConditions =
     MAX_DATAFORSEO_FILTER_CONDITIONS -
@@ -192,7 +194,9 @@ export function KeywordsTab({
         onClear={resetFilters}
       />
       <span className="o-grow" />
-      {refetching ? <Spinner size="xs" label="Loading keywords" /> : null}
+      {refetching ? (
+        <Spinner size="xs" label={t("Loading keywords", "正在加载关键词")} />
+      ) : null}
       <ExportMenu
         disabled={rows.length === 0}
         label={`Export ${fmtInt(rows.length)} ${rows.length === 1 ? "keyword" : "keywords"} on this page`}
@@ -208,8 +212,8 @@ export function KeywordsTab({
     body = query.isError ? (
       <FailedMessage
         error={query.error}
-        title="Couldn't load keywords"
-        fallback="Failed to load keywords."
+        title={t("Couldn't load keywords", "无法加载关键词")}
+        fallback={t("Failed to load keywords.", "无法加载关键词。")}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
@@ -225,15 +229,22 @@ export function KeywordsTab({
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>No keywords match these filters</h3>
-        <p>Try a wider range, or fewer words to include.</p>
+        <h3>
+          {t("No keywords match these filters", "没有关键词符合筛选条件")}
+        </h3>
+        <p>
+          {t(
+            "Try a wider range, or fewer words to include.",
+            "请尝试扩大范围或减少包含词。",
+          )}
+        </p>
         <div className="o-actions">
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={resetFilters}
           >
-            Clear filters
+            {t("Clear filters", "清除筛选")}
           </button>
         </div>
       </div>
@@ -242,8 +253,13 @@ export function KeywordsTab({
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>No ranking keywords found</h3>
-        <p>Try a broader scope or another country.</p>
+        <h3>{t("No ranking keywords found", "未找到有排名的关键词")}</h3>
+        <p>
+          {t(
+            "Try a broader scope or another country.",
+            "请尝试扩大查询范围或选择其他国家或地区。",
+          )}
+        </p>
       </div>
     );
   } else {
@@ -253,8 +269,8 @@ export function KeywordsTab({
           <FailedMessage
             inline
             error={query.error}
-            title="Couldn't load keywords"
-            fallback="Failed to load keywords."
+            title={t("Couldn't load keywords", "无法加载关键词")}
+            fallback={t("Failed to load keywords.", "无法加载关键词。")}
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
           />
@@ -284,7 +300,7 @@ export function KeywordsTab({
                         }}
                         className="o-btn o-btn-quiet o-sm o-icon-btn"
                         aria-label={`Research ${row.keyword}`}
-                        title="Research this keyword"
+                        title={t("Research this keyword", "研究此关键词")}
                         tabIndex={-1}
                       >
                         <MagnifyingGlassIcon aria-hidden />
@@ -293,7 +309,7 @@ export function KeywordsTab({
                         type="button"
                         className="o-btn o-btn-quiet o-sm o-icon-btn"
                         aria-label={`Copy ${row.keyword}`}
-                        title="Copy keyword"
+                        title={t("Copy keyword", "复制关键词")}
                         tabIndex={-1}
                         onClick={() => void copyLines([row.keyword])}
                       >
@@ -321,7 +337,7 @@ export function KeywordsTab({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
-      aria-label="Top keywords"
+      aria-label={t("Top keywords", "排名靠前的关键词")}
       aria-busy={query.isFetching || undefined}
     >
       {head}

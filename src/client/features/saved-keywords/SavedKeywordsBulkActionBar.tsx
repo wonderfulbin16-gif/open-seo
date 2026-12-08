@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CopyIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
 import {
   copyLines,
@@ -25,12 +26,13 @@ export function SavedKeywordsDock({
   onDelete: () => void;
   onClear: () => void;
 }) {
+  const { t } = useLocale();
   const count = selectedRows.length;
   return (
     <SelectionDock count={count} total={pageCount} onClear={onClear}>
       <button type="button" className="o-btn o-btn-quiet" onClick={onTag}>
         <TagIcon aria-hidden />
-        <span className="o-t">Tag</span>
+        <span className="o-t">{t("Tag", "标签")}</span>
       </button>
       <ExportMenu
         trigger="dock"
@@ -43,7 +45,7 @@ export function SavedKeywordsDock({
         onClick={() => void copyLines(selectedRows.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy", "复制")}</span>
       </button>
       <span className="o-bar-sep" aria-hidden />
       <button
@@ -52,7 +54,7 @@ export function SavedKeywordsDock({
         onClick={onDelete}
       >
         <TrashIcon aria-hidden />
-        <span className="o-t">Delete</span>
+        <span className="o-t">{t("Delete", "删除")}</span>
       </button>
     </SelectionDock>
   );

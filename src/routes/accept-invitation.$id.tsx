@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
 import { Note } from "@/client/features/settings/optic/layout";
 import { clearLastProjectId } from "@/client/lib/active-project";
+import { useLocale } from "@/client/lib/locale";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient, signOutAndRedirect, useSession } from "@/lib/auth-client";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
@@ -22,13 +23,14 @@ export const Route = createFileRoute("/accept-invitation/$id")({
 });
 
 function AcceptInvitationPage() {
+  const { t } = useLocale();
   const { id } = Route.useParams();
   const { data: session, isPending: isSessionPending } = useSession();
 
   return (
     <AuthPageShell>
       {isSessionPending ? (
-        <Spinner label="Loading" />
+        <Spinner label={t("Loading", "正在加载")} />
       ) : session?.user ? (
         <InvitationCard invitationId={id} userEmail={session.user.email} />
       ) : (
@@ -42,14 +44,16 @@ function AcceptInvitationPage() {
 // logged-out visitor gets a generic shell — no invitation details are
 // exposed pre-auth by design.
 function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
+  const { t } = useLocale();
   const redirect = `/accept-invitation/${invitationId}`;
 
   return (
-    <AuthPageCard title="You&rsquo;re invited">
+    <AuthPageCard title={t("You’re invited", "你收到了邀请")}>
       <p className="o-auth-text">
-        You&rsquo;ve been invited to join an organization on OpenSEO. Sign in
-        with the email address that received the invitation, or create an
-        account with it, to accept.
+        {t(
+          "You’ve been invited to join an organization on OpenSEO. Sign in with the email address that received the invitation, or create an account with it, to accept.",
+          "有人邀请你加入 OpenSEO 上的一个组织。请使用收到邀请的邮箱登录或注册，之后即可接受邀请。",
+        )}
       </p>
       <div className="flex flex-col gap-2">
         <Link
@@ -57,14 +61,14 @@ function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
           search={{ redirect }}
           className={cn(btnClass("secondary", "lg"), "w-full")}
         >
-          Create account
+          {t("Create account", "创建账号")}
         </Link>
         <Link
           to="/sign-in"
           search={{ redirect }}
           className={cn(btnClass("quiet", "lg"), "w-full")}
         >
-          Sign in
+          {t("Sign in", "登录")}
         </Link>
       </div>
     </AuthPageCard>
@@ -78,6 +82,7 @@ function InvitationCard({
   invitationId: string;
   userEmail: string;
 }) {
+  const { t } = useLocale();
   const [pendingAction, setPendingAction] = useState<
     "accept" | "decline" | null
   >(null);
@@ -107,7 +112,8 @@ function InvitationCard({
       });
       if (accepted.error) {
         setActionError(
-          accepted.error.message || "We couldn't accept the invitation.",
+          accepted.error.message ||
+            t("We couldn't accept the invitation.", "无法接受邀请。"),
         );
         setPendingAction(null);
         return;
@@ -128,7 +134,12 @@ function InvitationCard({
       clearLastProjectId();
       window.location.assign("/");
     } catch {
-      setActionError("We couldn't accept the invitation. Please try again.");
+      setActionError(
+        t(
+          "We couldn't accept the invitation. Please try again.",
+          "暂时无法接受邀请，请重试。",
+        ),
+      );
       setPendingAction(null);
     }
   }
@@ -142,7 +153,8 @@ function InvitationCard({
       });
       if (result.error) {
         setActionError(
-          result.error.message || "We couldn't decline the invitation.",
+          result.error.message ||
+            t("We couldn't decline the invitation.", "无法拒绝邀请。"),
         );
         setPendingAction(null);
         return;
@@ -150,16 +162,21 @@ function InvitationCard({
       captureClientEvent("team:invitation_decline");
       setDeclined(true);
     } catch {
-      setActionError("We couldn't decline the invitation. Please try again.");
+      setActionError(
+        t(
+          "We couldn't decline the invitation. Please try again.",
+          "暂时无法拒绝邀请，请重试。",
+        ),
+      );
       setPendingAction(null);
     }
   }
 
   if (invitationQuery.isPending) {
     return (
-      <AuthPageCard title="Checking invitation...">
+      <AuthPageCard title={t("Checking invitation...", "正在检查邀请…")}>
         <div className="flex justify-center py-4">
-          <Spinner label="Loading" />
+          <Spinner label={t("Loading", "正在加载")} />
         </div>
       </AuthPageCard>
     );
@@ -167,15 +184,20 @@ function InvitationCard({
 
   if (invitationQuery.isError) {
     return (
-      <AuthPageCard title="Invitation unavailable">
+      <AuthPageCard title={t("Invitation unavailable", "邀请不可用")}>
         <p className="o-auth-text">
-          This invitation may have expired, been canceled, or belong to a
-          different email address. You&rsquo;re signed in as{" "}
-          <b data-ph-mask>{userEmail}</b>.
+          {t(
+            "This invitation may have expired, been canceled, or belong to a different email address. You’re signed in as ",
+            "邀请可能已过期、已取消，或发送给了其他邮箱。你当前登录的邮箱是 ",
+          )}
+          <b data-ph-mask>{userEmail}</b>
+          {t(".", "。")}
         </p>
         <p className="o-auth-text">
-          If the invitation was sent to another address, sign out and sign back
-          in with that email. Otherwise ask your teammate to send a new invite.
+          {t(
+            "If the invitation was sent to another address, sign out and sign back in with that email. Otherwise ask your teammate to send a new invite.",
+            "如果邀请发到了其他邮箱，请退出后使用该邮箱重新登录。也可以请队友重新发送邀请。",
+          )}
         </p>
         <div className="flex flex-col gap-2">
           <Btn
@@ -187,10 +209,10 @@ function InvitationCard({
               signOutAndRedirect();
             }}
           >
-            Use a different account
+            {t("Use a different account", "使用其他账号")}
           </Btn>
           <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
-            Go to dashboard
+            {t("Go to dashboard", "返回工作台")}
           </Link>
         </div>
       </AuthPageCard>
@@ -199,23 +221,26 @@ function InvitationCard({
 
   if (declined) {
     return (
-      <AuthPageCard title="Invitation declined">
+      <AuthPageCard title={t("Invitation declined", "已拒绝邀请")}>
         <p className="o-auth-text">
-          You declined the invitation to join{" "}
-          <b>{invitationQuery.data.organizationName}</b>.
+          {t("You declined the invitation to join ", "你已拒绝加入 ")}
+          <b>{invitationQuery.data.organizationName}</b>
+          {t(".", " 的邀请。")}
         </p>
         <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
-          Go to dashboard
+          {t("Go to dashboard", "返回工作台")}
         </Link>
       </AuthPageCard>
     );
   }
 
   return (
-    <AuthPageCard title="Join organization">
+    <AuthPageCard title={t("Join organization", "加入组织")}>
       <p className="o-auth-text">
-        <b data-ph-mask>{invitationQuery.data.inviterEmail}</b> invited you to
-        join <b>{invitationQuery.data.organizationName}</b> on OpenSEO.
+        <b data-ph-mask>{invitationQuery.data.inviterEmail}</b>
+        {t(" invited you to join ", " 邀请你加入 OpenSEO 上的组织 ")}
+        <b>{invitationQuery.data.organizationName}</b>
+        {t(" on OpenSEO.", "。")}
       </p>
       {actionError ? <Note tone="bad">{actionError}</Note> : null}
       <div className="flex flex-col gap-2">
@@ -226,7 +251,9 @@ function InvitationCard({
           disabled={pendingAction !== null}
           onClick={() => void handleAccept()}
         >
-          {pendingAction === "accept" ? "Joining..." : "Accept invitation"}
+          {pendingAction === "accept"
+            ? t("Joining...", "正在加入…")
+            : t("Accept invitation", "接受邀请")}
         </Btn>
         <Btn
           variant="quiet"
@@ -236,7 +263,9 @@ function InvitationCard({
           disabled={pendingAction !== null}
           onClick={() => void handleDecline()}
         >
-          {pendingAction === "decline" ? "Declining..." : "Decline"}
+          {pendingAction === "decline"
+            ? t("Declining...", "正在拒绝…")
+            : t("Decline", "拒绝")}
         </Btn>
       </div>
     </AuthPageCard>

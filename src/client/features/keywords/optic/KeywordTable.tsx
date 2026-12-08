@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownIcon,
@@ -18,14 +19,6 @@ import {
 } from "@/client/components/optic";
 import { copyLines } from "@/client/components/optic";
 
-const SORT_LABEL: Record<SortField, string> = {
-  keyword: "Keyword",
-  searchVolume: "Volume",
-  keywordDifficulty: "Difficulty",
-  cpc: "CPC",
-  competition: "Competition",
-};
-
 export function KeywordTable({
   controller,
   pageRows,
@@ -35,6 +28,14 @@ export function KeywordTable({
   pageRows: KeywordResearchDisplayRow[];
   onResearch: (keyword: string) => void;
 }) {
+  const { t } = useLocale();
+  const sortLabels: Record<SortField, string> = {
+    keyword: t("Keyword", "关键词"),
+    searchVolume: t("Volume", "搜索量"),
+    keywordDifficulty: t("Difficulty", "难度"),
+    cpc: t("CPC", "每次点击费用"),
+    competition: t("Competition", "竞争度"),
+  };
   const {
     selectedRows,
     setSelectedRows,
@@ -96,13 +97,13 @@ export function KeywordTable({
       >
         {field === "keyword" ? (
           <>
-            {SORT_LABEL[field]}
+            {sortLabels[field]}
             <ArrowDownIcon aria-hidden />
           </>
         ) : (
           <>
             <ArrowDownIcon aria-hidden />
-            {SORT_LABEL[field]}
+            {sortLabels[field]}
           </>
         )}
       </button>
@@ -113,7 +114,7 @@ export function KeywordTable({
     <div
       className="o-tbl"
       role="table"
-      aria-label="Keyword ideas"
+      aria-label={t("Keyword ideas", "关键词建议")}
       aria-rowcount={pageRows.length + 1}
     >
       <div className="o-thead" role="row">
@@ -121,8 +122,8 @@ export function KeywordTable({
           <Checkbox
             label={
               allOnPage
-                ? "Clear selection on this page"
-                : "Select all keywords on this page"
+                ? t("Clear selection on this page", "清除本页选择")
+                : t("Select all keywords on this page", "选择本页全部关键词")
             }
             checked={allOnPage}
             indeterminate={selectedOnPage > 0 && !allOnPage}
@@ -158,10 +159,10 @@ export function KeywordTable({
           )}
         </span>
         <span role="columnheader" className="o-c-intent">
-          <span className="o-th o-static">Intent</span>
+          <span className="o-th o-static">{t("Intent", "搜索意图")}</span>
         </span>
         <span role="columnheader" className="o-c-act">
-          <span className="o-sr">Actions</span>
+          <span className="o-sr">{t("Actions", "操作")}</span>
         </span>
       </div>
       <div
@@ -239,6 +240,7 @@ function KeywordRow({
   onOpen: () => void;
   onResearch: () => void;
 }) {
+  const { t } = useLocale();
   const child = row.parentKeyword !== null;
   return (
     <div
@@ -277,7 +279,10 @@ function KeywordRow({
         >
           <span>{row.keyword}</span>
           {serpLoading ? (
-            <Spinner size="xs" label="Loading search results" />
+            <Spinner
+              size="xs"
+              label={t("Loading search results", "正在加载搜索结果")}
+            />
           ) : null}
         </span>
       </span>
@@ -317,7 +322,10 @@ function KeywordRow({
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
           aria-label={`Research ${row.keyword}`}
-          title="Research this keyword in a new tab"
+          title={t(
+            "Research this keyword in a new tab",
+            "在新标签页研究此关键词",
+          )}
           tabIndex={-1}
           onClick={(event) => {
             event.stopPropagation();
@@ -330,7 +338,7 @@ function KeywordRow({
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
           aria-label={`Copy ${row.keyword}`}
-          title="Copy keyword"
+          title={t("Copy keyword", "复制关键词")}
           tabIndex={-1}
           onClick={(event) => {
             event.stopPropagation();

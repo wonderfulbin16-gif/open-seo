@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CaretRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
@@ -114,6 +115,7 @@ function SourceCell({
   item: LinkDisplayRow;
   onToggle: ((domain: string) => void) | null;
 }) {
+  const { t } = useLocale();
   if (item.kind === "status") {
     return (
       <span className="bl-status" role="status">
@@ -169,10 +171,18 @@ function SourceCell({
           </span>
         ) : null}
       </span>
-      {row.isLost ? <span className="bl-flag bl-flag-bad">Lost</span> : null}
+      {row.isLost ? (
+        <span className="bl-flag bl-flag-bad">{t("Lost", "已丢失")}</span>
+      ) : null}
       {row.isBroken ? (
-        <span className="bl-flag" title="This link points to a broken page">
-          Broken
+        <span
+          className="bl-flag"
+          title={t(
+            "This link points to a broken page",
+            "此链接指向已失效的页面",
+          )}
+        >
+          {t("Broken", "已失效")}
         </span>
       ) : null}
     </span>
@@ -180,6 +190,7 @@ function SourceCell({
 }
 
 function AnchorCell({ row }: { row: BacklinksRow }) {
+  const { t } = useLocale();
   const type =
     row.itemType && row.itemType !== "anchor"
       ? row.itemType.charAt(0).toUpperCase() + row.itemType.slice(1)
@@ -192,7 +203,7 @@ function AnchorCell({ row }: { row: BacklinksRow }) {
           {row.anchor}
         </span>
       ) : (
-        <span className="o-nil">No anchor text</span>
+        <span className="o-nil">{t("No anchor text", "无锚文本")}</span>
       )}
       {row.linksCount != null && row.linksCount > 1 ? (
         <span
@@ -224,6 +235,7 @@ export function LinksTable({
   expansion: BacklinksDomainExpansion | null;
   onLookUp: (domain: string) => void;
 }) {
+  const { t } = useLocale();
   const displayRows = buildDisplayRows(rows, expansion);
   const toggle = expansion?.toggleDomain ?? null;
   const linkCell =
@@ -233,20 +245,20 @@ export function LinksTable({
   const columns: GridColumn<LinkDisplayRow>[] = [
     {
       id: "source",
-      header: "Linking page",
+      header: t("Linking page", "来源页面"),
       width: "minmax(160px, 2.4fr)",
       cell: (item) => <SourceCell item={item} onToggle={toggle} />,
     },
     {
       id: "anchor",
-      header: "Anchor text",
+      header: t("Anchor text", "锚文本"),
       width: "minmax(120px, 1.2fr)",
       hideBelow: 560,
       cell: linkCell((row) => <AnchorCell row={row} />),
     },
     {
       id: "target",
-      header: "Links to",
+      header: t("Links to", "链接目标"),
       width: "minmax(110px, 0.9fr)",
       hideBelow: 1000,
       cell: linkCell((row) =>
@@ -262,37 +274,43 @@ export function LinksTable({
     {
       id: "follow",
       header: "Follow",
-      help: "Follow links pass authority to the page. Nofollow, UGC and sponsored links ask search engines not to.",
+      help: t(
+        "Follow links pass authority to the page. Nofollow, UGC and sponsored links ask search engines not to.",
+        "Follow 链接会传递页面权威度。Nofollow、UGC 和 Sponsored 链接则要求搜索引擎不要传递。",
+      ),
       width: "96px",
       hideBelow: 640,
       cell: linkCell((row) => <FollowCell row={row} />),
     },
     {
       id: "domainRank",
-      header: "Domain authority",
+      header: t("Domain authority", "域名权威度"),
       help: `Authority of the linking site. ${AUTHORITY_HELP}`,
       width: "136px",
       align: "end",
       sortable: true,
       cell: linkCell((row) => (
-        <Authority value={row.domainFromRank} label="Domain authority" />
+        <Authority
+          value={row.domainFromRank}
+          label={t("Domain authority", "域名权威度")}
+        />
       )),
     },
     {
       id: "rank",
-      header: "Link authority",
+      header: t("Link authority", "链接权威度"),
       help: `Authority this one link carries, from the linking page's own authority and how many links it gives out. ${AUTHORITY_HELP}`,
       width: "124px",
       align: "end",
       sortable: true,
       hideBelow: 1200,
       cell: linkCell((row) => (
-        <Authority value={row.rank} label="Link authority" />
+        <Authority value={row.rank} label={t("Link authority", "链接权威度")} />
       )),
     },
     {
       id: "spamScore",
-      header: "Spam",
+      header: t("Spam", "垃圾链接"),
       help: `Spam score of the link, 0–100. ${SPAM_HELP}`,
       width: "72px",
       align: "end",
@@ -302,8 +320,11 @@ export function LinksTable({
     },
     {
       id: "firstSeen",
-      header: "First seen",
-      help: "When the crawler first found this link",
+      header: t("First seen", "首次发现"),
+      help: t(
+        "When the crawler first found this link",
+        "抓取程序首次发现此链接的时间",
+      ),
       width: "104px",
       align: "end",
       sortable: true,
@@ -323,7 +344,7 @@ export function LinksTable({
 
   return (
     <DataGrid
-      label="Links"
+      label={t("Links", "链接")}
       actionsWidth="72px"
       columns={columns}
       rows={displayRows}
@@ -347,14 +368,20 @@ export function LinksTable({
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
                 aria-label={`Look up links to ${bareDomain(item.row.domainFrom)}`}
-                title="Look up this site's backlinks in a new tab"
+                title={t(
+                  "Look up this site's backlinks in a new tab",
+                  "在新标签页查询此网站的外链",
+                )}
                 tabIndex={-1}
                 onClick={() => onLookUp(bareDomain(item.row.domainFrom))}
               >
                 <MagnifyingGlassIcon aria-hidden />
               </button>
             )}
-            <OpenLink url={item.row.urlFrom} label="Open the linking page" />
+            <OpenLink
+              url={item.row.urlFrom}
+              label={t("Open the linking page", "打开来源页面")}
+            />
           </>
         ) : null
       }

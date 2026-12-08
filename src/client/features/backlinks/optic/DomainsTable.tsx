@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
@@ -26,10 +27,11 @@ export function DomainsTable({
   onSort: (field: string) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const { t } = useLocale();
   const columns: GridColumn<ReferringDomainRow>[] = [
     {
       id: "domain",
-      header: "Domain",
+      header: t("Domain", "域名"),
       width: "minmax(140px, 2fr)",
       sortable: true,
       cell: (row) =>
@@ -46,7 +48,7 @@ export function DomainsTable({
     },
     {
       id: "backlinks",
-      header: "Backlinks",
+      header: t("Backlinks", "外链"),
       width: "108px",
       align: "end",
       sortable: true,
@@ -54,7 +56,7 @@ export function DomainsTable({
     },
     {
       id: "referringPages",
-      header: "Linking pages",
+      header: t("Linking pages", "来源页面"),
       width: "124px",
       align: "end",
       sortable: true,
@@ -63,17 +65,22 @@ export function DomainsTable({
     },
     {
       id: "rank",
-      header: "Domain authority",
+      header: t("Domain authority", "域名权威度"),
       help: `Authority of this site. ${AUTHORITY_HELP}`,
       width: "136px",
       align: "end",
       sortable: true,
       hideBelow: 480,
-      cell: (row) => <Authority value={row.rank} label="Domain authority" />,
+      cell: (row) => (
+        <Authority
+          value={row.rank}
+          label={t("Domain authority", "域名权威度")}
+        />
+      ),
     },
     {
       id: "spamScore",
-      header: "Spam",
+      header: t("Spam", "垃圾链接"),
       help: `Spam score of this site's links, 0–100. ${SPAM_HELP}`,
       width: "72px",
       align: "end",
@@ -83,8 +90,11 @@ export function DomainsTable({
     },
     {
       id: "firstSeen",
-      header: "First seen",
-      help: "When the crawler first found a link from this site",
+      header: t("First seen", "首次发现"),
+      help: t(
+        "When the crawler first found a link from this site",
+        "抓取程序首次发现来自此网站的链接的时间",
+      ),
       width: "104px",
       align: "end",
       sortable: true,
@@ -93,8 +103,11 @@ export function DomainsTable({
     },
     {
       id: "brokenBacklinks",
-      header: "Broken links",
-      help: "Links from this site that point to broken pages here",
+      header: t("Broken links", "失效链接"),
+      help: t(
+        "Links from this site that point to broken pages here",
+        "此网站指向当前网站失效页面的链接",
+      ),
       width: "116px",
       align: "end",
       sortable: true,
@@ -115,7 +128,7 @@ export function DomainsTable({
   return (
     <DataGrid
       actionsWidth="72px"
-      label="Referring domains"
+      label={t("Referring domains", "来源域名")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.domain ?? ""}
@@ -128,7 +141,10 @@ export function DomainsTable({
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
               aria-label={`Look up links to ${row.domain}`}
-              title="Look up this site's backlinks in a new tab"
+              title={t(
+                "Look up this site's backlinks in a new tab",
+                "在新标签页查询此网站的外链",
+              )}
               tabIndex={-1}
               onClick={() => onLookUp(row.domain ?? "")}
             >

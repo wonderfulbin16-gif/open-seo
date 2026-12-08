@@ -20,6 +20,7 @@ const projectNavItems = [
   {
     to: "/p/$projectId" as const,
     label: "Dashboard",
+    labelZh: "概览",
     icon: SquaresFourIcon,
     // Without exact matching, the index path is a prefix of every project
     // route and the Dashboard item would render active everywhere.
@@ -28,67 +29,80 @@ const projectNavItems = [
   {
     to: "/p/$projectId/keywords" as const,
     label: "Keyword Research",
+    labelZh: "关键词研究",
     icon: MagnifyingGlassIcon,
   },
   {
     to: "/p/$projectId/saved" as const,
     label: "Saved Keywords",
+    labelZh: "已收藏的关键词",
     icon: BookmarkSimpleIcon,
   },
   {
     to: "/p/$projectId/rank-tracking" as const,
     label: "Rank Tracking",
+    labelZh: "排名跟踪",
     icon: TrendUpIcon,
   },
   {
     to: "/p/$projectId/local-seo" as const,
     label: "Local SEO",
+    labelZh: "本地 SEO",
     icon: MapPinIcon,
   },
   {
     to: "/p/$projectId/search-performance" as const,
     label: "GSC Insights",
+    labelZh: "Search Console 数据",
     icon: GoogleGlyphMuted,
   },
   {
     to: "/p/$projectId/domain" as const,
     label: "Domain Overview",
+    labelZh: "域名概览",
     icon: GlobeIcon,
   },
   {
     to: "/p/$projectId/backlinks" as const,
     label: "Backlinks",
+    labelZh: "反向链接",
     icon: LinkIcon,
   },
   {
     to: "/p/$projectId/audit" as const,
     label: "Site Audit",
+    labelZh: "网站审计",
     icon: ClipboardTextIcon,
   },
   {
     to: "/p/$projectId/ai-visibility" as const,
     label: "Prompt Tracking",
+    labelZh: "提示词跟踪",
     icon: ChartLineIcon,
     activeOptions: { exact: true, includeSearch: false },
   },
   {
     to: "/p/$projectId/ai-visibility/research" as const,
     label: "Prompt Research",
+    labelZh: "提示词研究",
     icon: MagnifyingGlassIcon,
   },
   {
     to: "/p/$projectId/prompt-explorer" as const,
     label: "Prompt Explorer",
+    labelZh: "提示词探索",
     icon: ChatCenteredIcon,
   },
   {
     to: "/p/$projectId/reports" as const,
     label: "Reports",
+    labelZh: "报告",
     icon: FileTextIcon,
   },
   {
     to: "/p/$projectId/context" as const,
     label: "Context",
+    labelZh: "背景资料",
     icon: BrainIcon,
   },
 ] as const;
@@ -98,6 +112,7 @@ const projectNavItems = [
 const aiNavItem = linkOptions({
   to: "/ai" as const,
   label: "Agent setup",
+  labelZh: "智能体设置",
   icon: TerminalWindowIcon,
 });
 
@@ -105,6 +120,7 @@ const aiNavItem = linkOptions({
 // the "AI Tools" group below.
 export const connectNavGroup = {
   label: "AI Tools",
+  labelZh: "AI 工具",
   items: [aiNavItem],
 };
 
@@ -128,10 +144,12 @@ export function getProjectNavGroups(projectId: string) {
   return [
     {
       label: "Overview",
+      labelZh: "概览",
       items: [byPath("/p/$projectId")],
     },
     {
       label: "Research",
+      labelZh: "研究工具",
       items: [
         byPath("/p/$projectId/keywords"),
         byPath("/p/$projectId/domain"),
@@ -140,6 +158,7 @@ export function getProjectNavGroups(projectId: string) {
     },
     {
       label: "AI Visibility",
+      labelZh: "AI 可见度",
       items: [
         byPath("/p/$projectId/ai-visibility/research"),
         byPath("/p/$projectId/prompt-explorer"),
@@ -148,6 +167,7 @@ export function getProjectNavGroups(projectId: string) {
     },
     {
       label: "My Site",
+      labelZh: "我的网站",
       items: [
         byPath("/p/$projectId/search-performance"),
         byPath("/p/$projectId/rank-tracking"),
@@ -158,6 +178,7 @@ export function getProjectNavGroups(projectId: string) {
     },
     {
       label: "AI Tools",
+      labelZh: "AI 工具",
       items: [
         byPath("/p/$projectId/reports"),
         byPath("/p/$projectId/context"),

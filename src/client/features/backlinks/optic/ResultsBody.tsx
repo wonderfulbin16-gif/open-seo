@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import {
   WarningIcon,
@@ -59,11 +60,12 @@ export function ResultsBody({
   onClearFilters: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   if (status.budgetError) {
     return (
       <Message
         tone="warn"
-        title="Too many filters for one request"
+        title={t("Too many filters for one request", "单次请求的筛选条件过多")}
         text={status.budgetError}
         actions={
           <button
@@ -71,7 +73,7 @@ export function ResultsBody({
             className="o-btn o-btn-secondary o-sm"
             onClick={openFilters}
           >
-            Edit filters
+            {t("Edit filters", "编辑筛选")}
           </button>
         }
       />
@@ -93,7 +95,7 @@ export function ResultsBody({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("Try again", "重试")}
     </button>
   ) : null;
 
@@ -103,7 +105,7 @@ export function ResultsBody({
         tone={outOfCredits ? "warn" : "bad"}
         title={
           outOfCredits
-            ? "You're out of credits"
+            ? t("You're out of credits", "积分不足")
             : `Couldn't load the ${noun.many}`
         }
         text={status.errorMessage}
@@ -124,14 +126,14 @@ export function ResultsBody({
               className="o-btn o-btn-secondary o-sm"
               onClick={openFilters}
             >
-              Edit filters
+              {t("Edit filters", "编辑筛选")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm"
               onClick={onClearFilters}
             >
-              Clear all filters
+              {t("Clear all filters", "清除所有筛选")}
             </button>
           </>
         }
@@ -147,7 +149,7 @@ export function ResultsBody({
             className="o-btn o-btn-secondary o-sm"
             onClick={onShowSpam}
           >
-            Show likely spam
+            {t("Show likely spam", "显示疑似垃圾链接")}
           </button>
         }
       />
@@ -235,6 +237,7 @@ export function ResultsFooter({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const { t } = useLocale();
   const { page, pageSize, totalCount, hasMore } = pagination;
   const start = (page - 1) * pageSize + 1;
   const end = start + shown - 1;
@@ -250,7 +253,9 @@ export function ResultsFooter({
   return (
     <footer className="o-res-foot">
       <span className="bl-foot-count o-tnum">
-        {refreshing ? <Spinner size="xs" label="Updating" /> : null}
+        {refreshing ? (
+          <Spinner size="xs" label={t("Updating", "正在更新")} />
+        ) : null}
         {shown === 0
           ? totalCount != null
             ? `${fmtInt(totalCount)} ${plural(totalCount, noun)}`
@@ -264,10 +269,10 @@ export function ResultsFooter({
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows", "行数")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page", "每页行数")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={BACKLINKS_PAGE_SIZES.map((size) => ({

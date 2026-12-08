@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Fragment, useRef, useState, type KeyboardEvent } from "react";
 import {
   WarningIcon,
@@ -56,11 +57,16 @@ export function IssuesView({
   current: string | undefined;
   onCurrentChange: (next: string | undefined) => void;
 }) {
+  const { t } = useLocale();
   const byPage = current?.startsWith(PAGE_PREFIX) ?? false;
 
   if (groups.length === 0) {
     return (
-      <SectionMessage icon={CheckCircleIcon} title="No issues found" divider />
+      <SectionMessage
+        icon={CheckCircleIcon}
+        title={t("No issues found", "未发现问题")}
+        divider
+      />
     );
   }
 
@@ -145,6 +151,7 @@ function GroupByMenu({
   value: Grouping;
   onChange: (value: Grouping) => void;
 }) {
+  const { t } = useLocale();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -152,7 +159,7 @@ function GroupByMenu({
           <button type="button" className="o-btn o-btn-quiet o-sm o-groupby" />
         }
       >
-        <span className="o-groupby-k">Group by</span>
+        <span className="o-groupby-k">{t("Group by", "分组依据")}</span>
         {GROUPINGS.find((option) => option.value === value)?.label}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
@@ -184,8 +191,9 @@ function PageCount({
   auditRef: AuditRef;
   issueCount: number;
 }) {
+  const { t } = useLocale();
   const { pages } = usePagesWithIssues(auditRef, issueCount);
-  if (!pages) return <span className="o-list-count">Pages</span>;
+  if (!pages) return <span className="o-list-count">{t("Pages", "页面")}</span>;
   return (
     <span className="o-list-count o-tnum">
       {fmtInt(pages.length)} {pages.length === 1 ? "page" : "pages"} with issues
@@ -232,6 +240,7 @@ function IssueTypeList({
   pageCount: number;
   onSelect: (issueType: string) => void;
 }) {
+  const { t } = useLocale();
   const keys = useRowKeys();
   const sections = SEVERITIES.map((severity) => ({
     severity,
@@ -243,7 +252,7 @@ function IssueTypeList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Issue types"
+      aria-label={t("Issue types", "问题类型")}
       onKeyDown={keys.onKeyDown}
     >
       {sections.map((section) => (
@@ -302,6 +311,7 @@ function PageList({
   currentUrl: string | null;
   onSelect: (url: string) => void;
 }) {
+  const { t } = useLocale();
   const keys = useRowKeys();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   const [shown, setShown] = useState(LIST_STEP);
@@ -310,7 +320,7 @@ function PageList({
     return (
       <SectionMessage
         icon={TreeStructureIcon}
-        title="Too many issues to group here"
+        title={t("Too many issues to group here", "问题数量过多，无法在此分组")}
         compact
       >
         This audit found {fmtInt(issueCount)} issues. Export them to group by
@@ -323,7 +333,7 @@ function PageList({
       <SectionMessage
         icon={WarningIcon}
         tone="bad"
-        title="Couldn't group the issues"
+        title={t("Couldn't group the issues", "无法对问题分组")}
         compact
         actions={
           <button
@@ -332,7 +342,7 @@ function PageList({
             onClick={() => void query.refetch()}
           >
             <ArrowClockwiseIcon aria-hidden />
-            Try again
+            {t("Try again", "重试")}
           </button>
         }
       >
@@ -344,7 +354,9 @@ function PageList({
     return (
       <div className="o-load-line" role="status">
         <Spinner />
-        <span>Grouping {fmtInt(issueCount)} issues by page</span>
+        <span>
+          {t("Grouping", "分组")} {fmtInt(issueCount)} issues by page
+        </span>
       </div>
     );
   }
@@ -355,7 +367,7 @@ function PageList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Pages with issues"
+      aria-label={t("Pages with issues", "存在问题的页面")}
       onKeyDown={keys.onKeyDown}
     >
       {pages.slice(0, shown).map((page) => (
@@ -385,7 +397,8 @@ function PageList({
             className="o-btn o-btn-quiet o-sm"
             onClick={() => setShown((count) => count + LIST_STEP)}
           >
-            Show {fmtInt(Math.min(LIST_STEP, pages.length - shown))} more of{" "}
+            {t("Show", "显示")}{" "}
+            {fmtInt(Math.min(LIST_STEP, pages.length - shown))} more of{" "}
             {fmtInt(pages.length - shown)}
           </button>
         </div>

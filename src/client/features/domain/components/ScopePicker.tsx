@@ -1,3 +1,5 @@
+import { useLocale } from "@/client/lib/locale";
+import { researchScopeCopy } from "./researchScopeCopy";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import {
   CaretDownIcon,
@@ -9,16 +11,9 @@ import {
 import { SelectContent, SelectItem } from "@/client/components/ui/select";
 import {
   RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
   RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
-
-const ITEMS = RESEARCH_SCOPES.map((scope) => ({
-  value: scope,
-  label: RESEARCH_SCOPE_LABELS[scope],
-}));
 
 /** One icon per scope, from the widest (every subdomain) to one page. */
 export const SCOPE_ICONS: Record<ResearchScope, typeof GlobeIcon> = {
@@ -39,10 +34,16 @@ export function ScopePicker({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const { locale, t } = useLocale();
+  const selected = researchScopeCopy(value, locale);
+  const items = RESEARCH_SCOPES.map((scope) => ({
+    value: scope,
+    label: researchScopeCopy(scope, locale).label,
+  }));
   const Icon = SCOPE_ICONS[value];
   return (
     <SelectPrimitive.Root
-      items={ITEMS}
+      items={items}
       value={value}
       onValueChange={(scope) => {
         if (scope != null) onChange(scope);
@@ -50,11 +51,11 @@ export function ScopePicker({
     >
       <SelectPrimitive.Trigger
         className="o-btn o-btn-quiet o-dom-scope"
-        aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
-        title={RESEARCH_SCOPE_DESCRIPTIONS[value]}
+        aria-label={t(`Scope: ${selected.label}`, `范围：${selected.label}`)}
+        title={selected.description}
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {selected.label}
         <CaretDownIcon aria-hidden />
       </SelectPrimitive.Trigger>
       <SelectContent
@@ -65,12 +66,13 @@ export function ScopePicker({
       >
         {RESEARCH_SCOPES.map((scope) => {
           const ItemIcon = SCOPE_ICONS[scope];
+          const copy = researchScopeCopy(scope, locale);
           return (
             <SelectItem key={scope} value={scope}>
               <ItemIcon aria-hidden />
               <span className="o-dom-scope-text">
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
-                <small>{RESEARCH_SCOPE_DESCRIPTIONS[scope]}</small>
+                <b>{copy.label}</b>
+                <small>{copy.description}</small>
                 <code>{RESEARCH_SCOPE_EXAMPLES[scope]}</code>
               </span>
             </SelectItem>

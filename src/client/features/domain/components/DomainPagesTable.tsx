@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { DataGrid, fmtInt, type GridColumn } from "@/client/components/optic";
 import type {
@@ -30,10 +31,11 @@ export function DomainPagesTable({
   onSort,
   rowActions,
 }: Props) {
+  const { t } = useLocale();
   const columns: GridColumn<PageRow>[] = [
     {
       id: "page",
-      header: "Page",
+      header: t("Page", "页面"),
       // The path stops growing, so wide screens leave no gap before Traffic.
       width: "minmax(140px, 640px)",
       cell: (row) => (
@@ -46,11 +48,14 @@ export function DomainPagesTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic", "流量"),
       width: "88px",
       align: "end",
       sortable: true,
-      help: "Estimated organic visits a month to this page",
+      help: t(
+        "Estimated organic visits a month to this page",
+        "此页面每月估计的自然搜索访问量",
+      ),
       cell: (row) =>
         row.organicTraffic == null ? (
           <span className="o-nil">–</span>
@@ -62,10 +67,13 @@ export function DomainPagesTable({
       ? [
           {
             id: "share",
-            header: "Share",
+            header: t("Share", "占比"),
             width: "80px",
             align: "end" as const,
-            help: "The page's share of the site's estimated organic traffic",
+            help: t(
+              "The page's share of the site's estimated organic traffic",
+              "该页面占网站估计自然搜索流量的比例",
+            ),
             hideBelow: 520,
             cell: (row: PageRow) => (
               <span className="o-dom-pct">
@@ -77,7 +85,7 @@ export function DomainPagesTable({
       : []),
     {
       id: "keywords",
-      header: "Keywords",
+      header: t("Keywords", "关键词"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -92,7 +100,7 @@ export function DomainPagesTable({
 
   return (
     <DataGrid
-      label="Top pages"
+      label={t("Top pages", "热门页面")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.page}

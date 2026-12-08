@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRightIcon,
@@ -85,6 +86,7 @@ export function StartPanels({
   onRemoveHistory: (timestamp: number) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const { t } = useLocale();
   const looked = new Set(history.map((item) => item.domain));
   const sites = useSuggestedSites(projectId).filter(
     (site) => !looked.has(site.domain),
@@ -106,7 +108,9 @@ export function StartPanels({
             ) : (
               <MagnifyingGlassIcon aria-hidden />
             )}
-            {hasHistory ? "Recent searches" : "What a lookup shows"}
+            {hasHistory
+              ? t("Recent searches", "最近搜索")
+              : t("What a lookup shows", "查询内容")}
           </h2>
         </div>
         {hasHistory ? (
@@ -173,7 +177,7 @@ export function StartPanels({
               id="dom-suggested-title"
             >
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("Your site and competitors", "你的网站和竞争对手")}
             </h2>
           </div>
           <ul className="o-tiles">

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -55,6 +56,7 @@ export function StartPanels({
   controller: KeywordResearchControllerState;
   projectId: string;
 }) {
+  const { t } = useLocale();
   const suggestionsQuery = useQuery(keywordSuggestionsQueryOptions(projectId));
   const searched = new Set(
     controller.history.map((item) => item.keyword.trim().toLowerCase()),
@@ -85,7 +87,9 @@ export function StartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "Try a search" : "Recent searches"}
+            {firstVisit
+              ? t("Try a search", "试着搜索")
+              : t("Recent searches", "最近搜索")}
           </h2>
         </div>
         {firstVisit ? (
@@ -162,17 +166,17 @@ export function StartPanels({
               id="suggested-title"
             >
               <LightbulbIcon className="size-4 text-(--o-ink-3)" aria-hidden />
-              Suggested for your site
+              {t("Suggested for your site", "为你的网站推荐")}
             </h2>
           </div>
           {suggestionsQuery.isPending ? (
             <div className="o-serp-wait">
               <Spinner />
-              <p>Loading suggestions</p>
+              <p>{t("Loading suggestions", "正在加载建议")}</p>
             </div>
           ) : suggestionsQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load suggestions</h3>
+              <h3>{t("Couldn't load suggestions", "无法加载建议")}</h3>
               <p>
                 {getStandardErrorMessage(
                   suggestionsQuery.error,
@@ -186,7 +190,7 @@ export function StartPanels({
                   onClick={() => void suggestionsQuery.refetch()}
                   disabled={suggestionsQuery.isFetching}
                 >
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               </div>
             </div>
@@ -231,6 +235,7 @@ export function StartPanels({
 }
 
 function GenerateSuggestions({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const generate = useMutation({
     mutationFn: () => generateKeywordSuggestions({ data: { projectId } }),
@@ -249,17 +254,26 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
       <span className="o-ic">
         <SparkleIcon aria-hidden />
       </span>
-      <h3>Get suggestions from your website</h3>
+      <h3>{t("Get suggestions from your website", "根据你的网站生成建议")}</h3>
       <p>
         {isHostedClientAuthMode()
-          ? "We read your site and suggest topics to research. Uses a small amount of credits."
-          : "We read your site and suggest topics to research."}
+          ? t(
+              "We read your site and suggest topics to research. Uses a small amount of credits.",
+              "根据你的网站内容推荐研究主题，会消耗少量积分。",
+            )
+          : t(
+              "We read your site and suggest topics to research.",
+              "根据你的网站内容推荐研究主题。",
+            )}
       </p>
       {generate.isError ? (
         <p className="mt-2 text-(--o-bad)" role="alert">
           {outOfCredits
-            ? "You're out of credits."
-            : "We couldn't generate suggestions. Check that your website loads, then try again."}
+            ? t("You're out of credits.", "积分不足。")
+            : t(
+                "We couldn't generate suggestions. Check that your website loads, then try again.",
+                "未能生成建议。请确认网站可以打开后再试。",
+              )}
         </p>
       ) : null}
       <div className="o-actions">
@@ -273,7 +287,7 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
             onClick={() => generate.mutate()}
           >
             {generate.isPending ? <Spinner size="xs" /> : null}
-            Generate suggestions
+            {t("Generate suggestions", "生成建议")}
           </button>
         )}
       </div>

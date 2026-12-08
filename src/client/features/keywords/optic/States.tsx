@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   WarningIcon,
   GlobeIcon,
@@ -16,6 +17,7 @@ const GHOST_WIDTHS = [62, 48, 70, 40, 56, 66, 44, 58, 50, 64];
  * what is being fetched and roughly how long it takes.
  */
 export function LoadingPanels({ keyword }: { keyword: string }) {
+  const { t } = useLocale();
   return (
     <>
       <section className="o-panel o-overview o-thick o-cast" aria-hidden>
@@ -89,7 +91,7 @@ export function LoadingPanels({ keyword }: { keyword: string }) {
       </section>
       <section className="o-panel o-results o-thick o-cast" aria-busy>
         <header className="o-res-head">
-          <h2 className="o-panel-title">Keyword ideas</h2>
+          <h2 className="o-panel-title">{t("Keyword ideas", "关键词建议")}</h2>
         </header>
         <p className="o-sr o-load-sr" role="status">
           Finding keyword ideas for “{keyword}”
@@ -150,6 +152,7 @@ export function ResearchError({
   /** Results are still on screen: a strip, not a panel. */
   inline: boolean;
 }) {
+  const { t } = useLocale();
   const code = getErrorCode(controller.researchMutationError);
   const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const canRetry = !outOfCredits && code !== "UNKNOWN_LOCATION";
@@ -165,7 +168,7 @@ export function ResearchError({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("Try again", "重试")}
     </button>
   ) : null;
 
@@ -193,8 +196,8 @@ export function ResearchError({
         </span>
         <h3>
           {outOfCredits
-            ? "You're out of credits"
-            : "This search didn't go through"}
+            ? t("You're out of credits", "积分不足")
+            : t("This search didn't go through", "搜索未成功")}
         </h3>
         <p>{message}</p>
         <div className="o-actions">
@@ -210,6 +213,7 @@ export function NoResults({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   const { lastSearchKeyword, lastSearchLocationCode } = controller;
   return (
     <section className="o-panel o-thick o-cast">
@@ -217,7 +221,12 @@ export function NoResults({
         <span className="o-ic">
           <GlobeIcon aria-hidden />
         </span>
-        <h3>Not enough keyword data for this search yet</h3>
+        <h3>
+          {t(
+            "Not enough keyword data for this search yet",
+            "此搜索暂无充分的关键词数据",
+          )}
+        </h3>
         <p>
           We couldn't find keyword ideas for “{lastSearchKeyword}” in{" "}
           {LOCATIONS[lastSearchLocationCode] || "this location"}. Try a broader

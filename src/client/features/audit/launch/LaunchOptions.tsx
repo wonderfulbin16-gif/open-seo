@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useStore } from "@tanstack/react-form";
@@ -32,6 +33,7 @@ type LaunchForm = Controller["launchForm"];
 const PAGE_PRESETS = [10, 50, 100, 500, 1000, 5000];
 
 export function PagesPicker({ controller }: { controller: Controller }) {
+  const { t } = useLocale();
   const { launchForm, maxPagesLimit, commitMaxPagesInput } = controller;
   const inputId = useId();
   const value = useStore(
@@ -69,7 +71,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
         className="o-pop o-area-audit-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Pages to crawl</b>
+          <b>{t("Pages to crawl", "待抓取页数")}</b>
           <span>
             {fmtInt(MIN_PAGES)} to {fmtInt(maxPagesLimit)}
           </span>
@@ -80,7 +82,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
               id={inputId}
               type="text"
               inputMode="numeric"
-              aria-label="Max pages"
+              aria-label={t("Max pages", "最大页数")}
               value={value}
               onChange={(event) => {
                 const next = event.target.value;
@@ -100,7 +102,11 @@ export function PagesPicker({ controller }: { controller: Controller }) {
             />
             <span className="o-unit">pages</span>
           </label>
-          <div className="o-presets" role="group" aria-label="Common sizes">
+          <div
+            className="o-presets"
+            role="group"
+            aria-label={t("Common sizes", "常用页数")}
+          >
             {presets.map((preset) => (
               <button
                 key={preset}
@@ -118,7 +124,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
           {maxPagesLimit < PAID_MAX_AUDIT_PAGES ? (
             <p className="o-pop-hint">
               <Link to={SUBSCRIBE_ROUTE} search={{ upgrade: true }}>
-                Upgrade
+                {t("Upgrade", "升级")}
               </Link>{" "}
               to crawl up to {fmtInt(PAID_MAX_AUDIT_PAGES)}.
             </p>
@@ -131,6 +137,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
 
 /** Lighthouse, rendering and skipped paths. Most audits use none of them. */
 export function LaunchOptions({ controller }: { controller: Controller }) {
+  const { t } = useLocale();
   const { launchForm, canRenderJavaScript } = controller;
   const lighthouseId = useId();
   const renderId = useId();
@@ -152,13 +159,13 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
             aria-label={
               changedCount > 0
                 ? `Audit options, ${changedCount} on`
-                : "Audit options"
+                : t("Audit options", "审计选项")
             }
           />
         }
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-lbl">Options</span>
+        <span className="o-lbl">{t("Options", "选项")}</span>
         {changedCount > 0 ? (
           <span className="o-badge">{changedCount}</span>
         ) : null}
@@ -169,13 +176,13 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
         className="o-pop o-area-audit-pop o-options-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Audit options</b>
+          <b>{t("Audit options", "审计选项")}</b>
         </div>
         <launchForm.Field name="runLighthouse">
           {(field) => (
             <ToggleRow
               id={lighthouseId}
-              label="Lighthouse checks"
+              label={t("Lighthouse checks", "Lighthouse 检查")}
               help="Speed, accessibility and SEO scores for up to 10 pages, one of each page type, on mobile and desktop."
               checked={field.state.value}
               onChange={(checked) => field.handleChange(checked)}
@@ -186,7 +193,7 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
           {(field) => (
             <ToggleRow
               id={renderId}
-              label="Render JavaScript"
+              label={t("Render JavaScript", "渲染 JavaScript")}
               help={
                 <RenderHelp
                   canRender={canRenderJavaScript}
@@ -216,6 +223,7 @@ function RenderHelp({
   form: LaunchForm;
   maxPagesLimit: number;
 }) {
+  const { t } = useLocale();
   const { renderJavaScript, maxPagesInput } = useStore(
     form.store,
     (state) => state.values,
@@ -238,7 +246,7 @@ function RenderHelp({
           target="_blank"
           rel="noreferrer"
         >
-          Setup guide
+          {t("Setup guide", "设置指南")}
         </a>
       </>
     );
@@ -255,6 +263,7 @@ function RenderHelp({
 }
 
 function ExcludePaths({ form }: { form: LaunchForm }) {
+  const { t } = useLocale();
   const id = useId();
   return (
     <form.Field name="excludePathsInput">
@@ -263,7 +272,7 @@ function ExcludePaths({ form }: { form: LaunchForm }) {
         return (
           <div className="o-exclude">
             <label className="o-pop-label" htmlFor={id}>
-              Skip these paths
+              {t("Skip these paths", "跳过这些路径")}
             </label>
             <textarea
               id={id}
@@ -283,9 +292,9 @@ function ExcludePaths({ form }: { form: LaunchForm }) {
               </p>
             ) : null}
             <p className="o-pop-hint" id={`${id}-hint`}>
-              One per line. <code>/blog/</code> skips everything under /blog/,
-              and <code>*</code> matches anything. Skipped pages don't count
-              toward the page limit.
+              {t("One per line.", "每行一个。")} <code>/blog/</code> skips
+              everything under /blog/, and <code>*</code> matches anything.
+              Skipped pages don't count toward the page limit.
             </p>
           </div>
         );

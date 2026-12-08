@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { pageHead } from "@/client/lib/pageHead";
+import { useLocale } from "@/client/lib/locale";
 import {
   NavSeg,
   navLinkActive,
@@ -19,22 +20,23 @@ function SettingsLayout() {
   // Access / no-auth self-host has no memberships — the organization tab
   // would 404.
   const hasOrganization = usesBetterAuthClient();
+  const { t } = useLocale();
 
   return (
     <WorkspacePage
-      title="Settings"
+      title={t("Settings", "设置")}
       nav={
         hasOrganization ? (
-          <NavSeg label="Settings sections">
+          <NavSeg label={t("Settings sections", "设置分类")}>
             <Link
               to="/settings"
               activeOptions={{ exact: true }}
               activeProps={navLinkActive}
             >
-              Personal
+              {t("Personal", "个人")}
             </Link>
             <Link to="/settings/organization" activeProps={navLinkActive}>
-              Organization
+              {t("Organization", "团队")}
             </Link>
           </NavSeg>
         ) : null

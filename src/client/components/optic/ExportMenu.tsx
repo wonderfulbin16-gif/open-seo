@@ -15,15 +15,25 @@ import {
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
 
+import { useLocale } from "@/client/lib/locale";
+
 type Format = "csv" | "excel" | "sheets";
 
 const FORMATS: Record<
   Format,
-  { label: string; icon: typeof DownloadSimpleIcon }
+  { label: string; zhLabel: string; icon: typeof DownloadSimpleIcon }
 > = {
-  csv: { label: "Download CSV", icon: DownloadSimpleIcon },
-  excel: { label: "Download for Excel", icon: FileXlsIcon },
-  sheets: { label: "Open in Google Sheets", icon: TableIcon },
+  csv: { label: "Download CSV", zhLabel: "下载 CSV", icon: DownloadSimpleIcon },
+  excel: {
+    label: "Download for Excel",
+    zhLabel: "下载 Excel 文件",
+    icon: FileXlsIcon,
+  },
+  sheets: {
+    label: "Open in Google Sheets",
+    zhLabel: "在 Google 表格中打开",
+    icon: TableIcon,
+  },
 };
 
 /**
@@ -36,7 +46,7 @@ export function ExportMenu({
   onExport,
   formats = ["csv", "excel", "sheets"],
   onCopy,
-  copyLabel = "Copy",
+  copyLabel,
   trigger = "button",
   disabled = false,
 }: {
@@ -49,6 +59,7 @@ export function ExportMenu({
   trigger?: "button" | "dock" | "icon";
   disabled?: boolean;
 }) {
+  const { t } = useLocale();
   const triggerEl =
     trigger === "button" ? (
       <button type="button" className="o-btn o-btn-secondary o-sm" />
@@ -67,7 +78,7 @@ export function ExportMenu({
         <DownloadSimpleIcon aria-hidden />
         {trigger === "icon" ? null : (
           <span className={trigger === "dock" ? "o-t" : "o-export-label"}>
-            Export
+            {t("Export", "导出")}
           </span>
         )}
         {trigger === "button" ? <CaretDownIcon aria-hidden /> : null}
@@ -85,7 +96,7 @@ export function ExportMenu({
             return (
               <DropdownMenuItem key={format} onClick={() => onExport(format)}>
                 <Icon aria-hidden />
-                {FORMATS[format].label}
+                {t(FORMATS[format].label, FORMATS[format].zhLabel)}
               </DropdownMenuItem>
             );
           })}
@@ -94,7 +105,7 @@ export function ExportMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onCopy}>
                 <CopyIcon aria-hidden />
-                {copyLabel}
+                {copyLabel ?? t("Copy", "复制")}
               </DropdownMenuItem>
             </>
           ) : null}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
 import {
@@ -27,6 +28,7 @@ type Props = {
 
 /** Keyword ideas: filters, the table, and its pages. */
 export function ResultsPanel({ controller, onResearch }: Props) {
+  const { t } = useLocale();
   const { filteredRows, rows, activeFilterCount } = controller;
   const pagination = useKeywordResearchPagination(filteredRows);
   const filtered = activeFilterCount > 0;
@@ -38,7 +40,7 @@ export function ResultsPanel({ controller, onResearch }: Props) {
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="res-title">
-          Keyword ideas
+          {t("Keyword ideas", "关键词建议")}
           <span className="o-count">
             {filtered
               ? `${fmtInt(filteredRows.length)} of ${fmtInt(rows.length)}`
@@ -67,10 +69,10 @@ export function ResultsPanel({ controller, onResearch }: Props) {
             <div className="o-right">
               {filteredRows.length > KEYWORD_RESEARCH_PAGE_SIZES[0] ? (
                 <>
-                  <span>Rows</span>
+                  <span>{t("Rows", "行数")}</span>
                   <Seg
                     size="sm"
-                    label="Rows per page"
+                    label={t("Rows per page", "每页行数")}
                     value={pagination.pageSize}
                     onChange={(size) => pagination.setPageSize(size)}
                     options={KEYWORD_RESEARCH_PAGE_SIZES.map((size) => ({
@@ -117,6 +119,7 @@ function NoMatches({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   const values = useFilterValues(controller);
   const best = useMemo(
     () => bestFilterToRemove(controller.rows, values),
@@ -127,11 +130,14 @@ function NoMatches({
       <span className="o-ic">
         <MagnifyingGlassMinusIcon aria-hidden />
       </span>
-      <h3>No keywords match these filters</h3>
+      <h3>{t("No keywords match these filters", "没有关键词符合筛选条件")}</h3>
       <p>
         {best
           ? `Removing “${best.label}” brings back ${fmtInt(best.gain)} ${best.gain === 1 ? "keyword" : "keywords"}.`
-          : "Try a wider range, or fewer words to include."}
+          : t(
+              "Try a wider range, or fewer words to include.",
+              "请尝试扩大范围或减少包含词。",
+            )}
       </p>
       <div className="o-actions">
         {best ? (
@@ -140,7 +146,7 @@ function NoMatches({
             className="o-btn o-btn-secondary o-sm"
             onClick={() => clearGroup(controller, best.group)}
           >
-            Remove {best.label}
+            {t("Remove", "移除")} {best.label}
           </button>
         ) : null}
         <button
@@ -148,7 +154,7 @@ function NoMatches({
           className="o-btn o-btn-quiet o-sm"
           onClick={controller.resetFilters}
         >
-          Clear all filters
+          {t("Clear all filters", "清除所有筛选")}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Fragment, useMemo, type ReactNode } from "react";
 import { cssVars, fmtInt } from "@/client/components/optic";
 import type {
@@ -78,6 +79,7 @@ export function Overview({
   data: AuditResultsData;
   groups: IssueGroup[];
 }) {
+  const { t } = useLocale();
   const { audit } = data;
   const counts = severityCounts(groups);
   const lighthouse = useLighthouseAverages(data.lighthouse);
@@ -96,7 +98,7 @@ export function Overview({
     audit.config.renderJavaScript ? "JavaScript rendered" : null,
     lighthouse.checks > 0 ? (
       <span key="lh">
-        Lighthouse scores average{" "}
+        {t("Lighthouse scores average", "Lighthouse 平均分")}{" "}
         {fmtInt(lighthouse.checks - lighthouse.failed)} checks
         {lighthouse.failed > 0 ? (
           <span className="o-bad-text">
@@ -108,7 +110,7 @@ export function Overview({
     ) : null,
     excludePaths.length > 0 ? (
       <span key="skip">
-        Skipped{" "}
+        {t("Skipped", "已跳过")}{" "}
         {excludePaths.map((path, index) => (
           <Fragment key={path}>
             {index > 0 ? ", " : null}
@@ -125,7 +127,7 @@ export function Overview({
       <div className="o-ov-row">
         <dl className="o-metrics">
           <div className="o-metric">
-            <dt>Issues</dt>
+            <dt>{t("Issues", "问题")}</dt>
             <dd>
               <span className="o-v">{fmtInt(data.issueCount)}</span>
               <span className="o-u">
@@ -135,7 +137,7 @@ export function Overview({
             </dd>
           </div>
           <div className="o-metric">
-            <dt>Average response</dt>
+            <dt>{t("Average response", "平均响应")}</dt>
             <dd>
               <span className="o-v">
                 {data.pageCount > 0 ? fmtMs(data.averageResponseMs) : "–"}
@@ -144,10 +146,13 @@ export function Overview({
           </div>
           {lighthouse.checks > 0 ? (
             <>
-              <ScoreMetric label="Performance" score={lighthouse.performance} />
+              <ScoreMetric
+                label={t("Performance", "性能")}
+                score={lighthouse.performance}
+              />
               <ScoreMetric label="SEO" score={lighthouse.seo} />
               <ScoreMetric
-                label="Accessibility"
+                label={t("Accessibility", "无障碍")}
                 score={lighthouse.accessibility}
               />
             </>

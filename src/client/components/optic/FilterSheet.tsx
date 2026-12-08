@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { useLocale } from "@/client/lib/locale";
 import {
   Popover,
   PopoverContent,
@@ -32,6 +33,7 @@ export function FilterSheet({
   className?: string;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
       <PopoverTrigger
@@ -45,7 +47,7 @@ export function FilterSheet({
         }
       >
         <FunnelSimpleIcon aria-hidden />
-        {active > 0 ? "Edit filters" : "Filter"}
+        {active > 0 ? t("Edit filters", "编辑筛选条件") : t("Filter", "筛选")}
         {active === 0 ? <span className="o-kbd">F</span> : null}
       </PopoverTrigger>
       <PopoverContent
@@ -74,16 +76,27 @@ export function FilterChip({
   /** The × button's accessible name. Defaults to "Remove <name> filter". */
   removeLabel?: string;
 }) {
+  const { t } = useLocale();
   return (
     <span className="o-chip">
-      <button type="button" onClick={onEdit} title="Edit filters">
+      <button
+        type="button"
+        onClick={onEdit}
+        title={t("Edit filters", "编辑筛选条件")}
+      >
         {name ? <span className="o-k">{name}</span> : null}
         <span className="max-w-56 truncate">{value}</span>
       </button>
       <button
         type="button"
         className="o-x"
-        aria-label={removeLabel ?? `Remove ${name?.toLowerCase()} filter`}
+        aria-label={
+          removeLabel ??
+          t(
+            `Remove ${name?.toLowerCase()} filter`,
+            name ? `移除「${name}」筛选条件` : "移除筛选条件",
+          )
+        }
         onClick={onRemove}
       >
         <XIcon aria-hidden />

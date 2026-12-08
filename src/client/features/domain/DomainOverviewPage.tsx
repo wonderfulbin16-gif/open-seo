@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 /* eslint-disable max-lines, max-lines-per-function -- Domain Overview keeps page-only orchestration colocated to avoid fake indirection. */
 import {
   useCallback,
@@ -450,6 +451,7 @@ export function DomainOverviewPage({
   navigate,
   onShowRecentSearches,
 }: Props) {
+  const { t } = useLocale();
   const state = useDomainOverviewState({
     navigate,
     routeState,
@@ -579,8 +581,8 @@ export function DomainOverviewPage({
         <FailedMessage
           divider={false}
           error={overviewQuery.error}
-          title="This lookup didn't go through"
-          fallback="Lookup failed."
+          title={t("This lookup didn't go through", "查询未成功")}
+          fallback={t("Lookup failed.", "查询失败。")}
           onRetry={() => void overviewQuery.refetch()}
           retrying={overviewQuery.isFetching}
         />
@@ -606,8 +608,8 @@ export function DomainOverviewPage({
             <FailedMessage
               inline
               error={overviewQuery.error}
-              title="This lookup didn't go through"
-              fallback="Lookup failed."
+              title={t("This lookup didn't go through", "查询未成功")}
+              fallback={t("Lookup failed.", "查询失败。")}
               onRetry={() => void overviewQuery.refetch()}
               retrying={overviewQuery.isFetching}
             />
@@ -640,7 +642,7 @@ export function DomainOverviewPage({
         head={
           hasLookup ? (
             <PageHead
-              title="Domain Overview"
+              title={t("Domain Overview", "域名概览")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -661,14 +663,17 @@ export function DomainOverviewPage({
                   }}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("Recent searches", "最近搜索")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Domain Overview"
-              description="See what brings a site its search traffic."
+              title={t("Domain Overview", "域名概览")}
+              description={t(
+                "See what brings a site its search traffic.",
+                "了解网站的搜索流量来自哪里。",
+              )}
             />
           )
         }

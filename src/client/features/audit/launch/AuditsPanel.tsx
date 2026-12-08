@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ export function AuditsPanel({
   historyQuery: UseQueryResult<AuditHistory>;
   onDelete: (auditId: string) => void;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<AuditRow | null>(null);
 
@@ -53,7 +55,7 @@ export function AuditsPanel({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your audits"
+          title={t("Couldn't load your audits", "无法加载审计记录")}
           actions={
             <button
               type="button"
@@ -66,7 +68,7 @@ export function AuditsPanel({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again", "重试")}
             </button>
           }
         >
@@ -85,7 +87,7 @@ export function AuditsPanel({
   const columns: GridColumn<AuditRow>[] = [
     {
       id: "site",
-      header: "Site",
+      header: t("Site", "网站"),
       width: "minmax(160px, 1fr)",
       cell: (audit) => {
         const path = extractPathname(audit.startUrl);
@@ -99,13 +101,13 @@ export function AuditsPanel({
     },
     {
       id: "status",
-      header: "Status",
+      header: t("Status", "状态"),
       width: "120px",
       cell: (audit) => <AuditStatusLabel status={audit.status} />,
     },
     {
       id: "pages",
-      header: "Pages",
+      header: t("Pages", "页面"),
       width: "112px",
       align: "end",
       hideBelow: 460,
@@ -122,7 +124,10 @@ export function AuditsPanel({
     {
       id: "lighthouse",
       header: "Lighthouse",
-      help: "Whether the audit ran Lighthouse checks",
+      help: t(
+        "Whether the audit ran Lighthouse checks",
+        "审计是否执行了 Lighthouse 检查",
+      ),
       width: "112px",
       align: "end",
       hideBelow: 640,
@@ -130,8 +135,11 @@ export function AuditsPanel({
     },
     {
       id: "javascript",
-      header: "Render JavaScript",
-      help: "Whether the audit loaded pages in a browser to run their JavaScript",
+      header: t("Render JavaScript", "渲染 JavaScript"),
+      help: t(
+        "Whether the audit loaded pages in a browser to run their JavaScript",
+        "审计是否在浏览器中加载页面并执行其 JavaScript",
+      ),
       width: "148px",
       align: "end",
       hideBelow: 720,
@@ -139,7 +147,7 @@ export function AuditsPanel({
     },
     {
       id: "started",
-      header: "Started",
+      header: t("Started", "开始时间"),
       width: "156px",
       align: "end",
       hideBelow: 520,
@@ -158,11 +166,11 @@ export function AuditsPanel({
     >
       <PanelHead
         id="audits-title"
-        title="Audits"
+        title={t("Audits", "审计记录")}
         count={fmtInt(audits.length)}
       />
       <DataGrid
-        label="Audits"
+        label={t("Audits", "审计记录")}
         columns={columns}
         rows={audits}
         getRowId={(audit) => audit.id}
@@ -179,7 +187,7 @@ export function AuditsPanel({
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
             aria-label={`Delete the audit of ${extractHostname(audit.startUrl)}`}
-            title="Delete audit"
+            title={t("Delete audit", "删除审计")}
             onClick={() => setDeleting(audit)}
           >
             <TrashIcon aria-hidden />
@@ -207,11 +215,12 @@ function DeleteDialog({
   onClose: () => void;
   onConfirm: (audit: AuditRow) => void;
 }) {
+  const { t } = useLocale();
   if (!audit) return null;
   return (
     <ConfirmAction
-      title="Delete this audit?"
-      confirmLabel="Delete audit"
+      title={t("Delete this audit?", "删除这次审计？")}
+      confirmLabel={t("Delete audit", "删除审计")}
       onClose={onClose}
       onConfirm={() => onConfirm(audit)}
     >
@@ -252,6 +261,7 @@ const CHECKS = [
 
 /** Before the first audit: what one finds. The bar above is the action. */
 function FirstAudit() {
+  const { t } = useLocale();
   return (
     <section
       className="o-panel o-thick o-cast o-first"
@@ -259,7 +269,7 @@ function FirstAudit() {
     >
       <div className="o-sub-head">
         <h2 className="o-sub-title" id="first-title">
-          What an audit checks
+          {t("What an audit checks", "审计检查内容")}
         </h2>
       </div>
       <ul className="o-checks">
@@ -278,13 +288,14 @@ function FirstAudit() {
 const GHOST_WIDTHS = [46, 58, 38, 52];
 
 function AuditsLoading() {
+  const { t } = useLocale();
   return (
     <section
       className="o-panel o-results o-thick o-cast"
       aria-busy
-      aria-label="Loading audits"
+      aria-label={t("Loading audits", "正在加载审计记录")}
     >
-      <PanelHead title="Audits" />
+      <PanelHead title={t("Audits", "审计记录")} />
       <div className="o-tbl o-skeleton o-audits-ghost" aria-hidden>
         {GHOST_WIDTHS.map((width, index) => (
           <div key={index} className="o-row">
@@ -316,5 +327,6 @@ function AuditsLoading() {
 }
 
 function YesNo({ value }: { value: boolean }) {
-  return value ? "Yes" : <span className="o-muted-cell">No</span>;
+  const { t } = useLocale();
+  return value ? "Yes" : <span className="o-muted-cell">{t("No", "否")}</span>;
 }

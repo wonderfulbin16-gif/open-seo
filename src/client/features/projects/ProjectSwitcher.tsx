@@ -4,6 +4,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { findLast } from "remeda";
 import { GearSixIcon, PlusIcon } from "@phosphor-icons/react";
+import { useLocale } from "@/client/lib/locale";
 import { setLastProjectId } from "@/client/lib/active-project";
 import { CreateProjectModal } from "@/client/features/projects/CreateProjectModal";
 import {
@@ -59,6 +60,7 @@ export function ProjectSwitcher({
   ready: boolean;
   onCloseDrawer?: () => void;
 }) {
+  const { t } = useLocale();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
   const canCreateProject = useOrgPermission({ project: ["create"] });
@@ -130,12 +132,12 @@ export function ProjectSwitcher({
       >
         <div className="flex items-stretch rounded-lg border border-sidebar-border bg-card">
           <ComboboxTrigger
-            aria-label="Switch project"
+            aria-label={t("Switch project", "切换项目")}
             className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-l-lg px-3 py-1.5 text-left hover:bg-accent"
           >
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">
-                {activeProject?.name ?? "Select project"}
+                {activeProject?.name ?? t("Select project", "选择项目")}
               </span>
               {activeProject?.domain ? (
                 <span className="truncate text-xs text-muted-foreground">
@@ -148,8 +150,8 @@ export function ProjectSwitcher({
             <Link
               to="/p/$projectId/settings"
               params={{ projectId: activeProject.id }}
-              aria-label="Project settings"
-              title="Project settings"
+              aria-label={t("Project settings", "项目设置")}
+              title={t("Project settings", "项目设置")}
               className={cn(btnClass("quiet"), "o-icon-btn o-switcher-gear")}
               onClick={() => {
                 setOpen(false);
@@ -164,13 +166,15 @@ export function ProjectSwitcher({
           {projects.length >= SEARCH_THRESHOLD ? (
             <ComboboxInput
               className="w-auto"
-              placeholder="Find project…"
-              aria-label="Filter projects"
+              placeholder={t("Find project…", "查找项目…")}
+              aria-label={t("Filter projects", "筛选项目")}
               showTrigger={false}
             />
           ) : null}
           {projects.length > 0 ? (
-            <ComboboxEmpty>No projects match.</ComboboxEmpty>
+            <ComboboxEmpty>
+              {t("No projects match.", "找不到匹配的项目。")}
+            </ComboboxEmpty>
           ) : null}
           <ComboboxList className="max-h-[min(60vh,21rem)]">
             {(project: ProjectSummary) => (
@@ -206,7 +210,7 @@ export function ProjectSwitcher({
                       setCreating(true);
                     }}
                   >
-                    New project
+                    {t("New project", "新建项目")}
                   </Btn>
                 ) : null}
                 {canManageProjects ? (
@@ -219,7 +223,7 @@ export function ProjectSwitcher({
                     }}
                   >
                     <GearSixIcon aria-hidden />
-                    Manage projects
+                    {t("Manage projects", "管理项目")}
                   </Link>
                 ) : null}
               </div>

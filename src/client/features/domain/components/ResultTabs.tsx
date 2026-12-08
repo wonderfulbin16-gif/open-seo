@@ -1,11 +1,7 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import { fmtInt, useLozenge } from "@/client/components/optic";
 import type { DomainActiveTab } from "@/client/features/domain/types";
-
-const TABS: { value: DomainActiveTab; label: string }[] = [
-  { value: "keywords", label: "Top keywords" },
-  { value: "pages", label: "Top pages" },
-];
 
 /**
  * The results panel's title is the choice of table: Top keywords or Top
@@ -21,6 +17,11 @@ export function ResultTabs({
   count: number | null;
   onChange: (tab: DomainActiveTab) => void;
 }) {
+  const { t } = useLocale();
+  const tabs: { value: DomainActiveTab; label: string }[] = [
+    { value: "keywords", label: t("Top keywords", "排名靠前的关键词") },
+    { value: "pages", label: t("Top pages", "热门页面") },
+  ];
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, `${value}|${count}`);
@@ -29,14 +30,14 @@ export function ResultTabs({
     <div
       ref={box}
       role="tablist"
-      aria-label="Results"
+      aria-label={t("Results", "结果")}
       className="o-seg o-dom-tabs"
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
         event.preventDefault();
-        const index = TABS.findIndex((tab) => tab.value === value);
-        const next = TABS[(index + step + TABS.length) % TABS.length];
+        const index = tabs.findIndex((tab) => tab.value === value);
+        const next = tabs[(index + step + tabs.length) % tabs.length];
         onChange(next.value);
         box.current
           ?.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)
@@ -44,7 +45,7 @@ export function ResultTabs({
       }}
     >
       <span ref={lz} className="o-lz o-thick o-cast" aria-hidden />
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const on = tab.value === value;
         return (
           <button

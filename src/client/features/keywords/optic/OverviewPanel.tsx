@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type { KeywordResearchRow } from "@/types/keywords";
@@ -29,6 +30,7 @@ export function OverviewPanel({
   /** Opens the keyword as its own search. */
   onResearch: (keyword: string) => void;
 }) {
+  const { t } = useLocale();
   const band = difficultyBand(keyword.keywordDifficulty);
   const competition = competitionLabel(keyword.competition);
   const isSeed =
@@ -65,10 +67,13 @@ export function OverviewPanel({
                 type="button"
                 className="o-btn o-btn-quiet o-sm"
                 onClick={() => onResearch(keyword.keyword)}
-                title="Research this keyword in a new tab"
+                title={t(
+                  "Research this keyword in a new tab",
+                  "在新标签页研究此关键词",
+                )}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                Research this keyword
+                {t("Research this keyword", "研究此关键词")}
               </button>
             )}
           </div>
@@ -84,15 +89,22 @@ export function OverviewPanel({
           ) : null}
           <dl className="o-metrics">
             <Metric
-              label={area ? `Monthly volume in ${area}` : "Monthly volume"}
+              label={
+                area
+                  ? `Monthly volume in ${area}`
+                  : t("Monthly volume", "月搜索量")
+              }
             >
               <span className="o-v">{fmtInt(keyword.searchVolume)}</span>
             </Metric>
-            <Metric label="Keyword difficulty">
+            <Metric label={t("Keyword difficulty", "关键词难度")}>
               {keyword.keywordDifficulty == null || !band ? (
                 <span
                   className="o-v o-nil"
-                  title="Not available for this keyword or country"
+                  title={t(
+                    "Not available for this keyword or country",
+                    "此关键词或国家或地区暂无数据",
+                  )}
                 >
                   –
                 </span>
@@ -111,12 +123,12 @@ export function OverviewPanel({
                 </>
               )}
             </Metric>
-            <Metric label="Cost per click">
+            <Metric label={t("Cost per click", "每次点击费用")}>
               <span className={keyword.cpc == null ? "o-v o-nil" : "o-v"}>
                 {fmtMoney(keyword.cpc)}
               </span>
             </Metric>
-            <Metric label="Competition">
+            <Metric label={t("Competition", "竞争度")}>
               <span
                 className={keyword.competition == null ? "o-v o-nil" : "o-v"}
               >
@@ -129,7 +141,7 @@ export function OverviewPanel({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Monthly searches
+              {t("Monthly searches", "月搜索量")}
               {range ? <span className="o-hint">{range}</span> : null}
             </h3>
           </div>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { WarningIcon, InfoIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { fmtInt, Favicon } from "@/client/components/optic";
@@ -28,6 +29,7 @@ export function DomainSummary({
   overview: DomainOverview;
   locationCode: number;
 }) {
+  const { t } = useLocale();
   const country = LOCATION_OPTIONS.find((o) => o.code === locationCode);
   const ScopeIcon = SCOPE_ICONS[overview.scope];
   // domain_rank_overview can't be narrowed: its numbers always cover the
@@ -64,14 +66,14 @@ export function DomainSummary({
         <>
           <dl className="o-metrics">
             <div className="o-metric">
-              <dt>Organic traffic</dt>
+              <dt>{t("Organic traffic", "自然搜索流量")}</dt>
               <dd>
                 <span className="o-v">{fmtInt(overview.organicTraffic)}</span>
                 <span className="o-u">visits a month</span>
               </dd>
             </div>
             <div className="o-metric">
-              <dt>Organic keywords</dt>
+              <dt>{t("Organic keywords", "自然搜索关键词")}</dt>
               <dd>
                 <span className="o-v">{fmtInt(overview.organicKeywords)}</span>
               </dd>

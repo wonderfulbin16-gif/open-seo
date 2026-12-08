@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { FormEvent, RefObject } from "react";
 import { useStore } from "@tanstack/react-form";
 import { InfoIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -27,6 +28,7 @@ export function DomainSearchBar({
   onDomainChange,
   onScopeChange,
 }: Props) {
+  const { t } = useLocale();
   const domainError = useStore(controlsForm.store, (state) =>
     getFieldError(state.fieldMeta.domain?.errors ?? []),
   );
@@ -35,7 +37,7 @@ export function DomainSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Domain lookup"
+      aria-label={t("Domain lookup", "域名查询")}
       onSubmit={onSubmit}
     >
       <div
@@ -50,8 +52,8 @@ export function DomainSearchBar({
               <input
                 ref={inputRef}
                 value={field.state.value}
-                placeholder="Enter a domain or URL"
-                aria-label="Domain or URL"
+                placeholder={t("Enter a domain or URL", "输入域名或网址")}
+                aria-label={t("Domain or URL", "域名或网址")}
                 aria-invalid={domainError ? true : undefined}
                 aria-describedby={
                   domainError ? "domain-input-error" : undefined
@@ -93,7 +95,7 @@ export function DomainSearchBar({
             </controlsForm.Field>
           </div>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("Search", "搜索")}
           </button>
         </div>
       </div>

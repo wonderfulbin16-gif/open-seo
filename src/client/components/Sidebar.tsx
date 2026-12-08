@@ -21,6 +21,8 @@ import {
   connectNavGroup,
   getProjectNavGroups,
 } from "@/client/navigation/items";
+import { useLocale } from "@/client/lib/locale";
+import { LanguageSwitcher } from "@/client/components/LanguageSwitcher";
 import { ProjectSwitcher } from "@/client/features/projects/ProjectSwitcher";
 import {
   SamChatListSkeleton,
@@ -132,6 +134,7 @@ export function Sidebar({
   // Until a project is known, show the project nav as rows without links, so
   // the sidebar has its full shape from the first paint instead of growing
   // once projects load. The placeholder rows never render these links.
+  const { t } = useLocale();
   const navPlaceholder = projectId === null && projectPending;
   const navGroups =
     projectId !== null || navPlaceholder
@@ -177,23 +180,23 @@ export function Sidebar({
           )
         ) : (
           <nav
-            aria-label="Main navigation"
+            aria-label={t("Main navigation", "主导航")}
             aria-busy={navPlaceholder || undefined}
           >
             {navGroups.map((group) => (
               <SidebarGroup key={group.label} className="py-1">
                 <SidebarGroupLabel className="h-7 uppercase tracking-wider">
-                  {group.label}
+                  {t(group.label, group.labelZh)}
                 </SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {group.items.map((item) => {
-                      const { icon, label, ...linkProps } = item;
+                      const { icon, label, labelZh, ...linkProps } = item;
                       return (
                         <SidebarNavLink
                           key={linkProps.to}
                           icon={icon}
-                          label={label}
+                          label={t(label, labelZh)}
                           linkProps={linkProps}
                           placeholder={navPlaceholder}
                         />
@@ -221,13 +224,14 @@ const everyApp = isEveryAppClientAuthMode();
  * keeps its height while the gateway's URL loads so the header doesn't jump.
  */
 function EveryAppLink() {
+  const { t } = useLocale();
   const accountQuery = useQuery(everyAppAccountQueryOptions());
   const gatewayUrl = accountQuery.data?.gatewayUrl;
   if (!accountQuery.isPending && !gatewayUrl) return null;
   return (
     <a
       href={gatewayUrl ?? undefined}
-      aria-label="Back to Every App"
+      aria-label={t("Back to Every App", "返回 Every App")}
       className={cn(
         "mb-1 inline-flex h-7 w-fit items-center gap-0.5 rounded-md pl-0.5 pr-2 text-sm text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
         accountQuery.isPending && "invisible",
@@ -240,6 +244,7 @@ function EveryAppLink() {
 }
 
 function AccountFooter({ ready }: { ready: boolean }) {
+  const { t } = useLocale();
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
   const everyAppAccountQuery = useQuery({
@@ -279,13 +284,13 @@ function AccountFooter({ ready }: { ready: boolean }) {
       <SidebarMenu>
         <SidebarNavLink
           icon={QuestionIcon}
-          label="Help & Community"
+          label={t("Help & Community", "帮助与社区")}
           linkProps={{ to: "/support" }}
         />
         {everyApp ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("Settings", "设置")}
             linkProps={{ to: "/settings" }}
           />
         ) : email ? (
@@ -295,7 +300,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                 render={
                   <SidebarMenuButton
                     className={navButtonClass}
-                    aria-label="Open account menu"
+                    aria-label={t("Open account menu", "打开账户菜单")}
                   />
                 }
               >
@@ -310,7 +315,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="flex items-center gap-1.5">
                         <ArrowsLeftRightIcon className="size-3" />
-                        Organization
+                        {t("Organization", "组织")}
                       </DropdownMenuLabel>
                       {organizations.map((organization) => (
                         <DropdownMenuItem
@@ -341,7 +346,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   }
                 >
                   <GearSixIcon className="size-4" />
-                  Settings
+                  {t("Settings", "设置")}
                 </DropdownMenuItem>
                 {isHostedClientAuthMode() ? (
                   <DropdownMenuItem
@@ -353,11 +358,11 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     }
                   >
                     <CreditCardIcon className="size-4" />
-                    Billing
+                    {t("Billing", "账单")}
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("Theme", "主题")}</DropdownMenuLabel>
                   <div className="px-1 pb-1">
                     <ThemePreferenceRadio />
                   </div>
@@ -368,7 +373,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   onClick={() => signOutAndRedirect()}
                 >
                   <SignOutIcon className="size-4" />
-                  Sign out
+                  {t("Sign out", "退出登录")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -376,7 +381,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
         ) : ready ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("Settings", "设置")}
             linkProps={{ to: "/settings" }}
           />
         ) : (
@@ -389,6 +394,9 @@ function AccountFooter({ ready }: { ready: boolean }) {
           </SidebarMenuItem>
         )}
       </SidebarMenu>
+      <div className="px-2 pt-1">
+        <LanguageSwitcher />
+      </div>
     </UiSidebarFooter>
   );
 }

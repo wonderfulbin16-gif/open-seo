@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { RefObject } from "react";
 import { useStore } from "@tanstack/react-form";
 import { GlobeIcon, InfoIcon } from "@phosphor-icons/react";
@@ -23,11 +24,12 @@ export function LaunchBar({
   controller: Controller;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useLocale();
   const { launchForm } = controller;
   return (
     <form
       noValidate
-      aria-label="Start an audit"
+      aria-label={t("Start an audit", "开始审计")}
       onSubmit={(event) => {
         event.preventDefault();
         void launchForm.handleSubmit();
@@ -50,10 +52,13 @@ export function LaunchBar({
                   inputMode="url"
                   autoComplete="url"
                   spellCheck={false}
-                  aria-label="Site URL"
+                  aria-label={t("Site URL", "网站网址")}
                   aria-invalid={urlError ? true : undefined}
                   aria-describedby="launch-note"
-                  placeholder="Website to audit, like example.com"
+                  placeholder={t(
+                    "Website to audit, like example.com",
+                    "输入待审计的网站，例如 example.com",
+                  )}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => {
@@ -77,7 +82,9 @@ export function LaunchBar({
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? <Spinner size="xs" /> : null}
-                      {isSubmitting ? "Starting" : "Start audit"}
+                      {isSubmitting
+                        ? t("Starting", "正在启动")
+                        : t("Start audit", "开始审计")}
                     </button>
                   )}
                 </launchForm.Subscribe>

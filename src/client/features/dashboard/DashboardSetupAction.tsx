@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ export function DashboardSetupAction({
   domain: string | null;
   onComplete: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -47,8 +49,11 @@ export function DashboardSetupAction({
   if (step === "competitor")
     return (
       <StepInputForm
-        description="Explore a competitor’s domain to discover the topics they rank for and the websites linking to them."
-        label="Competitor website"
+        description={t(
+          "Explore a competitor’s domain to discover the topics they rank for and the websites linking to them.",
+          "查看竞争对手的域名，了解其排名主题和外链来源。",
+        )}
+        label={t("Competitor website", "竞争对手网站")}
         placeholder="competitor.com"
         submitLabel="Explore competitor"
         validate={validateDomain}
@@ -65,8 +70,11 @@ export function DashboardSetupAction({
   if (step === "keywords")
     return (
       <StepInputForm
-        description="Start from one keyword that describes what you offer. You’ll get related searches with volume and difficulty."
-        label="Seed keyword"
+        description={t(
+          "Start from one keyword that describes what you offer. You’ll get related searches with volume and difficulty.",
+          "输入一个能描述产品或服务的关键词，即可查看相关搜索词及其搜索量和难度。",
+        )}
+        label={t("Seed keyword", "种子关键词")}
         placeholder="e.g. running shoes"
         submitLabel="Get keyword ideas"
         validate={(value) =>
@@ -85,8 +93,11 @@ export function DashboardSetupAction({
   if (step === "audit")
     return (
       <StepInputForm
-        description="Crawl your site to find broken links, missing tags, and pages search engines can’t index. You can adjust the crawl size before it starts."
-        label="Site URL"
+        description={t(
+          "Crawl your site to find broken links, missing tags, and pages search engines can’t index. You can adjust the crawl size before it starts.",
+          "抓取你的网站，查找失效链接、缺失标签和搜索引擎无法收录的页面。开始前可调整抓取范围。",
+        )}
+        label={t("Site URL", "网站网址")}
         placeholder="https://example.com"
         defaultValue={domain ? `https://${domain}` : ""}
         submitLabel="Set up audit"
@@ -113,7 +124,7 @@ export function DashboardSetupAction({
                 ? "https://app.openseo.so"
                 : window.location.origin,
             )}
-            label="Copy setup prompt"
+            label={t("Copy setup prompt", "复制设置提示词")}
             successMessage="Setup prompt copied"
             onCopy={() =>
               captureClientEvent("onboarding:setup_prompt_copy", {
@@ -127,7 +138,7 @@ export function DashboardSetupAction({
             target="_blank"
             rel="noreferrer"
           >
-            Manual setup
+            {t("Manual setup", "手动设置")}
           </a>
         </div>
       </div>
@@ -166,7 +177,7 @@ export function DashboardSetupAction({
             className="o-btn o-btn-primary o-sm"
             onClick={() => setShowModal(true)}
           >
-            Create another project
+            {t("Create another project", "创建另一个项目")}
           </button>
         </div>
         <Collapsible.Root className="o-dash-disclose o-dash-boxed">
@@ -177,7 +188,7 @@ export function DashboardSetupAction({
           <Collapsible.Panel className="o-dash-disclose-body">
             <p>
               <Link to="/ai" className="o-dash-inline-link">
-                Connect your agent
+                {t("Connect your agent", "连接 AI 助手")}
               </Link>
               , then paste this prompt with your list of websites.
             </p>
@@ -185,7 +196,7 @@ export function DashboardSetupAction({
             <div className="o-dash-action-row">
               <CopyButton
                 value={projectPrompt}
-                label="Copy project prompt"
+                label={t("Copy project prompt", "复制项目提示词")}
                 successMessage="Project prompt copied"
               />
             </div>
@@ -208,7 +219,7 @@ export function DashboardSetupAction({
           className="o-btn o-btn-primary o-sm"
           onClick={() => setShowModal(true)}
         >
-          Invite a teammate
+          {t("Invite a teammate", "邀请成员")}
         </button>
       </div>
       {showModal && (
@@ -228,12 +239,8 @@ export function DashboardSetupAction({
   );
 }
 
-function getSkillsSetupPrompt(domain: string | null) {
-  const site = domain ? ` for ${domain}` : "";
-  return `Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://openseo.so/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first${site} and show me how to run it.`;
-}
-
 function DashboardSkillsAction({ domain }: { domain: string | null }) {
+  const { t } = useLocale();
   const connections = useQuery({
     queryKey: ["mcpConnections"],
     queryFn: () => listMcpConnections(),
@@ -243,7 +250,8 @@ function DashboardSkillsAction({ domain }: { domain: string | null }) {
   const chats = ONE_CLICK_INSTALLS.filter(({ agent }) =>
     grants.some((grant) => grant.webChat === agent),
   );
-  const prompt = getSkillsSetupPrompt(domain);
+  const site = domain ? ` for ${domain}` : "";
+  const prompt = `Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://openseo.so/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first${site} and show me how to run it.`;
 
   return (
     <div className="o-dash-action o-wide">
@@ -279,7 +287,7 @@ function DashboardSkillsAction({ domain }: { domain: string | null }) {
         ))}
         <CopyButton
           value={prompt}
-          label="Copy prompt"
+          label={t("Copy prompt", "复制提示词")}
           successMessage="Prompt copied"
           variant={chats.length === 0 ? "primary" : "secondary"}
           onCopy={() => captureClientEvent("dashboard:skills_prompt_copy")}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRightIcon,
@@ -84,6 +85,7 @@ export function StartPanels({
   onRemove: (timestamp: number) => void;
   onLookUp: (values: { target: string; scope: ResearchScope }) => void;
 }) {
+  const { t } = useLocale();
   const suggested = useSuggestedSites(projectId);
   const firstVisit = historyLoaded && history.length === 0;
 
@@ -103,7 +105,9 @@ export function StartPanels({
             ) : (
               <ClockCounterClockwiseIcon aria-hidden />
             )}
-            {firstVisit ? "What a lookup shows" : "Recent lookups"}
+            {firstVisit
+              ? t("What a lookup shows", "查询内容")
+              : t("Recent lookups", "最近查询")}
           </h2>
         </div>
         {firstVisit ? (
@@ -160,7 +164,7 @@ export function StartPanels({
           <div className="o-sub-head">
             <h2 className="o-sub-title bl-title-ic" id="bl-suggested-title">
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("Your site and competitors", "你的网站和竞争对手")}
             </h2>
           </div>
           <ul className="o-tiles">

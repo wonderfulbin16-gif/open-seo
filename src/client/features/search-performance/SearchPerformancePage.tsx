@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -97,6 +98,7 @@ export function SearchPerformancePage({
   search: SearchPerformanceSearch;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const isWeb = (search.type ?? "web") === "web";
   const tab: SearchPerformanceTab = isWeb
@@ -243,8 +245,11 @@ export function SearchPerformancePage({
       <PageFrame
         head={
           <PageHead
-            title="GSC Insights"
-            description="How people find this site on Google: clicks, impressions and rankings from Search Console."
+            title={t("GSC Insights", "Search Console 洞察")}
+            description={t(
+              "How people find this site on Google: clicks, impressions and rankings from Search Console.",
+              "查看人们如何在 Google 找到此网站，包括 Search Console 的点击、展示和排名数据。",
+            )}
             actions={
               property ? (
                 <Link
@@ -257,7 +262,9 @@ export function SearchPerformancePage({
                   <span className="sp-property-name">
                     {propertyLabel(property)}
                   </span>
-                  <span className="sp-property-change">Change</span>
+                  <span className="sp-property-change">
+                    {t("Change", "变化")}
+                  </span>
                 </Link>
               ) : null
             }
@@ -328,7 +335,7 @@ export function SearchPerformancePage({
               <>
                 <section
                   className="o-panel o-thick o-cast sp-summary"
-                  aria-label="Performance"
+                  aria-label={t("Performance", "性能")}
                   data-stale={stale ? "" : undefined}
                 >
                   <Performance
@@ -359,7 +366,7 @@ export function SearchPerformancePage({
                   tab={tab}
                   onTab={(next) => {
                     const valid = SEARCH_PERFORMANCE_TABS.find(
-                      (t) => t === next,
+                      (availableTab) => availableTab === next,
                     );
                     if (valid) onSearchChange({ tab: valid, page: undefined });
                   }}

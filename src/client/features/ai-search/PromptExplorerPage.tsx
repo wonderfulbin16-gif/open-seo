@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useCallback, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { identity, sortBy } from "remeda";
@@ -85,11 +86,15 @@ function promptTabLabel(input: SearchTabInput) {
  * the answers below.
  */
 export function PromptExplorerPage(props: Props) {
+  const { t } = useLocale();
   return (
     <PlanGate
       projectId={props.projectId}
       feature="Prompt Explorer"
-      description="Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites."
+      description={t(
+        "Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites.",
+        "同时向 ChatGPT、Claude、Gemini 和 Perplexity 提出同一个问题，比较它们的回答和引用来源。",
+      )}
       features={GATE_FEATURES}
     >
       <PromptExplorer {...props} />
@@ -104,6 +109,7 @@ function PromptExplorer({
   onSubmit,
   onClear,
 }: Props) {
+  const { t } = useLocale();
   const planStatus = useHostedPlanGate();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [form, setForm] = useState<PromptExplorerSearch>(urlState);
@@ -269,7 +275,7 @@ function PromptExplorer({
       head={
         hasActivePrompt ? (
           <PageHead
-            title="Prompt Explorer"
+            title={t("Prompt Explorer", "提示词探索")}
             tabs={
               <SearchTabs
                 projectId={projectId}
@@ -290,14 +296,17 @@ function PromptExplorer({
                 }}
               >
                 <ClockCounterClockwiseIcon aria-hidden />
-                Recent searches
+                {t("Recent searches", "最近搜索")}
               </button>
             }
           />
         ) : (
           <PageHead
-            title="Prompt Explorer"
-            description="Ask a prompt the way your customers would, and see what each AI model answers and cites."
+            title={t("Prompt Explorer", "提示词探索")}
+            description={t(
+              "Ask a prompt the way your customers would, and see what each AI model answers and cites.",
+              "像客户一样向各个 AI 模型提问，查看回答和引用来源。",
+            )}
           />
         )
       }
@@ -332,7 +341,7 @@ function PromptExplorer({
         <>
           {errorMessage ? (
             <SearchError
-              title="The models couldn't be asked"
+              title={t("The models couldn't be asked", "无法向模型发送请求")}
               error={exploreQuery.error}
               message={`${errorMessage} Showing the earlier answers.`}
               onRetry={retry}
@@ -350,7 +359,7 @@ function PromptExplorer({
         </>
       ) : errorMessage ? (
         <SearchError
-          title="The models couldn't be asked"
+          title={t("The models couldn't be asked", "无法向模型发送请求")}
           error={exploreQuery.error}
           message={errorMessage}
           onRetry={retry}

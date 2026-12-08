@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type ReactNode } from "react";
 import { InfoIcon } from "@phosphor-icons/react";
 import {
@@ -40,6 +41,7 @@ export function OverviewPanel({
   /** Opens the top pages with the most broken links first. */
   onShowBroken: () => void;
 }) {
+  const { t } = useLocale();
   const [metric, setMetric] = useState<GrowthMetric>("referringDomains");
   const [grain, setGrain] = useState<ChangeGrain>("links");
   const { summary, scope } = data;
@@ -69,43 +71,53 @@ export function OverviewPanel({
             </span>
             <span className="o-grow" />
             <span className="o-hint bl-updated">
-              Updated {formatRelativeTimestamp(data.fetchedAt)}
+              {t("Updated", "已更新")} {formatRelativeTimestamp(data.fetchedAt)}
             </span>
           </div>
           <dl className="o-metrics">
-            <Metric label="Referring domains">
+            <Metric label={t("Referring domains", "来源域名")}>
               <span className="o-v">{fmtInt(summary.referringDomains)}</span>
             </Metric>
-            <Metric label="Backlinks">
+            <Metric label={t("Backlinks", "外链")}>
               <span className="o-v">{fmtInt(summary.backlinks)}</span>
             </Metric>
             <Metric
               label={
-                scope === "exact_url" ? "Page authority" : "Domain authority"
+                scope === "exact_url"
+                  ? t("Page authority", "页面权威度")
+                  : t("Domain authority", "域名权威度")
               }
               help={
                 summary.rank == null && scope === "subfolder"
-                  ? "Not available for a subfolder. Look up the whole site for it."
+                  ? t(
+                      "Not available for a subfolder. Look up the whole site for it.",
+                      "子目录不支持此功能，请查询整个网站。",
+                    )
                   : AUTHORITY_HELP
               }
             >
               <Score value={summary.rank} />
             </Metric>
             <Metric
-              label="Link spam score"
+              label={t("Link spam score", "外链垃圾评分")}
               help="How spammy the links pointing here look, 0–100. Lower is better."
             >
               <Score value={summary.backlinksSpamScore} />
             </Metric>
           </dl>
           <dl className="bl-facts">
-            <Fact label="Linking pages">{fmtInt(summary.referringPages)}</Fact>
-            <Fact label="Broken links">
+            <Fact label={t("Linking pages", "来源页面")}>
+              {fmtInt(summary.referringPages)}
+            </Fact>
+            <Fact label={t("Broken links", "失效链接")}>
               {summary.brokenBacklinks ? (
                 <button
                   type="button"
                   className="bl-fact-link"
-                  title="Show the pages with broken links first"
+                  title={t(
+                    "Show the pages with broken links first",
+                    "优先显示含失效链接的页面",
+                  )}
                   onClick={onShowBroken}
                 >
                   {fmtInt(summary.brokenBacklinks)}
@@ -114,8 +126,10 @@ export function OverviewPanel({
                 fmtInt(summary.brokenBacklinks)
               )}
             </Fact>
-            <Fact label="Broken pages">{fmtInt(summary.brokenPages)}</Fact>
-            <Fact label="Site spam score">
+            <Fact label={t("Broken pages", "失效页面")}>
+              {fmtInt(summary.brokenPages)}
+            </Fact>
+            <Fact label={t("Site spam score", "网站垃圾评分")}>
               {summary.targetSpamScore == null ? (
                 "–"
               ) : (
@@ -131,7 +145,10 @@ export function OverviewPanel({
               <InfoIcon aria-hidden />
               <span>
                 {wholeSite
-                  ? "No history for this site yet. Growth and links won and lost show once the crawler has tracked it for a month."
+                  ? t(
+                      "No history for this site yet. Growth and links won and lost show once the crawler has tracked it for a month.",
+                      "此网站暂无历史数据。持续跟踪一个月后，将显示增长趋势以及新增和丢失的链接。",
+                    )
                   : `${scope === "exact_url" ? "Counts are for this one page." : "Counts are for links into this subfolder."} Growth and links won and lost are tracked for whole sites.`}
               </span>
               {wholeSite ? null : (
@@ -140,7 +157,7 @@ export function OverviewPanel({
                   className="o-btn o-btn-secondary o-sm"
                   onClick={() => onLookUpSite(host, "subdomains")}
                 >
-                  Look up {host}
+                  {t("Look up", "查询")} {host}
                 </button>
               )}
             </p>
@@ -150,7 +167,7 @@ export function OverviewPanel({
           <div className="o-trend-wrap">
             <div className="o-sub-head">
               <h3 className="o-sub-title">
-                Growth
+                {t("Growth", "增长趋势")}
                 {range ? <span className="o-hint">{range}</span> : null}
               </h3>
               {data.trends.length > 0 ? (
@@ -176,16 +193,16 @@ export function OverviewPanel({
       {charts ? (
         <div className="o-serp bl-changes">
           <div className="o-sub-head">
-            <h3 className="o-sub-title">Won and lost</h3>
+            <h3 className="o-sub-title">{t("Won and lost", "新增与丢失")}</h3>
             {data.newLostTrends.length > 0 ? (
               <Seg
                 size="sm"
-                label="Count"
+                label={t("Count", "数量")}
                 value={grain}
                 onChange={setGrain}
                 options={[
-                  { value: "links", label: "Links" },
-                  { value: "domains", label: "Domains" },
+                  { value: "links", label: t("Links", "链接") },
+                  { value: "domains", label: t("Domains", "域名") },
                 ]}
               />
             ) : null}

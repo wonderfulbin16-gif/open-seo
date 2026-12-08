@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, LinkIcon } from "@phosphor-icons/react";
@@ -26,6 +27,7 @@ export function DashboardLinkActivity({
   projectId: string;
   domain: string;
 }) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ["dashboardLinkActivity", projectId, domain],
     queryFn: () => getDashboardLinkActivity({ data: { projectId } }),
@@ -38,14 +40,24 @@ export function DashboardLinkActivity({
   return (
     <DashPanel
       id="links"
-      title="New backlinks"
+      title={t("New backlinks", "新增外链")}
       icon={<LinkIcon className="o-dash-src-ic" aria-hidden />}
       meta={
         <>
-          Found in the past week
-          <InfoTip label="About new links">
-            <p>We show new linking sites first.</p>
-            <p>A link may be older than the date it was found.</p>
+          {t("Found in the past week", "过去一周发现")}
+          <InfoTip label={t("About new links", "关于新增链接")}>
+            <p>
+              {t(
+                "We show new linking sites first.",
+                "优先显示新增外链的来源网站。",
+              )}
+            </p>
+            <p>
+              {t(
+                "A link may be older than the date it was found.",
+                "链接的创建时间可能早于发现日期。",
+              )}
+            </p>
           </InfoTip>
         </>
       }
@@ -54,9 +66,9 @@ export function DashboardLinkActivity({
           to="/p/$projectId"
           params={{ projectId }}
           search={{ tab: "backlinks" }}
-          aria-label="View all new backlinks"
+          aria-label={t("View all new backlinks", "查看全部新增外链")}
         >
-          All backlinks
+          {t("All backlinks", "所有外链")}
         </PanelLink>
       }
     >
@@ -66,15 +78,20 @@ export function DashboardLinkActivity({
             <span className="o-ic o-warn">
               <WarningIcon aria-hidden />
             </span>
-            <h3>You're out of credits</h3>
-            <p>New backlinks are checked once a day, using a few credits.</p>
+            <h3>{t("You're out of credits", "积分不足")}</h3>
+            <p>
+              {t(
+                "New backlinks are checked once a day, using a few credits.",
+                "每天检查一次新增外链，会消耗少量积分。",
+              )}
+            </p>
             <div className="o-actions">
               <GetCreditsButton />
             </div>
           </div>
         ) : (
           <PanelError
-            title="Couldn't load new links"
+            title={t("Couldn't load new links", "无法加载新增链接")}
             error={query.error}
             icon={WarningIcon}
             retrying={query.isFetching}
@@ -95,8 +112,8 @@ export function DashboardLinkActivity({
       ) : data.value.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring domain</span>
-            <span>Backlinks</span>
+            <span>{t("Referring domain", "来源域名")}</span>
+            <span>{t("Backlinks", "外链")}</span>
           </div>
           <ul className="o-dash-list">
             {data.value.slice(0, 5).map((row, index) => (
@@ -118,8 +135,8 @@ export function DashboardLinkActivity({
       ) : data.links.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring page</span>
-            <span>Anchor</span>
+            <span>{t("Referring page", "来源页面")}</span>
+            <span>{t("Anchor", "锚文本")}</span>
           </div>
           <ul className="o-dash-list o-dash-pairs">
             {data.links.slice(0, 5).map((row, index) => (
@@ -140,8 +157,13 @@ export function DashboardLinkActivity({
           <span className="o-ic">
             <LinkIcon aria-hidden />
           </span>
-          <h3>No new links this week</h3>
-          <p>Explore the sites already linking to you.</p>
+          <h3>{t("No new links this week", "本周没有新增链接")}</h3>
+          <p>
+            {t(
+              "Explore the sites already linking to you.",
+              "查看已链接到你的网站。",
+            )}
+          </p>
           <div className="o-actions">
             <Link
               to="/p/$projectId"
@@ -149,7 +171,7 @@ export function DashboardLinkActivity({
               search={{ tab: "backlinks" }}
               className="o-btn o-btn-secondary o-sm"
             >
-              View backlinks
+              {t("View backlinks", "查看外链")}
             </Link>
           </div>
           <Freshness {...data} />

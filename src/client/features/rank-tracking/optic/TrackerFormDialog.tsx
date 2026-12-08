@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -63,6 +64,7 @@ type Props = {
  * keywords the site already ranks for.
  */
 export function TrackerFormDialog(props: Props) {
+  const { t } = useLocale();
   const { projectId, existingConfig, addLocationFrom, onClose } = props;
   const projectsQuery = useQuery({
     ...projectsQueryOptions(),
@@ -77,10 +79,12 @@ export function TrackerFormDialog(props: Props) {
     return (
       <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
         <DialogContent className="o-area-rank-tracking rt-dialog gap-0 p-6 sm:max-w-lg">
-          <DialogTitle className="o-sr">Add domain</DialogTitle>
+          <DialogTitle className="o-sr">
+            {t("Add domain", "添加域名")}
+          </DialogTitle>
           <div className="rt-form-wait">
             {projectsQuery.isPending ? (
-              <Spinner label="Loading the project" />
+              <Spinner label={t("Loading the project", "正在加载项目")} />
             ) : (
               <>
                 <p>
@@ -95,7 +99,7 @@ export function TrackerFormDialog(props: Props) {
                   disabled={projectsQuery.isFetching}
                   onClick={() => void projectsQuery.refetch()}
                 >
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               </>
             )}
@@ -117,6 +121,7 @@ function TrackerForm({
   onConfigCreated,
   onAddLocation,
 }: Props & { initialMarket: ProjectMarket }) {
+  const { t } = useLocale();
   const id = useId();
   const isEdit = !!existingConfig;
   const isAddLocation = !isEdit && !!addLocationFrom;
@@ -137,11 +142,8 @@ function TrackerForm({
     isAddLocation,
     onCreated: (configId, { copiedFromSource }) => {
       onConfigCreated?.();
-      if (copiedFromSource) {
-        onSaved(configId);
-      } else {
-        setCreatedConfigId(configId);
-      }
+      if (copiedFromSource) return onSaved(configId);
+      setCreatedConfigId(configId);
     },
     onUpdated: () => onSaved(),
   });
@@ -212,17 +214,20 @@ function TrackerForm({
               <header className="rt-form-head">
                 <DialogTitle>
                   {isEdit
-                    ? "Tracker settings"
+                    ? t("Tracker settings", "跟踪设置")
                     : isAddLocation
-                      ? "Add a location"
-                      : "Add a domain to track"}
+                      ? t("Add a location", "添加位置")
+                      : t("Add a domain to track", "添加要跟踪的域名")}
                 </DialogTitle>
                 <DialogDescription className="o-dialog-body">
                   {isEdit
                     ? `Changes apply from the next check of ${existingConfig.domain}.`
                     : isAddLocation && sourceConfig
                       ? `Track ${sourceConfig.domain} in another city or country.`
-                      : "You choose the keywords next."}
+                      : t(
+                          "You choose the keywords next.",
+                          "下一步选择关键词。",
+                        )}
                 </DialogDescription>
               </header>
 
@@ -263,7 +268,10 @@ function TrackerForm({
                 ) : (
                   <>
                     <div className="rt-form-pair">
-                      <FieldRow label="Country" htmlFor={`${id}-country`}>
+                      <FieldRow
+                        label={t("Country", "国家或地区")}
+                        htmlFor={`${id}-country`}
+                      >
                         <LocationChipSelect
                           value={values.locationCode}
                           onChange={(locationCode) => {
@@ -287,7 +295,7 @@ function TrackerForm({
                       <form.Field name="languageCode">
                         {(field) => (
                           <SelectRow
-                            label="Language"
+                            label={t("Language", "语言")}
                             id={`${id}-language`}
                             items={LANGUAGE_ITEMS}
                             value={field.state.value}
@@ -321,7 +329,7 @@ function TrackerForm({
                 <form.Field name="devices">
                   {(field) => (
                     <FieldRow
-                      label="Devices"
+                      label={t("Devices", "设备")}
                       hint={
                         field.state.value === "both"
                           ? "Checking both devices uses twice the credits per keyword."
@@ -330,13 +338,13 @@ function TrackerForm({
                     >
                       <Seg
                         block
-                        label="Devices"
+                        label={t("Devices", "设备")}
                         value={field.state.value}
                         onChange={(value) => field.handleChange(value)}
                         options={[
-                          { value: "mobile", label: "Mobile" },
-                          { value: "desktop", label: "Desktop" },
-                          { value: "both", label: "Both" },
+                          { value: "mobile", label: t("Mobile", "移动端") },
+                          { value: "desktop", label: t("Desktop", "桌面端") },
+                          { value: "both", label: t("Both", "两种设备") },
                         ]}
                       />
                     </FieldRow>
@@ -360,7 +368,7 @@ function TrackerForm({
                 <form.Field name="serpDepth">
                   {(field) => (
                     <SelectRow
-                      label="Search depth"
+                      label={t("Search depth", "搜索深度")}
                       id={`${id}-depth`}
                       items={DEPTH_ITEMS}
                       value={field.state.value}
@@ -398,7 +406,7 @@ function TrackerForm({
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  {t("Cancel", "取消")}
                 </button>
                 <button
                   type="submit"
@@ -407,10 +415,10 @@ function TrackerForm({
                 >
                   {isSubmitting ? <Spinner size="xs" /> : null}
                   {isEdit
-                    ? "Save changes"
+                    ? t("Save changes", "保存更改")
                     : isAddLocation
-                      ? "Add location"
-                      : "Add domain"}
+                      ? t("Add location", "添加位置")
+                      : t("Add domain", "添加域名")}
                 </button>
               </footer>
             </form.Form>

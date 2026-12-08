@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   WarningIcon,
@@ -27,6 +28,7 @@ export function SerpColumn({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   const {
     serpResults: items,
     activeSerpKeyword: keyword,
@@ -71,7 +73,7 @@ export function SerpColumn({
     >
       <div className="o-sub-head">
         <h3 className="o-sub-title" id="serp-title">
-          Top results
+          {t("Top results", "排名靠前的结果")}
           {hasItems ? (
             <span className="o-hint o-tnum">{items.length} organic</span>
           ) : null}
@@ -83,7 +85,7 @@ export function SerpColumn({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label="Export top results"
+                  aria-label={t("Export top results", "导出排名靠前的结果")}
                 />
               }
             >
@@ -92,7 +94,7 @@ export function SerpColumn({
             <DropdownMenuContent align="end" className="w-56 p-1.5">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>
-                  Export {items.length} results for “{keyword}”
+                  {t("Export", "导出")} {items.length} results for “{keyword}”
                 </DropdownMenuLabel>
                 {(["csv", "sheets"] as const).map((format) => (
                   <DropdownMenuItem
@@ -113,8 +115,8 @@ export function SerpColumn({
                     }
                   >
                     {format === "csv"
-                      ? "Download CSV"
-                      : "Open in Google Sheets"}
+                      ? t("Download CSV", "下载 CSV")
+                      : t("Open in Google Sheets", "在 Google 表格中打开")}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -142,11 +144,17 @@ export function SerpColumn({
           <SerpWaiting deep={loadingMore} />
         ) : items.length === 0 ? (
           <div className="o-msg o-compact">
-            <h3>No results to show yet</h3>
+            <h3>{t("No results to show yet", "暂无结果")}</h3>
             <p>
               {keyword
-                ? "Google returned no organic results for this keyword."
-                : "Pick a keyword to see who ranks for it."}
+                ? t(
+                    "Google returned no organic results for this keyword.",
+                    "Google 没有返回此关键词的自然搜索结果。",
+                  )
+                : t(
+                    "Pick a keyword to see who ranks for it.",
+                    "选择关键词以查看排名结果。",
+                  )}
             </p>
           </div>
         ) : (
@@ -161,7 +169,9 @@ export function SerpColumn({
                   onClick={retrySerp}
                   disabled={retrying}
                 >
-                  {deepFetchFailed ? "Show top results" : "Retry"}
+                  {deepFetchFailed
+                    ? t("Show top results", "显示排名靠前的结果")
+                    : t("Retry", "重试")}
                 </button>
               </div>
             ) : null}
@@ -187,7 +197,7 @@ export function SerpColumn({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Previous results"
+                aria-label={t("Previous results", "上一组结果")}
                 disabled={page === 0}
                 onClick={() => setSerpPage(page - 1)}
               >
@@ -198,7 +208,7 @@ export function SerpColumn({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Next results"
+                aria-label={t("Next results", "下一组结果")}
                 onClick={() => setSerpPage(page + 1)}
               >
                 <CaretRightIcon aria-hidden />
@@ -210,16 +220,19 @@ export function SerpColumn({
                 className="o-btn o-btn-secondary o-sm"
                 disabled={loadingMore}
                 onClick={() => setSerpPage(page + 1)}
-                title="Fetches the top 100 results: a new, larger request that uses more credits."
+                title={t(
+                  "Fetches the top 100 results: a new, larger request that uses more credits.",
+                  "获取排名前 100 的结果。查询范围更大，会消耗更多积分。",
+                )}
               >
                 {loadingMore ? <Spinner size="xs" /> : null}
-                Load top 100
+                {t("Load top 100", "加载前 100 名")}
               </button>
             ) : (
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Next results"
+                aria-label={t("Next results", "下一组结果")}
                 disabled
               >
                 <CaretRightIcon aria-hidden />
@@ -270,14 +283,21 @@ function SerpRow({ item }: { item: SerpResultItem }) {
 
 /** The site's favicon over its first letter, which shows if the icon can't load. */
 function SerpWaiting({ deep }: { deep: boolean }) {
+  const { t } = useLocale();
   return (
     <div role="status">
       <div className="o-serp-wait">
         <Spinner />
         <p>
           {deep
-            ? "Fetching the top 100 results. This can take up to a minute."
-            : "Fetching live search results. This can take up to a minute."}
+            ? t(
+                "Fetching the top 100 results. This can take up to a minute.",
+                "正在获取排名前 100 的结果，可能需要一分钟。",
+              )
+            : t(
+                "Fetching live search results. This can take up to a minute.",
+                "正在获取实时搜索结果，可能需要一分钟。",
+              )}
         </p>
       </div>
       {[64, 48, 72, 40, 56, 68, 44, 60].map((width, index) => (
@@ -304,6 +324,7 @@ function SerpProblem({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-msg o-compact" role="alert">
       <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
@@ -311,8 +332,8 @@ function SerpProblem({
       </span>
       <h3>
         {outOfCredits
-          ? "You're out of credits"
-          : "Couldn't load search results"}
+          ? t("You're out of credits", "积分不足")
+          : t("Couldn't load search results", "无法加载搜索结果")}
       </h3>
       <p>{error}</p>
       <div className="o-actions">
@@ -325,7 +346,9 @@ function SerpProblem({
             disabled={retrying}
           >
             {retrying ? <Spinner size="xs" /> : null}
-            {deepFetchFailed ? "Show top results" : "Try again"}
+            {deepFetchFailed
+              ? t("Show top results", "显示排名靠前的结果")
+              : t("Try again", "重试")}
           </button>
         ) : null}
       </div>

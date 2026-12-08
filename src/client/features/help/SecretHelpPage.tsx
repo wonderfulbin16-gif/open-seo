@@ -4,12 +4,15 @@ import {
   Section,
   WorkspacePage,
 } from "@/client/features/settings/optic/layout";
+import { useLocale } from "@/client/lib/locale";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 
 export const helpLinkClassName = "o-ws-link";
 
 /** A terminal command with a copy button on its centre line. */
 export function CommandBlock({ command }: { command: string }) {
+  const { t } = useLocale();
+
   return (
     <div className="o-ws-cmd">
       <pre>
@@ -17,8 +20,8 @@ export function CommandBlock({ command }: { command: string }) {
       </pre>
       <CopyButton
         value={command}
-        successMessage="Command copied"
-        label="Copy command"
+        successMessage={t("Command copied", "已复制命令")}
+        label={t("Copy command", "复制命令")}
         variant="quiet"
         iconOnly
       />
@@ -52,13 +55,19 @@ export function SecretHelpPage({
   dashboardPasteStep: ReactNode;
   terminalPromptHint: ReactNode;
 }) {
+  const { t } = useLocale();
   const everyApp = isEveryAppClientAuthMode();
   return (
     <WorkspacePage title={title} description={everyApp ? everyAppIntro : intro}>
       <Section
-        title="Get the key"
+        title={t("Get the key", "获取密钥")}
         description={
-          everyApp ? "Not an owner or admin? Send this page to one." : undefined
+          everyApp
+            ? t(
+                "Not an owner or admin? Send this page to one.",
+                "请联系所有者或管理员配置密钥，并将此页面发给对方。",
+              )
+            : undefined
         }
       >
         <ol className="o-ws-steps o-ws-help-steps">
@@ -67,23 +76,42 @@ export function SecretHelpPage({
       </Section>
 
       {everyApp ? null : (
-        <Section title="Add it to Cloudflare Workers">
+        <Section
+          title={t(
+            "Add it to Cloudflare Workers",
+            "在 Cloudflare Workers 中添加密钥",
+          )}
+        >
           <ol className="o-ws-steps o-ws-help-steps">
             <li>
-              In Cloudflare, go to <code>Compute</code> →{" "}
-              <code>Workers &amp; Pages</code> and open your OpenSEO Worker.
+              {t("In Cloudflare, go to ", "在 Cloudflare 中，打开 ")}
+              <code>Compute</code> → <code>Workers &amp; Pages</code>
+              {t(
+                " and open your OpenSEO Worker.",
+                "，然后打开你的 OpenSEO Worker。",
+              )}
             </li>
             <li>
-              Open <code>Settings</code>.
+              {t("Open ", "打开 ")}
+              <code>Settings</code>
+              {t(".", "。")}
             </li>
             <li>
-              Go to <code>Variables &amp; Secrets</code> and add a new secret
-              named <code>{secretName}</code>.
+              {t("Go to ", "进入 ")}
+              <code>Variables &amp; Secrets</code>
+              {t(" and add a new secret named ", "，新增一个名为 ")}
+              <code>{secretName}</code>
+              {t(".", " 的机密变量。")}
             </li>
             <li>{dashboardPasteStep}</li>
           </ol>
           <div className="o-ws-help-alt">
-            <p>Or set the same secret from your terminal:</p>
+            <p>
+              {t(
+                "Or set the same secret from your terminal:",
+                "也可以在终端中设置此密钥。",
+              )}
+            </p>
             <CommandBlock command={`npx wrangler secret put ${secretName}`} />
             <p className="o-ws-faint">{terminalPromptHint}</p>
           </div>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { getErrorCode } from "@/client/lib/error-messages";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
@@ -141,6 +142,7 @@ export function LookupError({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const { t } = useLocale();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <section className="o-panel o-thick o-cast" role="alert">
@@ -150,8 +152,8 @@ export function LookupError({
         </span>
         <h3>
           {outOfCredits
-            ? "You're out of credits"
-            : "This lookup didn't go through"}
+            ? t("You're out of credits", "积分不足")
+            : t("This lookup didn't go through", "查询未成功")}
         </h3>
         <p>{message}</p>
         <div className="o-actions">
@@ -169,7 +171,7 @@ export function LookupError({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again", "重试")}
             </button>
           )}
         </div>

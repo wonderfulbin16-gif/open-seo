@@ -16,6 +16,7 @@ import { DefaultCatchBoundary } from "@/client/components/DefaultCatchBoundary";
 import { captureGoogleLinkError } from "@/client/features/integrations/googleLinkError";
 import { ExportToSheetsModal } from "@/client/components/table/ExportToSheetsModal";
 import { themePreferenceInitScript } from "@/client/lib/theme";
+import { LocaleProvider } from "@/client/lib/locale";
 import { runtimeAuthModeScript } from "@/lib/auth-mode";
 import { NotFound } from "@/client/components/NotFound";
 import { PrivacyBootstrap } from "@/client/components/PrivacyChoices";
@@ -112,7 +113,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS !== "false";
 
   return (
-    <html suppressHydrationWarning translate="no">
+    <html lang="en" suppressHydrationWarning translate="no">
       <head>
         <ScriptOnce>{themePreferenceInitScript}</ScriptOnce>
         <ScriptOnce>{runtimeAuthModeScript()}</ScriptOnce>
@@ -125,8 +126,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <IconContext.Provider value={ICON_DEFAULTS}>
               <TooltipProvider>
                 <PrivacyBootstrap />
-                {children}
-                <ExportToSheetsModal />
+                <LocaleProvider>
+                  {children}
+                  <ExportToSheetsModal />
+                </LocaleProvider>
                 <Toaster
                   position="bottom-right"
                   mobileOffset={{ bottom: 100 }}

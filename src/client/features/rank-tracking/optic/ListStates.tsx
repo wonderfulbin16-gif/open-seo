@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { plural } from "./positions";
 import {
   WarningIcon,
@@ -17,6 +18,7 @@ export function RetryButton({
   busy: boolean;
   onClick: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <button
       type="button"
@@ -25,7 +27,7 @@ export function RetryButton({
       onClick={onClick}
     >
       {busy ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("Try again", "重试")}
     </button>
   );
 }
@@ -80,13 +82,16 @@ export function ListSkeleton() {
 
 /** First visit: the action, then what rank tracking does in three steps. */
 export function StartPanel({ onAddDomain }: { onAddDomain: () => void }) {
+  const { t } = useLocale();
   return (
     <Panel className="rt-start" labelledBy="rt-start-title">
       <div className="o-msg">
         <span className="o-ic">
           <TrendUpIcon aria-hidden />
         </span>
-        <h3 id="rt-start-title">Track where you rank on Google</h3>
+        <h3 id="rt-start-title">
+          {t("Track where you rank on Google", "跟踪你在 Google 上的排名")}
+        </h3>
         <div className="o-actions">
           <button
             type="button"
@@ -94,25 +99,40 @@ export function StartPanel({ onAddDomain }: { onAddDomain: () => void }) {
             onClick={onAddDomain}
           >
             <PlusIcon aria-hidden />
-            Add domain
+            {t("Add domain", "添加域名")}
           </button>
         </div>
       </div>
       <ol className="rt-steps">
         <li>
           <span className="rt-step-n">1</span>
-          <b>Add a domain</b>
-          <span>Pick the country, city and devices to check.</span>
+          <b>{t("Add a domain", "添加域名")}</b>
+          <span>
+            {t(
+              "Pick the country, city and devices to check.",
+              "选择要检查的国家或地区、城市和设备。",
+            )}
+          </span>
         </li>
         <li>
           <span className="rt-step-n">2</span>
-          <b>Choose keywords</b>
-          <span>We suggest the ones the site already ranks for.</span>
+          <b>{t("Choose keywords", "选择关键词")}</b>
+          <span>
+            {t(
+              "We suggest the ones the site already ranks for.",
+              "优先推荐此网站已有排名的关键词。",
+            )}
+          </span>
         </li>
         <li>
           <span className="rt-step-n">3</span>
-          <b>See what moved</b>
-          <span>Each check shows gains, drops and the full history.</span>
+          <b>{t("See what moved", "查看排名变动")}</b>
+          <span>
+            {t(
+              "Each check shows gains, drops and the full history.",
+              "每次检查都会显示排名上升、下降及完整历史。",
+            )}
+          </span>
         </li>
       </ol>
     </Panel>

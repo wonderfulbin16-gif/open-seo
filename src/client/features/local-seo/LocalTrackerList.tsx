@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ export function LocalTrackerList({
   projectId: string;
   onAdd: () => void;
 }) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ["localSeo", projectId, "trackers"],
     queryFn: () => listLocalTrackers({ data: { projectId } }),
@@ -49,7 +51,7 @@ export function LocalTrackerList({
     <PageFrame
       head={
         <PageHead
-          title="Local SEO"
+          title={t("Local SEO", "本地 SEO")}
           description={DESCRIPTION}
           actions={
             firstVisit ? null : (
@@ -59,7 +61,7 @@ export function LocalTrackerList({
                 onClick={onAdd}
               >
                 <PlusIcon aria-hidden />
-                Add business
+                {t("Add business", "添加商家")}
               </button>
             )
           }
@@ -75,7 +77,7 @@ export function LocalTrackerList({
         >
           <header className="o-res-head">
             <h2 className="o-panel-title" id="ls-list-title">
-              Tracked businesses
+              {t("Tracked businesses", "已跟踪的商家")}
               {query.data ? (
                 <span className="o-count">{query.data.length}</span>
               ) : null}
@@ -87,7 +89,7 @@ export function LocalTrackerList({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load your businesses"
+              title={t("Couldn't load your businesses", "无法加载商家")}
               divider
               actions={
                 <button
@@ -97,7 +99,7 @@ export function LocalTrackerList({
                   onClick={() => void query.refetch()}
                 >
                   {query.isFetching ? <Spinner size="xs" /> : null}
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               }
             >
@@ -137,6 +139,7 @@ function TrackerRow({
   tracker: Tracker;
   onDelete: () => void;
 }) {
+  const { t } = useLocale();
   const unit = useDistanceUnit();
   const area = localAreaOf(tracker);
   return (
@@ -153,7 +156,9 @@ function TrackerRow({
         </span>
         <span className="o-ls-biz-main">
           <b title={tracker.title}>{tracker.title}</b>
-          <small>{tracker.address ?? "No public address"}</small>
+          <small>
+            {tracker.address ?? t("No public address", "无公开地址")}
+          </small>
         </span>
         <span className="o-ls-biz-area">
           {area ? <b>{LOCAL_AREAS[area].name}</b> : null}
@@ -167,7 +172,7 @@ function TrackerRow({
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-ls-biz-del"
         aria-label={`Delete ${tracker.title}`}
-        title="Delete business"
+        title={t("Delete business", "删除商家")}
         onClick={onDelete}
       >
         <TrashIcon aria-hidden />
@@ -177,8 +182,13 @@ function TrackerRow({
 }
 
 function ListGhost() {
+  const { t } = useLocale();
   return (
-    <ul className="o-ls-list" aria-busy aria-label="Loading businesses">
+    <ul
+      className="o-ls-list"
+      aria-busy
+      aria-label={t("Loading businesses", "正在加载商家")}
+    >
       {[180, 240, 150].map((width) => (
         <li key={width} className="o-ls-biz o-ls-biz-ghost">
           <span className="o-ls-biz-link">
@@ -229,6 +239,7 @@ const SAMPLE_RANKS = [
 ];
 
 function StartPanel({ onAdd }: { onAdd: () => void }) {
+  const { t } = useLocale();
   return (
     <section
       className="o-panel o-thick o-cast o-ls-start"
@@ -244,24 +255,44 @@ function StartPanel({ onAdd }: { onAdd: () => void }) {
         </div>
       </div>
       <div className="o-ls-start-head">
-        <h2 id="ls-start-title">Track where you rank on Google Maps</h2>
+        <h2 id="ls-start-title">
+          {t(
+            "Track where you rank on Google Maps",
+            "跟踪你在 Google 地图上的排名",
+          )}
+        </h2>
         <button type="button" className="o-btn o-btn-primary" onClick={onAdd}>
           <PlusIcon aria-hidden />
-          Add business
+          {t("Add business", "添加商家")}
         </button>
       </div>
       <ol className="o-ls-steps">
         <li>
-          <b>Find the listing</b>
-          <small>Search the business name and its city.</small>
+          <b>{t("Find the listing", "查找商家")}</b>
+          <small>
+            {t(
+              "Search the business name and its city.",
+              "输入商家名称和所在城市进行搜索。",
+            )}
+          </small>
         </li>
         <li>
-          <b>Choose keywords and an area</b>
-          <small>From a neighborhood to a whole metro area.</small>
+          <b>{t("Choose keywords and an area", "选择关键词和区域")}</b>
+          <small>
+            {t(
+              "From a neighborhood to a whole metro area.",
+              "支持从街区到整个都市圈的范围。",
+            )}
+          </small>
         </li>
         <li>
-          <b>Check rankings</b>
-          <small>Each check runs one search per keyword at every point.</small>
+          <b>{t("Check rankings", "检查排名")}</b>
+          <small>
+            {t(
+              "Each check runs one search per keyword at every point.",
+              "每次检查会在各个点位搜索每个关键词一次。",
+            )}
+          </small>
         </li>
       </ol>
     </section>
@@ -277,6 +308,7 @@ function DeleteDialog({
   tracker: Tracker;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: () =>
@@ -303,12 +335,15 @@ function DeleteDialog({
   return (
     <ConfirmAction
       title={`Delete ${tracker.title}?`}
-      confirmLabel="Delete business"
+      confirmLabel={t("Delete business", "删除商家")}
       pending={remove.isPending}
       onClose={onClose}
       onConfirm={() => remove.mutate()}
     >
-      Its keywords and ranking history are deleted too. This can't be undone.
+      {t(
+        "Its keywords and ranking history are deleted too. This can't be undone.",
+        "其关键词和排名历史也会永久删除。",
+      )}
     </ConfirmAction>
   );
 }

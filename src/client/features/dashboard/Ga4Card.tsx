@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
 import { percentChange } from "@/client/components/MetricsTable";
@@ -40,6 +41,7 @@ export function Ga4Card({
   projectId: string;
   connected: boolean;
 }) {
+  const { t } = useLocale();
   const reportQuery = useQuery({
     queryKey: ["dashboardGa4Report", projectId],
     queryFn: () => getGa4DashboardReport({ data: { projectId } }),
@@ -57,7 +59,7 @@ export function Ga4Card({
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("Organic traffic", "自然搜索流量")}
       icon={<GoogleAnalyticsLogo className="size-4" />}
       meta={<MetaParts parts={["Google Analytics", "last 28 days"]} />}
       action={
@@ -66,13 +68,16 @@ export function Ga4Card({
           params={{ projectId }}
           hash="google-analytics"
         >
-          Manage
+          {t("Manage", "管理")}
         </PanelLink>
       }
     >
       {reportQuery.isError ? (
         <PanelError
-          title="Couldn't load Google Analytics data"
+          title={t(
+            "Couldn't load Google Analytics data",
+            "无法加载 Google Analytics 数据",
+          )}
           error={reportQuery.error}
           icon={WarningIcon}
           retrying={reportQuery.isFetching}
@@ -95,14 +100,17 @@ export function Ga4Card({
         // period would otherwise draw a flat line in an empty box.
         <div className="o-dash-body">
           <div className="o-dash-chart-empty o-dash-fill">
-            No organic search traffic recorded in the last 28 days yet.
+            {t(
+              "No organic search traffic recorded in the last 28 days yet.",
+              "过去 28 天暂无自然搜索流量记录。",
+            )}
           </div>
         </div>
       ) : (
         <div className="o-dash-body">
           <dl className="o-dash-stats">
             <Stat
-              label="Sessions"
+              label={t("Sessions", "会话")}
               value={statValue(report.totals.sessions, formatCount)}
             >
               <Delta
@@ -114,7 +122,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Active users"
+              label={t("Active users", "活跃用户")}
               value={statValue(report.totals.activeUsers, formatCount)}
             >
               <Delta
@@ -126,7 +134,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Engagement rate"
+              label={t("Engagement rate", "互动率")}
               value={statValue(report.totals.engagementRate, formatCtr)}
             >
               <Delta
@@ -146,7 +154,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Key events"
+              label={t("Key events", "关键事件")}
               value={statValue(report.totals.keyEvents, formatCount)}
             >
               <Delta
@@ -161,7 +169,7 @@ export function Ga4Card({
           <TrendLines
             series={SERIES}
             data={report.trend}
-            label="Daily organic sessions"
+            label={t("Daily organic sessions", "每日自然搜索会话")}
           />
         </div>
       )}

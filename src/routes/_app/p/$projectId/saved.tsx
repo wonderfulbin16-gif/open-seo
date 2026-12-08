@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   createFileRoute,
   stripSearchParams,
@@ -74,6 +75,7 @@ export const Route = createFileRoute("/_app/p/$projectId/saved")({
 type OpenDialog = "import" | "tag" | "delete" | "manage" | null;
 
 function SavedKeywordsPage() {
+  const { t } = useLocale();
   const { projectId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -266,8 +268,11 @@ function SavedKeywordsPage() {
       <PageFrame
         head={
           <PageHead
-            title="Saved Keywords"
-            description="Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on."
+            title={t("Saved Keywords", "已保存的关键词")}
+            description={t(
+              "Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on.",
+              "管理从研究结果保存或导入的关键词，可添加标签并导出要处理的关键词。",
+            )}
             actions={
               total ? (
                 <SavedKeywordsHeadActions

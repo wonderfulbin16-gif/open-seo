@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -61,6 +62,7 @@ export function SearchPanel({
   connected: boolean;
   siteUrl: string | null;
 }) {
+  const { t } = useLocale();
   const [dateRange, setDateRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
   const reportQuery = useQuery({
@@ -89,13 +91,13 @@ export function SearchPanel({
     <DashPanel
       id="search"
       wide
-      title="Google Search"
+      title={t("Google Search", "Google 搜索")}
       icon={<GoogleSearchConsoleLogo className="size-4" />}
       action={
         <>
           <Seg
             size="sm"
-            label="Date range"
+            label={t("Date range", "日期范围")}
             value={dateRange}
             onChange={setDateRange}
             options={RANGES}
@@ -114,7 +116,10 @@ export function SearchPanel({
         <div className="o-dash-main">
           {reportQuery.isError && !report ? (
             <PanelError
-              title="Couldn't load Search Console data"
+              title={t(
+                "Couldn't load Search Console data",
+                "无法加载 Search Console 数据",
+              )}
               error={reportQuery.error}
               icon={WarningIcon}
               retrying={reportQuery.isFetching}
@@ -131,7 +136,10 @@ export function SearchPanel({
               aria-busy={reportQuery.isPlaceholderData || undefined}
             >
               <dl className="o-dash-stats">
-                <Stat label="Clicks" value={formatCount(report.totals.clicks)}>
+                <Stat
+                  label={t("Clicks", "点击次数")}
+                  value={formatCount(report.totals.clicks)}
+                >
                   <Delta
                     change={percentChange(
                       report.totals.clicks,
@@ -141,7 +149,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Impressions"
+                  label={t("Impressions", "展示次数")}
                   value={formatCount(report.totals.impressions)}
                 >
                   <Delta
@@ -153,7 +161,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Click-through rate"
+                  label={t("Click-through rate", "点击率")}
                   value={formatCtr(report.totals.ctr)}
                 >
                   <Delta
@@ -169,7 +177,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Average position"
+                  label={t("Average position", "平均排名")}
                   value={
                     report.totals.impressions > 0
                       ? formatPosition(report.totals.position)
@@ -193,18 +201,24 @@ export function SearchPanel({
                 </Stat>
               </dl>
               <div className="o-dash-chart-head">
-                <h3 className="o-sub-title">Daily</h3>
+                <h3 className="o-sub-title">{t("Daily", "每日")}</h3>
                 <Legend series={SERIES} />
               </div>
               {report.totals.impressions > 0 ? (
                 <TrendLines
                   series={SERIES}
                   data={report.trend}
-                  label="Daily clicks and impressions from Google Search"
+                  label={t(
+                    "Daily clicks and impressions from Google Search",
+                    "Google 搜索每日点击和展示次数",
+                  )}
                 />
               ) : (
                 <div className="o-dash-chart-empty">
-                  No search data for this period yet.
+                  {t(
+                    "No search data for this period yet.",
+                    "此时间段暂无搜索数据。",
+                  )}
                 </div>
               )}
             </div>
@@ -228,6 +242,7 @@ function NewQueries({
   projectId: string;
   siteUrl: string | null;
 }) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ["dashboardEmergingQueries", projectId, siteUrl],
     queryFn: () => getDashboardEmergingQueries({ data: { projectId } }),
@@ -241,16 +256,23 @@ function NewQueries({
     <aside className="o-dash-side" aria-labelledby="new-queries-title">
       <div className="o-sub-head">
         <h3 className="o-sub-title o-dash-side-title" id="new-queries-title">
-          New this week
+          {t("New this week", "本周新增")}
           {rows.length ? (
             <span className="o-count o-tnum">{fmtInt(rows.length)}</span>
           ) : null}
         </h3>
-        <InfoTip label="About new keywords">
-          <p>Searches where your website recently appeared on Google.</p>
+        <InfoTip label={t("About new keywords", "关于新增关键词")}>
           <p>
-            We saw these in the latest week of Search Console data, but not in
-            the previous four weeks.
+            {t(
+              "Searches where your website recently appeared on Google.",
+              "你的网站近期在 Google 搜索中出现时对应的查询词。",
+            )}
+          </p>
+          <p>
+            {t(
+              "We saw these in the latest week of Search Console data, but not in the previous four weeks.",
+              "这些查询词在 Search Console 最近一周的数据中出现，前四周未出现。",
+            )}
           </p>
         </InfoTip>
       </div>
@@ -266,7 +288,7 @@ function NewQueries({
         </ul>
       ) : query.isError ? (
         <PanelError
-          title="Couldn't load new keywords"
+          title={t("Couldn't load new keywords", "无法加载新增关键词")}
           error={query.error}
           retrying={query.isFetching}
           onRetry={() => void query.refetch()}
@@ -278,19 +300,24 @@ function NewQueries({
           </span>
           <h3>
             {data?.value.hasSearchData
-              ? "No new keywords this week"
-              : "No search data yet"}
+              ? t("No new keywords this week", "本周没有新增关键词")
+              : t("No search data yet", "暂无搜索数据")}
           </h3>
           {data?.value.hasSearchData ? null : (
-            <p>Google hasn't reported searches for your website yet.</p>
+            <p>
+              {t(
+                "Google hasn't reported searches for your website yet.",
+                "Google 尚未提供与你的网站相关的搜索数据。",
+              )}
+            </p>
           )}
         </div>
       ) : (
         <>
           <div className="o-dash-list-head" aria-hidden>
-            <span>Keyword</span>
-            <span>Impr.</span>
-            <span>Clicks</span>
+            <span>{t("Keyword", "关键词")}</span>
+            <span>{t("Impr.", "展示")}</span>
+            <span>{t("Clicks", "点击次数")}</span>
           </div>
           <ul className="o-dash-list">
             {rows.slice(0, 6).map((row) => (
@@ -313,11 +340,11 @@ function NewQueries({
           to="/p/$projectId"
           params={{ projectId }}
           search={{ tab: "keywords" }}
-          aria-label="View all new keywords"
+          aria-label={t("View all new keywords", "查看全部新增关键词")}
         >
           {rows.length > 6
             ? `All ${fmtInt(rows.length)} new keywords`
-            : "All keywords"}
+            : t("All keywords", "所有关键词")}
         </PanelLink>
       </div>
     </aside>

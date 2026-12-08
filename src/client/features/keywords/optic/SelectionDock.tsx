@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { BookmarkSimpleIcon, CopyIcon } from "@phosphor-icons/react";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import {
@@ -13,6 +14,7 @@ export function SelectionDock({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   const selected = controller.selectedKeywordRows;
   const count = selected.length;
   return (
@@ -32,7 +34,7 @@ export function SelectionDock({
         onClick={controller.handleSaveKeywords}
       >
         <BookmarkSimpleIcon aria-hidden />
-        <span className="o-t">Save</span>
+        <span className="o-t">{t("Save", "保存")}</span>
       </button>
       <ExportMenu
         trigger="dock"
@@ -45,7 +47,7 @@ export function SelectionDock({
         onClick={() => void copyLines(selected.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy", "复制")}</span>
       </button>
     </Dock>
   );

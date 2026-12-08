@@ -20,16 +20,13 @@ import {
 } from "@/client/components/optic";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { useOrganizations } from "@/client/features/settings/useOrganizations";
+import { useLocale } from "@/client/lib/locale";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
 import { GhostRows, LoadError, Section } from "./optic/layout";
 
 // Better Auth rejects longer names with INVALID_NAME_LENGTH.
 const MAX_KEY_NAME_LENGTH = 32;
-
-const createKeySchema = z.object({
-  name: z.string().trim().min(1, "Name is required"),
-});
 
 // Stamped server-side when the key is created (see the /api-key/create hook
 // in lib/auth.ts). Older keys were backfilled; only keys whose user had no
@@ -39,29 +36,30 @@ const apiKeyMetadataSchema = z.looseObject({
 });
 
 export function ApiKeySettings() {
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "zh-CN" ? locale : undefined;
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
-  const [revoking, setRevoking] = useState<{ id: string; name: string } | null>(
-    null,
-  );
+  const [revoking, setRevoking] = useState<{
+    id: string;
+    name: string | null;
+  } | null>(null);
   const {
     hasMultiple: showOrganization,
     activeOrganizationName,
     organizationName,
   } = useOrganizations();
 
-  const mcpUrl =
-    typeof window === "undefined"
-      ? "https://app.openseo.so/mcp"
-      : `${window.location.origin}/mcp`;
-
   const apiKeysQuery = useQuery({
     queryKey: ["apiKeys"],
     queryFn: async () => {
       const result = await authClient.apiKey.list();
       if (result.error) {
-        throw new Error(result.error.message ?? "Failed to load API keys");
+        throw new Error(
+          result.error.message ??
+            t("Failed to load API keys", "无法加载 API 密钥"),
+        );
       }
       return result.data.apiKeys.map((key) => ({
         id: key.id,
@@ -80,7 +78,10 @@ export function ApiKeySettings() {
     mutationFn: async (keyName: string) => {
       const result = await authClient.apiKey.create({ name: keyName });
       if (result.error || !result.data?.key) {
-        throw new Error(result.error?.message ?? "Failed to create the key");
+        throw new Error(
+          result.error?.message ??
+            t("Failed to create the key", "无法创建密钥"),
+        );
       }
       return result.data.key;
     },
@@ -95,12 +96,14 @@ export function ApiKeySettings() {
     mutationFn: async (keyId: string) => {
       const result = await authClient.apiKey.delete({ keyId });
       if (result.error) {
-        throw new Error(result.error.message ?? "Failed to revoke the key");
+        throw new Error(
+          result.error.message ?? t("Failed to revoke the key", "无法撤销密钥"),
+        );
       }
     },
     onSuccess: () => {
       captureClientEvent("mcp:api_key_revoked");
-      toast.success("API key revoked");
+      toast.success(t("API key revoked", "已撤销 API 密钥"));
       setRevoking(null);
       void queryClient.invalidateQueries({ queryKey: ["apiKeys"] });
     },
@@ -109,7 +112,11 @@ export function ApiKeySettings() {
   const form = useAppForm({
     defaultValues: { name: "" },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: createKeySchema },
+    validators: {
+      onDynamic: z.object({
+        name: z.string().trim().min(1, t("Name is required", "请输入名称")),
+      }),
+    },
     onSubmit: async ({ value }) => {
       await createMutation.mutateAsync(value.name.trim());
     },
@@ -125,15 +132,17 @@ export function ApiKeySettings() {
   const columns: GridColumn<ApiKey>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("Name", "名称"),
       width: "minmax(160px, 1fr)",
       cell: (key) => (
-        <span className="o-ws-strong">{key.name || "Unnamed key"}</span>
+        <span className="o-ws-strong">
+          {key.name || t("Unnamed key", "未命名密钥")}
+        </span>
       ),
     },
     {
       id: "key",
-      header: "Key",
+      header: t("Key", "密钥"),
       width: "120px",
       cell: (key) => (
         <span className="o-ws-mono o-ws-muted" data-ph-mask>
@@ -145,7 +154,7 @@ export function ApiKeySettings() {
       ? [
           {
             id: "organization",
-            header: "Organization",
+            header: t("Organization", "组织"),
             width: "minmax(120px, 0.8fr)",
             hideBelow: 640,
             cell: (key: ApiKey) => (
@@ -158,20 +167,24 @@ export function ApiKeySettings() {
       : []),
     {
       id: "created",
-      header: "Created",
+      header: t("Created", "创建日期"),
       width: "110px",
       hideBelow: 560,
       cell: (key) => (
-        <span className="o-ws-muted">{key.createdAt.toLocaleDateString()}</span>
+        <span className="o-ws-muted">
+          {key.createdAt.toLocaleDateString(dateLocale)}
+        </span>
       ),
     },
     {
       id: "lastUsed",
-      header: "Last used",
+      header: t("Last used", "上次使用"),
       width: "110px",
       cell: (key) => (
         <span className="o-ws-muted">
-          {key.lastRequest ? key.lastRequest.toLocaleDateString() : "Never"}
+          {key.lastRequest
+            ? key.lastRequest.toLocaleDateString(dateLocale)
+            : t("Never", "从未使用")}
         </span>
       ),
     },
@@ -179,19 +192,21 @@ export function ApiKeySettings() {
 
   return (
     <Section
-      title="API keys"
+      title={t("API keys", "API 密钥")}
       count={apiKeysQuery.data?.length || undefined}
       description={
         <>
-          For MCP clients where signing in with OAuth doesn&rsquo;t work, like
-          remote agents such as Hermes.{" "}
+          {t(
+            "For MCP clients where signing in with OAuth doesn’t work, like remote agents such as Hermes. ",
+            "适用于无法通过 OAuth 登录的 MCP 客户端，例如 Hermes 等远程代理。",
+          )}
           <a
             className="o-ws-link"
             href="https://openseo.so/docs/mcp"
             target="_blank"
             rel="noreferrer"
           >
-            Setup guide
+            {t("Setup guide", "配置指南")}
             <ArrowUpRightIcon aria-hidden />
           </a>
         </>
@@ -202,25 +217,35 @@ export function ApiKeySettings() {
           icon={<PlusIcon aria-hidden />}
           onClick={() => setIsCreateOpen(true)}
         >
-          Create API key
+          {t("Create API key", "创建 API 密钥")}
         </Btn>
       }
       flush
     >
       {apiKeysQuery.isPending ? (
-        <GhostRows rows={2} label="Loading API keys" />
+        <GhostRows
+          rows={2}
+          label={t("Loading API keys", "正在加载 API 密钥")}
+        />
       ) : apiKeysQuery.data === undefined ? (
         <LoadError
           error={apiKeysQuery.error}
-          fallback="We couldn't load your API keys."
+          fallback={t(
+            "We couldn't load your API keys.",
+            "无法加载你的 API 密钥。",
+          )}
           onRetry={() => void apiKeysQuery.refetch()}
           retrying={apiKeysQuery.isFetching}
         />
       ) : apiKeysQuery.data.length === 0 ? (
-        <SectionMessage compact icon={KeyIcon} title="No API keys yet" />
+        <SectionMessage
+          compact
+          icon={KeyIcon}
+          title={t("No API keys yet", "暂无 API 密钥")}
+        />
       ) : (
         <DataGrid
-          label="API keys"
+          label={t("API keys", "API 密钥")}
           columns={columns}
           rows={apiKeysQuery.data}
           getRowId={(key) => key.id}
@@ -229,10 +254,13 @@ export function ApiKeySettings() {
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn o-ws-quiet-danger"
-              aria-label={`Revoke ${key.name || "API key"}`}
-              title="Revoke"
+              aria-label={t(
+                `Revoke ${key.name || "API key"}`,
+                `撤销 ${key.name || "API 密钥"}`,
+              )}
+              title={t("Revoke", "撤销")}
               onClick={() =>
-                setRevoking({ id: key.id, name: key.name || "Unnamed key" })
+                setRevoking({ id: key.id, name: key.name ?? null })
               }
             >
               <TrashIcon aria-hidden />
@@ -243,55 +271,34 @@ export function ApiKeySettings() {
 
       {revoking ? (
         <ConfirmAction
-          title={`Revoke “${revoking.name}”?`}
-          confirmLabel="Revoke key"
+          title={t(
+            `Revoke “${revoking.name || "Unnamed key"}”?`,
+            `撤销“${revoking.name || "未命名密钥"}”？`,
+          )}
+          confirmLabel={t("Revoke key", "撤销密钥")}
           pending={revokeMutation.isPending}
           onClose={() => setRevoking(null)}
           onConfirm={() => revokeMutation.mutate(revoking.id)}
         >
-          Clients using it will stop working.
+          {t(
+            "Clients using it will stop working.",
+            "使用此密钥的客户端将无法继续访问。",
+          )}
         </ConfirmAction>
       ) : null}
 
       {isCreateOpen ? (
         createdKey ? (
-          <GlassDialog
-            title="Copy your new API key"
-            // The key is shown once, so only Done closes the reveal step.
-            busy
-            onClose={closeCreateModal}
-            description={
-              <>
-                It won&rsquo;t be shown again. Send it as{" "}
-                <code>Authorization: Bearer</code> to{" "}
-                <code className="o-ws-break">{mcpUrl}</code>.
-              </>
-            }
-          >
-            <div className="o-ws-cmd">
-              <pre data-ph-mask>
-                <code>{createdKey}</code>
-              </pre>
-              <CopyButton
-                value={createdKey}
-                successMessage="API key copied"
-                label="Copy API key"
-                variant="quiet"
-                iconOnly
-              />
-            </div>
-            <div className="o-dialog-actions">
-              <Btn variant="primary" onClick={closeCreateModal}>
-                Done
-              </Btn>
-            </div>
-          </GlassDialog>
+          <NewKeyDialog apiKey={createdKey} onClose={closeCreateModal} />
         ) : (
           <GlassDialog
-            title="Create API key"
+            title={t("Create API key", "创建 API 密钥")}
             description={
               showOrganization
-                ? `This key works in ${activeOrganizationName}.`
+                ? t(
+                    `This key works in ${activeOrganizationName}.`,
+                    `此密钥适用于 ${activeOrganizationName}。`,
+                  )
                 : undefined
             }
             onClose={closeCreateModal}
@@ -303,8 +310,11 @@ export function ApiKeySettings() {
                 <form.AppField name="name">
                   {(field) => (
                     <field.TextField
-                      label="Name"
-                      placeholder="Claude Code on laptop"
+                      label={t("Name", "名称")}
+                      placeholder={t(
+                        "Claude Code on laptop",
+                        "例如：笔记本上的 Claude Code",
+                      )}
                       maxLength={MAX_KEY_NAME_LENGTH}
                       required
                       autoFocus
@@ -313,7 +323,7 @@ export function ApiKeySettings() {
                 </form.AppField>
                 <div className="o-dialog-actions">
                   <Btn variant="quiet" onClick={closeCreateModal}>
-                    Cancel
+                    {t("Cancel", "取消")}
                   </Btn>
                   <form.Subscribe selector={(state) => state.isSubmitting}>
                     {(isSubmitting) => (
@@ -322,7 +332,7 @@ export function ApiKeySettings() {
                         variant="primary"
                         pending={isSubmitting}
                       >
-                        Create
+                        {t("Create", "创建")}
                       </Btn>
                     )}
                   </form.Subscribe>
@@ -333,5 +343,55 @@ export function ApiKeySettings() {
         )
       ) : null}
     </Section>
+  );
+}
+
+function NewKeyDialog({
+  apiKey,
+  onClose,
+}: {
+  apiKey: string;
+  onClose: () => void;
+}) {
+  const { t } = useLocale();
+  const mcpUrl =
+    typeof window === "undefined"
+      ? "https://app.openseo.so/mcp"
+      : `${window.location.origin}/mcp`;
+
+  return (
+    <GlassDialog
+      title={t("Copy your new API key", "复制新的 API 密钥")}
+      // The key is shown once, so only Done closes the reveal step.
+      busy
+      onClose={onClose}
+      description={
+        <>
+          {t("It won’t be shown again. Send it as ", "密钥仅显示一次。请使用 ")}
+          <code>Authorization: Bearer</code>
+          {t(" to ", " 请求头将密钥发送到 ")}
+          <code className="o-ws-break">{mcpUrl}</code>
+          {t(".", "。")}
+        </>
+      }
+    >
+      <div className="o-ws-cmd">
+        <pre data-ph-mask>
+          <code>{apiKey}</code>
+        </pre>
+        <CopyButton
+          value={apiKey}
+          successMessage={t("API key copied", "已复制 API 密钥")}
+          label={t("Copy API key", "复制 API 密钥")}
+          variant="quiet"
+          iconOnly
+        />
+      </div>
+      <div className="o-dialog-actions">
+        <Btn variant="primary" onClick={onClose}>
+          {t("Done", "完成")}
+        </Btn>
+      </div>
+    </GlassDialog>
   );
 }

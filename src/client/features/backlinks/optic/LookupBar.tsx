@@ -1,3 +1,5 @@
+import { useLocale } from "@/client/lib/locale";
+import { researchScopeCopy } from "@/client/features/domain/components/researchScopeCopy";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -21,9 +23,7 @@ import {
   defaultScopeForInput,
   parseBacklinksTarget,
   RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
   RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
 
@@ -63,6 +63,7 @@ export function LookupBar({
   onSubmit: (values: Draft) => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useLocale();
   const [scopePicked, setScopePicked] = useState(false);
   const form = useForm({
     defaultValues: initialValues,
@@ -88,7 +89,7 @@ export function LookupBar({
     <form
       noValidate
       role="search"
-      aria-label="Backlinks lookup"
+      aria-label={t("Backlinks lookup", "外链查询")}
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -107,8 +108,11 @@ export function LookupBar({
                 ref={inputRef}
                 className="bl-q-input"
                 value={field.state.value}
-                placeholder="Enter a domain or page URL, like example.com"
-                aria-label="Domain or URL"
+                placeholder={t(
+                  "Enter a domain or page URL, like example.com",
+                  "输入域名或页面网址，例如 example.com",
+                )}
+                aria-label={t("Domain or URL", "域名或网址")}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "bl-target-error" : undefined}
                 autoComplete="off"
@@ -140,7 +144,7 @@ export function LookupBar({
             )}
           </form.Field>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("Search", "搜索")}
           </button>
         </div>
       </div>
@@ -162,6 +166,8 @@ function ScopeMenu({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const { locale, t } = useLocale();
+  const selected = researchScopeCopy(value, locale);
   const [open, setOpen] = useState(false);
   const Icon = SCOPE_ICONS[value];
   return (
@@ -171,12 +177,15 @@ function ScopeMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet bl-scope-btn"
-            aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
+            aria-label={t(
+              `Scope: ${selected.label}`,
+              `范围：${selected.label}`,
+            )}
           />
         }
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {selected.label}
         <CaretDownIcon aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -185,12 +194,17 @@ function ScopeMenu({
         className="o-pop o-area-backlinks bl-scope-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Which links count</b>
-          <span>Applies to your next search</span>
+          <b>{t("Which links count", "外链统计范围")}</b>
+          <span>{t("Applies to your next search", "下次搜索时生效")}</span>
         </div>
-        <div className="o-radio-list" role="radiogroup" aria-label="Scope">
+        <div
+          className="o-radio-list"
+          role="radiogroup"
+          aria-label={t("Scope", "范围")}
+        >
           {RESEARCH_SCOPES.map((scope) => {
             const ItemIcon = SCOPE_ICONS[scope];
+            const copy = researchScopeCopy(scope, locale);
             return (
               <button
                 key={scope}
@@ -205,9 +219,9 @@ function ScopeMenu({
               >
                 <ItemIcon className="bl-scope-ic" aria-hidden />
                 <span>
-                  <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
+                  <b>{copy.label}</b>
                   <small>
-                    {RESEARCH_SCOPE_DESCRIPTIONS[scope]}
+                    {copy.description}
                     <span className="bl-example">
                       {RESEARCH_SCOPE_EXAMPLES[scope]}
                     </span>

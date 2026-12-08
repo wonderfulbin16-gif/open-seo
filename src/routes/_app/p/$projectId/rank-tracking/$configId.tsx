@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ export const Route = createFileRoute(
 });
 
 function RankTrackingConfigRoute() {
+  const { t } = useLocale();
   const { projectId, configId } = Route.useParams();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -65,7 +67,7 @@ function RankTrackingConfigRoute() {
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load this tracker"
+              title={t("Couldn't load this tracker", "无法加载此跟踪项")}
               actions={
                 <button
                   type="button"
@@ -78,7 +80,7 @@ function RankTrackingConfigRoute() {
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               }
             >
@@ -90,18 +92,21 @@ function RankTrackingConfigRoute() {
           ) : (
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
-              title="This tracker isn't here"
+              title={t("This tracker isn't here", "找不到这个跟踪项")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"
                   to="/p/$projectId/rank-tracking"
                   params={{ projectId }}
                 >
-                  Back to tracked domains
+                  {t("Back to tracked domains", "返回已跟踪的域名")}
                 </Link>
               }
             >
-              It was archived, or it belongs to another project.
+              {t(
+                "It was archived, or it belongs to another project.",
+                "此跟踪项已归档，或属于其他项目。",
+              )}
             </SectionMessage>
           )}
         </Panel>

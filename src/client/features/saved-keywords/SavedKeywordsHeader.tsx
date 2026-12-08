@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { ArrowClockwiseIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import {
@@ -24,6 +25,7 @@ export function SavedKeywordsHeadActions({
   onImport: () => void;
   onRefreshMetrics: () => void;
 }) {
+  const { t } = useLocale();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
@@ -33,15 +35,18 @@ export function SavedKeywordsHeadActions({
         onClick={onImport}
       >
         <UploadSimpleIcon aria-hidden />
-        Import
+        {t("Import", "导入")}
       </button>
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm"
         title={
           refreshing
-            ? "Updating stats…"
-            : "Fetch new volume, difficulty and CPC for every saved keyword"
+            ? t("Updating stats…", "正在更新数据…")
+            : t(
+                "Fetch new volume, difficulty and CPC for every saved keyword",
+                "获取所有已保存关键词的最新搜索量、难度和每次点击费用",
+              )
         }
         // Busy, not disabled: the spinner stays at full strength.
         aria-busy={refreshing}
@@ -54,7 +59,7 @@ export function SavedKeywordsHeadActions({
         ) : (
           <ArrowClockwiseIcon aria-hidden />
         )}
-        Update stats
+        {t("Update stats", "更新数据")}
       </button>
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent
@@ -67,9 +72,10 @@ export function SavedKeywordsHeadActions({
               {total === 1 ? "keyword" : "keywords"}?
             </DialogTitle>
             <DialogDescription className="o-dialog-body">
-              Volume, difficulty and CPC are fetched again for every saved
-              keyword in this project, including any the filters hide. Each
-              keyword uses credits.
+              {t(
+                "Volume, difficulty and CPC are fetched again for every saved keyword in this project, including any the filters hide. Each keyword uses credits.",
+                "重新获取项目中所有已保存关键词的搜索量、难度和每次点击费用，包括被筛选隐藏的关键词。每个关键词都会消耗积分。",
+              )}
             </DialogDescription>
           </div>
           <div className="o-dialog-actions o-sk-dialog-foot">
@@ -78,7 +84,7 @@ export function SavedKeywordsHeadActions({
               className="o-btn o-btn-quiet"
               onClick={() => setConfirming(false)}
             >
-              Cancel
+              {t("Cancel", "取消")}
             </button>
             <button
               type="button"
@@ -88,7 +94,7 @@ export function SavedKeywordsHeadActions({
                 onRefreshMetrics();
               }}
             >
-              Update stats
+              {t("Update stats", "更新数据")}
             </button>
           </div>
         </DialogContent>

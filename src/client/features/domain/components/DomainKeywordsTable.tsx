@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import {
   DataGrid,
@@ -41,10 +42,11 @@ export function DomainKeywordsTable({
   selection,
   rowActions,
 }: Props) {
+  const { t } = useLocale();
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: "minmax(180px, 1.5fr)",
       cell: (row) => (
         <span className="o-kw" title={row.keyword}>
@@ -54,7 +56,7 @@ export function DomainKeywordsTable({
     },
     {
       id: "rank",
-      header: "Rank",
+      header: t("Rank", "排名"),
       width: "72px",
       align: "end",
       sortable: true,
@@ -62,46 +64,52 @@ export function DomainKeywordsTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic", "流量"),
       width: "92px",
       align: "end",
       sortable: true,
-      help: "Estimated visits a month from this keyword",
+      help: t(
+        "Estimated visits a month from this keyword",
+        "此关键词每月带来的估计访问量",
+      ),
       cell: (row) => nil(row.traffic, fmtInt(Math.round(row.traffic ?? 0))),
     },
     {
       id: "volume",
-      header: "Volume",
+      header: t("Volume", "搜索量"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Average monthly searches",
+      help: t("Average monthly searches", "平均月搜索量"),
       hideBelow: 640,
       cell: (row) => nil(row.searchVolume, fmtInt(row.searchVolume)),
     },
     {
       id: "score",
-      header: "Difficulty",
+      header: t("Difficulty", "难度"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      help: t(
+        "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+        "自然搜索排名难度，范围为 0 至 100。数值越高，越难进入 Google 前 10 名。",
+      ),
       hideBelow: 760,
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC", "每次点击费用"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "Cost per click in USD",
+      help: t("Cost per click in USD", "每次点击费用（美元）"),
       hideBelow: 900,
       cell: (row) => nil(row.cpc, fmtMoney(row.cpc)),
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("Ranking page", "获得排名的页面"),
       width: "minmax(140px, 1fr)",
       hideBelow: 560,
       cell: (row) => (
@@ -116,7 +124,7 @@ export function DomainKeywordsTable({
 
   return (
     <DataGrid
-      label="Top keywords"
+      label={t("Top keywords", "排名靠前的关键词")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.keyword}

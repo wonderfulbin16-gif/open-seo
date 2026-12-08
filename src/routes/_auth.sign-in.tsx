@@ -13,6 +13,7 @@ import {
 import { signUpStatusQueryOptions } from "@/client/features/auth/signUpStatus";
 import { useSocialAuth } from "@/client/features/auth/useSocialAuth";
 import { getFormError } from "@/client/lib/forms";
+import { useLocale } from "@/client/lib/locale";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -24,11 +25,6 @@ import { asksForChatGptSignIn } from "@/shared/chatgpt-sign-in";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
 
-const signInSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-  password: z.string().min(1, "Enter your password."),
-});
-
 const CHATGPT_AUTO_STARTED_KEY = "chatgpt-sign-in-auto-started";
 
 export const Route = createFileRoute("/_auth/sign-in")({
@@ -38,6 +34,7 @@ export const Route = createFileRoute("/_auth/sign-in")({
 });
 
 function SignInPage() {
+  const { t } = useLocale();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const {
@@ -94,7 +91,13 @@ function SignInPage() {
       password: "",
     },
     validators: {
-      onSubmit: signInSchema,
+      onSubmit: z.object({
+        email: z
+          .string()
+          .trim()
+          .email(t("Enter a valid email address.", "请输入有效的邮箱地址。")),
+        password: z.string().min(1, t("Enter your password.", "请输入密码。")),
+      }),
     },
     onSubmit: async ({ formApi, value }) => {
       try {
@@ -133,14 +136,19 @@ function SignInPage() {
 
         formApi.setErrorMap({
           onSubmit: {
-            form: result.error.message || "We couldn't sign you in.",
+            form:
+              result.error.message ||
+              t("We couldn't sign you in.", "登录失败。"),
             fields: {},
           },
         });
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to sign in right now. Please try again.",
+            form: t(
+              "Unable to sign in right now. Please try again.",
+              "暂时无法登录，请重试。",
+            ),
             fields: {},
           },
         });
@@ -150,12 +158,14 @@ function SignInPage() {
 
   return (
     <AuthPageCard
-      title="Sign in"
+      title={t("Sign in", "登录")}
       footer={
         emailOnly ? (
           <p>
-            Need an account? Ask an administrator for an invitation. Forgot your
-            password? Ask your server administrator to reset it.
+            {t(
+              "Need an account? Ask an administrator for an invitation. Forgot your password? Ask your server administrator to reset it.",
+              "需要账号？请联系管理员发送邀请。忘记密码？请联系服务器管理员重置。",
+            )}
           </p>
         ) : isHostedMode ? (
           <div
@@ -167,7 +177,7 @@ function SignInPage() {
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Forgot password?
+                {t("Forgot password?", "忘记密码？")}
               </Link>
             ) : null}
             <Link
@@ -175,7 +185,7 @@ function SignInPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link"
             >
-              Create account
+              {t("Create account", "创建账号")}
             </Link>
           </div>
         ) : null
@@ -184,7 +194,7 @@ function SignInPage() {
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("Continue with Google", "使用 Google 继续")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -198,8 +208,11 @@ function SignInPage() {
             <TermsAgreementNotice
               action={
                 chatGptEnabled
-                  ? "By continuing with Google or ChatGPT"
-                  : "By continuing with Google"
+                  ? t(
+                      "By continuing with Google or ChatGPT",
+                      "继续使用 Google 或 ChatGPT",
+                    )
+                  : t("By continuing with Google", "继续使用 Google")
               }
             />
           ) : null}
@@ -213,10 +226,10 @@ function SignInPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("Email address", "邮箱地址")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("Email address...", "输入邮箱地址…")}
                   autoComplete="email"
                   required
                 />
@@ -225,10 +238,10 @@ function SignInPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("Password", "密码")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("Password...", "输入密码…")}
                   autoComplete="current-password"
                   required
                 />
@@ -254,7 +267,9 @@ function SignInPage() {
                       className="w-full"
                       pending={isSubmitting}
                     >
-                      {isSubmitting ? "Signing in..." : "Sign in"}
+                      {isSubmitting
+                        ? t("Signing in...", "正在登录…")
+                        : t("Sign in", "登录")}
                     </Btn>
                   </>
                 );

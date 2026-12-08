@@ -16,10 +16,11 @@ import {
   TurnstileWidget,
   useTurnstileCaptcha,
 } from "@/client/features/auth/TurnstileWidget";
-import { passwordSchema } from "@/client/features/auth/passwordSchema";
+import { createPasswordSchema } from "@/client/features/auth/passwordSchema";
 import { signUpStatusQueryOptions } from "@/client/features/auth/signUpStatus";
 import { useSocialAuth } from "@/client/features/auth/useSocialAuth";
 import { getFormError } from "@/client/lib/forms";
+import { useLocale } from "@/client/lib/locale";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -36,17 +37,6 @@ const UTM_PARAMS = [
   "utm_campaign",
   "utm_content",
 ] as const;
-
-const signUpSchema = z
-  .object({
-    email: z.string().trim().email("Enter a valid email address."),
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((value) => value.password === value.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
 
 export const Route = createFileRoute("/_auth/sign-up")({
   head: () => pageHead("Sign up"),
@@ -69,6 +59,7 @@ export const Route = createFileRoute("/_auth/sign-up")({
 });
 
 function SignUpPage() {
+  const { t } = useLocale();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { redirectTo, isHostedMode, isBetterAuthMode, chatGptEnabled } =
@@ -128,7 +119,19 @@ function SignUpPage() {
       confirmPassword: "",
     },
     validators: {
-      onSubmit: signUpSchema,
+      onSubmit: z
+        .object({
+          email: z
+            .string()
+            .trim()
+            .email(t("Enter a valid email address.", "请输入有效的邮箱地址。")),
+          password: createPasswordSchema(t),
+          confirmPassword: z.string(),
+        })
+        .refine((value) => value.password === value.confirmPassword, {
+          message: t("Passwords do not match.", "两次输入的密码不一致。"),
+          path: ["confirmPassword"],
+        }),
     },
     onSubmit: async ({ formApi, value }) => {
       const captchaToken = captcha.tokenRef.current;
@@ -170,7 +173,9 @@ function SignUpPage() {
           if (isTurnstileEnabled) captcha.reset();
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || "Unable to create account.",
+              form:
+                result.error.message ||
+                t("Unable to create account.", "无法创建账号。"),
               fields: {},
             },
           });
@@ -194,7 +199,10 @@ function SignUpPage() {
               onSubmit: {
                 form:
                   signedIn.error.message ||
-                  "Account created. Sign in to continue.",
+                  t(
+                    "Account created. Sign in to continue.",
+                    "账号已创建，请登录后继续。",
+                  ),
                 fields: {},
               },
             });
@@ -210,7 +218,10 @@ function SignUpPage() {
         if (isTurnstileEnabled) captcha.reset();
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to create account right now. Please try again.",
+            form: t(
+              "Unable to create account right now. Please try again.",
+              "暂时无法创建账号，请重试。",
+            ),
             fields: {},
           },
         });
@@ -222,8 +233,11 @@ function SignUpPage() {
     if (signUpStatus.isPending) return <PageLoading />;
     return (
       <AuthPageCard
-        title="Registration is closed"
-        helperText="Ask an administrator for an invitation."
+        title={t("Registration is closed", "注册已关闭")}
+        helperText={t(
+          "Ask an administrator for an invitation.",
+          "请联系管理员发送邀请。",
+        )}
         footer={
           <p>
             <Link
@@ -231,7 +245,7 @@ function SignUpPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("Back to sign in", "返回登录")}
             </Link>
           </p>
         }
@@ -243,59 +257,44 @@ function SignUpPage() {
 
   return (
     <AuthPageCard
-      title={firstAccount ? "Create the admin account" : "Create your account"}
+      title={
+        firstAccount
+          ? t("Create the admin account", "创建管理员账号")
+          : t("Create your account", "创建账号")
+      }
       helperText={
         firstAccount
-          ? "This installation has no accounts yet. The first one becomes the administrator."
+          ? t(
+              "This installation has no accounts yet. The first one becomes the administrator.",
+              "此实例还没有账号。第一个创建的账号将成为管理员。",
+            )
           : invited
-            ? "Use the email address that received the invitation."
+            ? t(
+                "Use the email address that received the invitation.",
+                "请使用收到邀请的邮箱地址。",
+              )
             : undefined
       }
       footer={
-        standalone ? (
-          firstAccount ? null : (
-            <p>
-              Already have an account?{" "}
-              <Link
-                to="/sign-in"
-                search={getSignInSearch(redirectTo)}
-                className="o-auth-link"
-              >
-                Sign in
-              </Link>
-            </p>
-          )
-        ) : isHostedMode ? (
-          showEmailForm ? (
-            <button
-              type="button"
-              className="o-auth-link"
-              onClick={() => {
-                setShowEmailForm(false);
-                google.clearError();
-              }}
-            >
-              Back to signup
-            </button>
-          ) : (
-            <p>
-              Already have an account?{" "}
-              <Link
-                to="/sign-in"
-                search={getSignInSearch(redirectTo)}
-                className="o-auth-link"
-              >
-                Sign in
-              </Link>
-            </p>
-          )
+        isHostedMode || (standalone && !firstAccount) ? (
+          <SignUpFooter
+            redirectTo={redirectTo}
+            onBack={
+              isHostedMode && showEmailForm
+                ? () => {
+                    setShowEmailForm(false);
+                    google.clearError();
+                  }
+                : undefined
+            }
+          />
         ) : null
       }
     >
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("Continue with Google", "使用 Google 继续")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -306,7 +305,7 @@ function SignUpPage() {
             }}
           />
           {isHostedMode ? (
-            <TermsAgreementNotice action="By continuing" />
+            <TermsAgreementNotice action={t("By continuing", "继续操作")} />
           ) : null}
           {(google.error ?? chatGpt.error) ? (
             <p className="o-auth-error">{google.error ?? chatGpt.error}</p>
@@ -318,10 +317,10 @@ function SignUpPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("Email address", "邮箱地址")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("Email address...", "输入邮箱地址…")}
                   autoComplete="email"
                   required
                 />
@@ -330,10 +329,10 @@ function SignUpPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("Password", "密码")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("Password...", "输入密码…")}
                   autoComplete="new-password"
                   required
                 />
@@ -342,10 +341,10 @@ function SignUpPage() {
             <form.AppField name="confirmPassword">
               {(field) => (
                 <field.TextField
-                  label="Confirm password"
+                  label={t("Confirm password", "确认密码")}
                   hideLabel
                   type="password"
-                  placeholder="Confirm password..."
+                  placeholder={t("Confirm password...", "再次输入密码…")}
                   autoComplete="new-password"
                   required
                 />
@@ -379,10 +378,14 @@ function SignUpPage() {
                       pending={isSubmitting}
                       disabled={isTurnstileEnabled && !captcha.hasToken}
                     >
-                      {isSubmitting ? "Creating account..." : "Create account"}
+                      {isSubmitting
+                        ? t("Creating account...", "正在创建账号…")
+                        : t("Create account", "创建账号")}
                     </Btn>
                     {isHostedMode ? (
-                      <TermsAgreementNotice action="By creating an account" />
+                      <TermsAgreementNotice
+                        action={t("By creating an account", "创建账号")}
+                      />
                     ) : null}
                   </>
                 );
@@ -392,5 +395,36 @@ function SignUpPage() {
         </form.AppForm>
       )}
     </AuthPageCard>
+  );
+}
+
+function SignUpFooter({
+  redirectTo,
+  onBack,
+}: {
+  redirectTo: string;
+  onBack?: () => void;
+}) {
+  const { t } = useLocale();
+
+  if (onBack) {
+    return (
+      <button type="button" className="o-auth-link" onClick={onBack}>
+        {t("Back to signup", "返回注册")}
+      </button>
+    );
+  }
+
+  return (
+    <p>
+      {t("Already have an account? ", "已有账号？")}
+      <Link
+        to="/sign-in"
+        search={getSignInSearch(redirectTo)}
+        className="o-auth-link"
+      >
+        {t("Sign in", "登录")}
+      </Link>
+    </p>
   );
 }

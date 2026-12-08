@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import {
   ConfirmAction,
@@ -28,6 +29,7 @@ export function LaunchView({
   initialUrl,
   onAuditStarted,
 }: LaunchViewProps) {
+  const { t } = useLocale();
   // The plan only sets the page limit, so the form stays usable while the
   // plan loads. The server enforces the limit regardless.
   const isFreePlan = useHostedPlanGate() === "free";
@@ -45,8 +47,11 @@ export function LaunchView({
       <PageFrame
         head={
           <PageHead
-            title="Site Audit"
-            description="Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first."
+            title={t("Site Audit", "网站审计")}
+            description={t(
+              "Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first.",
+              "抓取网站，找出失效页面、质量较差的标题和无法被搜索引擎收录的页面，并优先处理最严重的问题。",
+            )}
           />
         }
         band={<LaunchBar controller={controller} inputRef={inputRef} />}
@@ -78,6 +83,7 @@ function LargeCrawlDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   // Only hosted plans pay for rendering, so only they see a price.
   const priced = renderJavaScript && isHostedClientAuthMode();
   if (pages == null) return null;
@@ -90,7 +96,7 @@ function LargeCrawlDialog({
           ? `Render up to ${pageCount} pages?`
           : `Crawl up to ${pageCount} pages?`
       }
-      confirmLabel="Start audit"
+      confirmLabel={t("Start audit", "开始审计")}
       tone="default"
       onClose={onClose}
       onConfirm={onConfirm}
@@ -104,7 +110,10 @@ function LargeCrawlDialog({
     >
       {priced
         ? `${RENDERING_COST_NOTE} Rendered audits can take longer than regular audits.`
-        : "A large audit can take a while. It keeps running if you leave this page."}
+        : t(
+            "A large audit can take a while. It keeps running if you leave this page.",
+            "大型审计可能需要一些时间。离开此页面后，审计会继续运行。",
+          )}
     </ConfirmAction>
   );
 }

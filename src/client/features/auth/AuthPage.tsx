@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { LanguageSwitcher } from "@/client/components/LanguageSwitcher";
 import { Btn } from "@/client/components/optic";
 import { OpticFinish } from "@/client/features/optic/OpticFinish";
+import { useLocale } from "@/client/lib/locale";
 import {
   getCurrentAuthRedirect,
   getOAuthSignedQuery,
@@ -51,27 +53,30 @@ export function useAuthPageState(redirect: string | undefined) {
 // Clickwrap: shown next to every button that can create an account, so
 // clicking it is the affirmative acceptance the signup hook records.
 export function TermsAgreementNotice({ action }: { action: string }) {
+  const { t } = useLocale();
+
   return (
     <p className="o-auth-foot">
-      {action}, you agree to our{" "}
+      {action}
+      {t(", you agree to our ", "，即表示你同意我们的")}
       <a
         href={TERMS_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Terms
-      </a>{" "}
-      and{" "}
+        {t("Terms", "服务条款")}
+      </a>
+      {t(" and ", "和")}
       <a
         href={PRIVACY_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Privacy Policy
+        {t("Privacy Policy", "隐私政策")}
       </a>
-      .
+      {t(".", "。")}
     </p>
   );
 }
@@ -80,7 +85,7 @@ type SocialAuth = ReturnType<typeof useSocialAuth>;
 
 export function AuthMethodChooser({
   googleLabel,
-  emailLabel = "Continue with email",
+  emailLabel,
   disabled,
   google,
   chatGpt,
@@ -94,6 +99,7 @@ export function AuthMethodChooser({
   chatGpt?: SocialAuth;
   onContinueWithEmail: () => void;
 }) {
+  const { t } = useLocale();
   const anyBusy = google.isStarting || chatGpt?.isStarting;
   // Google's button is white and ChatGPT's black in both themes, so the two
   // read as different providers at a glance. Both are formats their owners
@@ -110,7 +116,9 @@ export function AuthMethodChooser({
         disabled={disabled || anyBusy}
         icon={<GoogleLogo />}
       >
-        {google.isStarting ? "Opening Google..." : googleLabel}
+        {google.isStarting
+          ? t("Opening Google...", "正在打开 Google…")
+          : googleLabel}
       </Btn>
 
       {chatGpt ? (
@@ -128,12 +136,14 @@ export function AuthMethodChooser({
           data-oai-siwc-button-client={CHATGPT_CLIENT_ID}
           icon={<ChatGptLogo />}
         >
-          {chatGpt.isStarting ? "Opening ChatGPT..." : "Continue with ChatGPT"}
+          {chatGpt.isStarting
+            ? t("Opening ChatGPT...", "正在打开 ChatGPT…")
+            : t("Continue with ChatGPT", "使用 ChatGPT 继续")}
         </Btn>
       ) : null}
 
       <div role="separator" className="o-auth-or">
-        or
+        {t("or", "或")}
       </div>
 
       <Btn
@@ -142,7 +152,7 @@ export function AuthMethodChooser({
         onClick={onContinueWithEmail}
         disabled={disabled || anyBusy}
       >
-        {emailLabel}
+        {emailLabel ?? t("Continue with email", "使用邮箱继续")}
       </Btn>
     </div>
   );
@@ -224,6 +234,9 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
     // the overflow with no way to scroll to it.
     <div className="o-area-auth flex h-[100dvh] flex-col items-center overflow-y-auto p-4">
       <OpticFinish />
+      <div className="self-end">
+        <LanguageSwitcher />
+      </div>
       <div className="m-auto flex w-full flex-col items-center">{children}</div>
     </div>
   );

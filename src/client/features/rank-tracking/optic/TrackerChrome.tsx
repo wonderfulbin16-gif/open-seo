@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { shortDate } from "./positions";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -50,6 +51,7 @@ export function TrackerHead({
   onAdd?: () => void;
   onAddLocation: () => void;
 }) {
+  const { t } = useLocale();
   const active = configs.filter((other) => other.isActive);
 
   return (
@@ -69,7 +71,7 @@ export function TrackerHead({
         <div className="rt-head-actions">
           <button type="button" className="o-btn o-btn-quiet" onClick={onEdit}>
             <GearSixIcon aria-hidden />
-            <span className="rt-t">Configure</span>
+            <span className="rt-t">{t("Configure", "配置")}</span>
           </button>
           {onAdd ? (
             <button
@@ -78,7 +80,7 @@ export function TrackerHead({
               onClick={onAdd}
             >
               <PlusIcon aria-hidden />
-              <span className="rt-t">Add keywords</span>
+              <span className="rt-t">{t("Add keywords", "添加关键词")}</span>
             </button>
           ) : null}
         </div>
@@ -88,13 +90,14 @@ export function TrackerHead({
 }
 
 function RankTrackingCrumb({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   return (
     <Link
       className="o-crumb-link"
       to="/p/$projectId/rank-tracking"
       params={{ projectId }}
     >
-      Rank Tracking
+      {t("Rank Tracking", "排名跟踪")}
     </Link>
   );
 }
@@ -106,6 +109,7 @@ const USUAL_CHECK_MS = 60 * 60_000;
  * started against how long one usually takes, and stops short of full.
  */
 function CheckProgress({ startedAt }: { startedAt: string }) {
+  const { t } = useLocale();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -117,7 +121,7 @@ function CheckProgress({ startedAt }: { startedAt: string }) {
     <span
       className="rt-progress"
       role="progressbar"
-      aria-label="Rank check progress, estimated"
+      aria-label={t("Rank check progress, estimated", "排名检查的估计进度")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(share * 100)}
@@ -158,11 +162,12 @@ export function ControlBar({
   onCheck: () => void;
   hasKeywords: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-search o-lens o-thick o-cast rt-bar" data-glass="search">
       {config.devices === "both" ? (
         <Seg
-          label="Device"
+          label={t("Device", "设备")}
           value={device}
           onChange={onDevice}
           options={[
@@ -171,7 +176,7 @@ export function ControlBar({
               label: (
                 <>
                   <MonitorIcon aria-hidden />
-                  <span className="rt-t">Desktop</span>
+                  <span className="rt-t">{t("Desktop", "桌面端")}</span>
                 </>
               ),
             },
@@ -180,7 +185,7 @@ export function ControlBar({
               label: (
                 <>
                   <DeviceMobileIcon aria-hidden />
-                  <span className="rt-t">Mobile</span>
+                  <span className="rt-t">{t("Mobile", "移动端")}</span>
                 </>
               ),
             },
@@ -193,7 +198,10 @@ export function ControlBar({
           ) : (
             <DeviceMobileIcon aria-hidden />
           )}
-          {device === "desktop" ? "Desktop" : "Mobile"} only
+          {device === "desktop"
+            ? t("Desktop", "桌面端")
+            : t("Mobile", "移动端")}{" "}
+          only
         </span>
       )}
       <span className="o-vsep" aria-hidden />
@@ -207,7 +215,9 @@ export function ControlBar({
         options={COMPARE_OPTIONS}
       />
       <span className="rt-bar-busy" aria-live="polite">
-        {comparing ? <Spinner size="xs" label="Updating changes" /> : null}
+        {comparing ? (
+          <Spinner size="xs" label={t("Updating changes", "正在更新")} />
+        ) : null}
       </span>
       <span className="o-grow" />
       <span className="rt-run" role="status">
@@ -217,7 +227,7 @@ export function ControlBar({
             {run.status === "pending" ? <Spinner size="xs" /> : null}
             <span>
               {run.status === "pending"
-                ? "Preparing the check"
+                ? t("Preparing the check", "正在准备检查")
                 : `Checking ${run.keywordsTotal || "the"} ${run.keywordsTotal === 1 ? "keyword" : "keywords"}`}
             </span>
             {run.status === "running" ? (
@@ -229,7 +239,7 @@ export function ControlBar({
             <span>
               {lastCheckedAt
                 ? `Checked ${shortDate(lastCheckedAt)}`
-                : "Not checked yet"}
+                : t("Not checked yet", "尚未检查")}
             </span>
             {config.scheduleInterval !== "manual" && config.nextCheckAt ? (
               <span className="rt-run-next">
@@ -247,10 +257,14 @@ export function ControlBar({
             className="o-btn o-btn-quiet rt-check"
             disabled={checkBusy || !hasKeywords}
             onClick={onCheck}
-            title={hasKeywords ? undefined : "Add keywords first"}
+            title={
+              hasKeywords
+                ? undefined
+                : t("Add keywords first", "请先添加关键词")
+            }
           >
             <ArrowClockwiseIcon aria-hidden />
-            <span className="rt-t">Check now</span>
+            <span className="rt-t">{t("Check now", "立即检查")}</span>
           </button>
         </>
       ) : null}

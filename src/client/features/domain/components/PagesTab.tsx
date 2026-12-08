@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useCallback, useMemo, type ReactNode } from "react";
 import {
   TreeStructureIcon,
@@ -78,6 +79,7 @@ export function PagesTab({
   onPageChange,
   onPageSizeChange,
 }: Props) {
+  const { t } = useLocale();
   // Scope filters consume part of DataForSEO's fixed filter budget.
   const maxConditions =
     MAX_DATAFORSEO_FILTER_CONDITIONS - RESEARCH_SCOPE_FILTER_SLOTS.pages[scope];
@@ -157,8 +159,8 @@ export function PagesTab({
     body = query.isError ? (
       <FailedMessage
         error={query.error}
-        title="Couldn't load pages"
-        fallback="Failed to load pages."
+        title={t("Couldn't load pages", "无法加载页面")}
+        fallback={t("Failed to load pages.", "无法加载页面。")}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
@@ -173,13 +175,22 @@ export function PagesTab({
         </span>
         <h3>
           {filtered
-            ? "No pages match these filters"
-            : "No pages with organic traffic found"}
+            ? t("No pages match these filters", "没有页面符合筛选条件")
+            : t(
+                "No pages with organic traffic found",
+                "未找到有自然搜索流量的页面",
+              )}
         </h3>
         <p>
           {filtered
-            ? "Try a wider range, or fewer words to include."
-            : "Try a broader scope or another country."}
+            ? t(
+                "Try a wider range, or fewer words to include.",
+                "请尝试扩大范围或减少包含词。",
+              )
+            : t(
+                "Try a broader scope or another country.",
+                "请尝试扩大查询范围或选择其他国家或地区。",
+              )}
         </p>
         {filtered ? (
           <div className="o-actions">
@@ -188,7 +199,7 @@ export function PagesTab({
               className="o-btn o-btn-secondary o-sm"
               onClick={resetFilters}
             >
-              Clear filters
+              {t("Clear filters", "清除筛选")}
             </button>
           </div>
         ) : null}
@@ -201,8 +212,8 @@ export function PagesTab({
           <FailedMessage
             inline
             error={query.error}
-            title="Couldn't load pages"
-            fallback="Failed to load pages."
+            title={t("Couldn't load pages", "无法加载页面")}
+            fallback={t("Failed to load pages.", "无法加载页面。")}
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
           />
@@ -226,7 +237,10 @@ export function PagesTab({
                       type="button"
                       className="o-btn o-btn-quiet o-sm o-icon-btn"
                       aria-label={`Keywords for ${row.relativePath ?? row.page}`}
-                      title="Look up this page's keywords"
+                      title={t(
+                        "Look up this page's keywords",
+                        "查询此页面的关键词",
+                      )}
                       tabIndex={-1}
                       onClick={() => onLookUpPage(row.page)}
                     >
@@ -253,7 +267,7 @@ export function PagesTab({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
-      aria-label="Top pages"
+      aria-label={t("Top pages", "热门页面")}
       aria-busy={query.isFetching || undefined}
     >
       <header className="o-res-head">
@@ -270,7 +284,9 @@ export function PagesTab({
           onClear={resetFilters}
         />
         <span className="o-grow" />
-        {refetching ? <Spinner size="xs" label="Loading pages" /> : null}
+        {refetching ? (
+          <Spinner size="xs" label={t("Loading pages", "正在加载页面")} />
+        ) : null}
         <ExportMenu
           disabled={rows.length === 0}
           label={`Export ${fmtInt(rows.length)} ${rows.length === 1 ? "page" : "pages"} on this page`}

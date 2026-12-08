@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { formatNextCheck } from "../scheduleTime";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -57,6 +58,7 @@ export function TrackerGrid({
   onOpen: (summary: ConfigSummary) => void;
   onArchive: (summary: ConfigSummary) => void;
 }) {
+  const { t } = useLocale();
   // The language only tells apart trackers that differ by language alone;
   // otherwise it's noise.
   const showLanguage = (summary: ConfigSummary) =>
@@ -71,7 +73,7 @@ export function TrackerGrid({
   const columns: GridColumn<ConfigSummary>[] = [
     {
       id: "domain",
-      header: "Domain",
+      header: t("Domain", "域名"),
       width: "minmax(200px, 1.4fr)",
       cell: (summary) => (
         <span className="rt-domain">
@@ -95,7 +97,7 @@ export function TrackerGrid({
     },
     {
       id: "market",
-      header: "Location",
+      header: t("Location", "位置"),
       width: "minmax(150px, 1fr)",
       hideBelow: 620,
       cell: (summary) => (
@@ -107,7 +109,7 @@ export function TrackerGrid({
     },
     {
       id: "devices",
-      header: "Devices",
+      header: t("Devices", "设备"),
       width: "136px",
       hideBelow: 980,
       cell: (summary) => (
@@ -116,19 +118,19 @@ export function TrackerGrid({
     },
     {
       id: "keywords",
-      header: "Keywords",
+      header: t("Keywords", "关键词"),
       width: "92px",
       align: "end",
       cell: (summary) =>
         summary.keywordCount > 0 ? (
           fmtInt(summary.keywordCount)
         ) : (
-          <span className="o-nil">None yet</span>
+          <span className="o-nil">{t("None yet", "暂无")}</span>
         ),
     },
     {
       id: "schedule",
-      header: "Schedule",
+      header: t("Schedule", "检查计划"),
       width: "minmax(150px, 0.9fr)",
       hideBelow: 820,
       cell: (summary) => (
@@ -148,7 +150,7 @@ export function TrackerGrid({
     },
     {
       id: "last",
-      header: "Last checked",
+      header: t("Last checked", "上次检查"),
       width: "132px",
       hideBelow: 720,
       cell: (summary) => <LastCheck summary={summary} />,
@@ -157,7 +159,7 @@ export function TrackerGrid({
 
   return (
     <DataGrid
-      label="Tracked domains"
+      label={t("Tracked domains", "已跟踪的域名")}
       columns={columns}
       rows={rows}
       getRowId={(summary) => summary.id}
@@ -169,7 +171,7 @@ export function TrackerGrid({
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn rt-archive"
             aria-label={`Archive ${summary.domain}`}
-            title="Archive domain"
+            title={t("Archive domain", "归档域名")}
             tabIndex={-1}
             onClick={() => onArchive(summary)}
           >
@@ -183,6 +185,7 @@ export function TrackerGrid({
 }
 
 function LastCheck({ summary }: { summary: ConfigSummary }) {
+  const { t } = useLocale();
   if (summary.lastSkipReason) {
     return (
       <span
@@ -195,12 +198,12 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
         }
       >
         <WarningIcon aria-hidden />
-        Skipped
+        {t("Skipped", "已跳过")}
       </span>
     );
   }
   if (!summary.lastRunCompletedAt) {
-    return <span className="o-nil">Not yet</span>;
+    return <span className="o-nil">{t("Not yet", "暂无")}</span>;
   }
   return (
     <span className="rt-status">
@@ -208,8 +211,11 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
       {summary.lastRunIncomplete ? (
         <span
           className="rt-incomplete"
-          title="Some results from the last check are missing"
-          aria-label="Last check incomplete"
+          title={t(
+            "Some results from the last check are missing",
+            "上次检查部分结果缺失",
+          )}
+          aria-label={t("Last check incomplete", "上次检查未完成")}
         >
           <InfoIcon aria-hidden />
         </span>
@@ -233,6 +239,7 @@ export function ListFilters({
   onChange: (filters: DomainListFilters) => void;
   onClear: () => void;
 }) {
+  const { t } = useLocale();
   const options = useMemo(() => {
     const next = getDomainListFilterOptions(all);
     // A shared link can filter on a value no tracked domain has. Show it so
@@ -250,11 +257,11 @@ export function ListFilters({
     return next;
   }, [all, search]);
   const deviceItems = [
-    { value: "all", label: "All devices" },
+    { value: "all", label: t("All devices", "所有设备") },
     ...options.devices,
   ];
   const locationItems = [
-    { value: "all", label: "All countries" },
+    { value: "all", label: t("All countries", "所有国家或地区") },
     ...options.locations,
   ];
 
@@ -264,8 +271,8 @@ export function ListFilters({
         <MagnifyingGlassIcon aria-hidden />
         <input
           value={filters.query}
-          placeholder="Find a domain or city"
-          aria-label="Find a domain or city"
+          placeholder={t("Find a domain or city", "查找域名或城市")}
+          aria-label={t("Find a domain or city", "查找域名或城市")}
           onChange={(event) =>
             onChange({ ...filters, query: event.target.value })
           }
@@ -274,7 +281,7 @@ export function ListFilters({
           <button
             type="button"
             className="rt-field-clear"
-            aria-label="Clear search"
+            aria-label={t("Clear search", "清除搜索")}
             onClick={() => onChange({ ...filters, query: "" })}
           >
             <XIcon aria-hidden />
@@ -295,7 +302,11 @@ export function ListFilters({
           }
         }}
       >
-        <SelectTrigger size="sm" aria-label="Device" className="rt-select">
+        <SelectTrigger
+          size="sm"
+          aria-label={t("Device", "设备")}
+          className="rt-select"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -313,7 +324,11 @@ export function ListFilters({
           if (value) onChange({ ...filters, locationCode: value });
         }}
       >
-        <SelectTrigger size="sm" aria-label="Country" className="rt-select">
+        <SelectTrigger
+          size="sm"
+          aria-label={t("Country", "国家或地区")}
+          className="rt-select"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -330,7 +345,7 @@ export function ListFilters({
           className="o-btn o-btn-quiet o-sm"
           onClick={onClear}
         >
-          Clear
+          {t("Clear", "清除")}
         </button>
       ) : null}
     </div>

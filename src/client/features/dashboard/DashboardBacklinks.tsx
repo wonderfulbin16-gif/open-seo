@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
@@ -42,6 +43,7 @@ export function DashboardBacklinks({
   projectId: string;
   domain: string;
 }) {
+  const { t } = useLocale();
   const [kind, setKind] = useState<Kind>("new");
   const query = useQuery({
     queryKey: ["dashboardBacklinks", projectId, domain, kind],
@@ -57,7 +59,7 @@ export function DashboardBacklinks({
   const columns: TableColumn<Backlink>[] = [
     {
       id: "urlFrom",
-      header: "Referring page",
+      header: t("Referring page", "来源页面"),
       width: "minmax(160px, 1.2fr)",
       cell: (row) => (
         <span className="o-kw">
@@ -69,7 +71,7 @@ export function DashboardBacklinks({
     },
     {
       id: "anchor",
-      header: "Anchor",
+      header: t("Anchor", "锚文本"),
       width: "minmax(120px, 1fr)",
       hideBelow: 640,
       cell: (row) =>
@@ -83,14 +85,14 @@ export function DashboardBacklinks({
     },
     {
       id: "urlTo",
-      header: "Target page",
+      header: t("Target page", "目标页面"),
       width: "minmax(140px, 1fr)",
       hideBelow: 820,
       cell: (row) => <ExternalPage url={row.urlTo} label={pathOf(row.urlTo)} />,
     },
     {
       id: "follow",
-      header: "Link type",
+      header: t("Link type", "链接类型"),
       width: "96px",
       hideBelow: 960,
       cell: (row) =>
@@ -104,21 +106,27 @@ export function DashboardBacklinks({
     },
     {
       id: "domainFromRank",
-      header: "Domain rank",
+      header: t("Domain rank", "域名排名"),
       width: "112px",
       align: "end",
       hideBelow: 520,
-      help: "How strong the linking site is, from 0 to 1,000.",
+      help: t(
+        "How strong the linking site is, from 0 to 1,000.",
+        "来源网站的权威度，范围为 0 至 1,000。",
+      ),
       cell: (row) => fmtInt(row.domainFromRank),
       sortValue: (row) => row.domainFromRank,
     },
     {
       id: "spamScore",
-      header: "Spam score",
+      header: t("Spam score", "垃圾评分"),
       width: "104px",
       align: "end",
       hideBelow: 760,
-      help: "How likely the link is to be spam, from 0 to 100.",
+      help: t(
+        "How likely the link is to be spam, from 0 to 100.",
+        "链接疑似垃圾的程度，范围为 0 至 100。",
+      ),
       cell: (row) => fmtInt(row.spamScore),
       sortValue: (row) => row.spamScore,
     },
@@ -141,28 +149,28 @@ export function DashboardBacklinks({
   const filters: TableFilter<Backlink>[] = [
     {
       id: "urlFrom",
-      label: "Referring page",
+      label: t("Referring page", "来源页面"),
       kind: "text",
       get: (row) => `${row.domainFrom ?? ""} ${row.urlFrom ?? ""}`,
       placeholder: "blog, news",
     },
     {
       id: "anchor",
-      label: "Anchor text",
+      label: t("Anchor text", "锚文本"),
       kind: "text",
       get: (row) => row.anchor ?? "",
       placeholder: "brand name",
     },
     {
       id: "urlTo",
-      label: "Target page",
+      label: t("Target page", "目标页面"),
       kind: "text",
       get: (row) => row.urlTo ?? "",
       placeholder: "/pricing",
     },
     {
       id: "domainFromRank",
-      label: "Domain rank",
+      label: t("Domain rank", "域名排名"),
       kind: "range",
       get: (row) => row.domainFromRank,
       stops: RANK_STOPS,
@@ -174,19 +182,19 @@ export function DashboardBacklinks({
     },
     {
       id: "spamScore",
-      label: "Spam score",
+      label: t("Spam score", "垃圾评分"),
       kind: "range",
       get: (row) => row.spamScore,
       stops: SPAM_STOPS,
       format: (n) => String(n),
       presets: [
-        { label: "Under 30", min: "", max: "29" },
+        { label: t("Under 30", "低于 30"), min: "", max: "29" },
         { label: "30+", min: "30", max: "" },
       ],
     },
     {
       id: "follow",
-      label: "Link type",
+      label: t("Link type", "链接类型"),
       kind: "choice",
       get: (row) =>
         row.isDofollow == null ? "" : row.isDofollow ? "follow" : "nofollow",
@@ -199,13 +207,13 @@ export function DashboardBacklinks({
 
   return (
     <SiteTable
-      label="Backlinks"
+      label={t("Backlinks", "外链")}
       noun={{ one: "link", many: "links" }}
       resetKey={kind}
       views={
         <Seg
           size="sm"
-          label="Backlink list"
+          label={t("Backlink list", "外链列表")}
           value={kind}
           onChange={setKind}
           options={[...KINDS]}
@@ -232,15 +240,20 @@ export function DashboardBacklinks({
               <span className="o-ic o-warn">
                 <WarningIcon aria-hidden />
               </span>
-              <h3>You're out of credits</h3>
-              <p>Backlink lists are refreshed once a day, using credits.</p>
+              <h3>{t("You're out of credits", "积分不足")}</h3>
+              <p>
+                {t(
+                  "Backlink lists are refreshed once a day, using credits.",
+                  "外链列表每天更新一次，会消耗积分。",
+                )}
+              </p>
               <div className="o-actions">
                 <GetCreditsButton />
               </div>
             </div>
           ) : (
             <PanelError
-              title="Couldn't load backlinks"
+              title={t("Couldn't load backlinks", "无法加载外链")}
               error={query.error}
               icon={WarningIcon}
               retrying={query.isFetching}

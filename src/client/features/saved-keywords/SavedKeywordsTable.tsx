@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { CopyIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -45,10 +46,11 @@ export function SavedKeywordsTable({
   /** Narrow screens: no hover actions. */
   compact: boolean;
 }) {
+  const { t } = useLocale();
   const columns: GridColumn<SavedKeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: "minmax(120px, 340px)",
       sortable: true,
       cell: (row) => (
@@ -59,11 +61,11 @@ export function SavedKeywordsTable({
     },
     {
       id: "searchVolume",
-      header: "Volume",
+      header: t("Volume", "搜索量"),
       width: compact ? "72px" : "88px",
       align: "end",
       sortable: true,
-      help: "Average monthly searches",
+      help: t("Average monthly searches", "平均月搜索量"),
       cell: (row) =>
         row.searchVolume == null ? nil : fmtInt(row.searchVolume),
     },
@@ -73,33 +75,39 @@ export function SavedKeywordsTable({
       width: compact ? "64px" : "108px",
       align: "end",
       sortable: true,
-      help: "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      help: t(
+        "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+        "自然搜索排名难度，范围为 0 至 100。数值越高，越难进入 Google 前 10 名。",
+      ),
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC", "每次点击费用"),
       width: "76px",
       align: "end",
       sortable: true,
-      help: "Cost per click in USD",
+      help: t("Cost per click in USD", "每次点击费用（美元）"),
       hideBelow: 820,
       cell: (row) => (row.cpc == null ? nil : fmtMoney(row.cpc)),
     },
     {
       id: "competition",
-      header: "Competition",
+      header: t("Competition", "竞争度"),
       width: "108px",
       align: "end",
       sortable: true,
-      help: "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.",
+      help: t(
+        "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.",
+        "Google Ads 的付费搜索竞争度，范围为 0 至 1。数值越高，参与竞价的广告主越多。",
+      ),
       hideBelow: 1240,
       cell: (row) =>
         row.competition == null ? nil : fmtDecimal(row.competition),
     },
     {
       id: "intent",
-      header: "Intent",
+      header: t("Intent", "搜索意图"),
       width: "124px",
       hideBelow: 960,
       cell: (row) => {
@@ -109,15 +117,18 @@ export function SavedKeywordsTable({
     },
     {
       id: "fetchedAt",
-      header: "Updated",
+      header: t("Updated", "已更新"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "When volume, difficulty and CPC were last fetched",
+      help: t(
+        "When volume, difficulty and CPC were last fetched",
+        "上次获取搜索量、难度和每次点击费用的时间",
+      ),
       hideBelow: 1080,
       cell: (row) =>
         row.fetchedAt == null ? (
-          <span className="o-nil" title="Not fetched yet">
+          <span className="o-nil" title={t("Not fetched yet", "尚未获取")}>
             –
           </span>
         ) : (
@@ -131,7 +142,7 @@ export function SavedKeywordsTable({
     },
     {
       id: "tags",
-      header: "Tags",
+      header: t("Tags", "标签"),
       width: "minmax(150px, 1fr)",
       hideBelow: 600,
       cell: (row) => (
@@ -146,7 +157,7 @@ export function SavedKeywordsTable({
 
   return (
     <DataGrid
-      label="Saved keywords"
+      label={t("Saved keywords", "已保存的关键词")}
       columns={showTags ? columns : columns.filter((c) => c.id !== "tags")}
       rows={rows}
       getRowId={(row) => row.id}
@@ -165,7 +176,7 @@ export function SavedKeywordsTable({
                   search={{ q: row.keyword, loc: row.locationCode }}
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
                   aria-label={`Research ${row.keyword}`}
-                  title="Research this keyword"
+                  title={t("Research this keyword", "研究此关键词")}
                   tabIndex={-1}
                 >
                   <MagnifyingGlassIcon aria-hidden />
@@ -174,7 +185,7 @@ export function SavedKeywordsTable({
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
                   aria-label={`Copy ${row.keyword}`}
-                  title="Copy keyword"
+                  title={t("Copy keyword", "复制关键词")}
                   tabIndex={-1}
                   onClick={() => void copyLines([row.keyword])}
                 >

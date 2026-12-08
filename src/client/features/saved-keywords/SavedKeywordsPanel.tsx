@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -74,6 +75,7 @@ type Props = {
 
 /** The saved keywords: tags, filters, the table, and its pages. */
 export function SavedKeywordsPanel(props: Props) {
+  const { t } = useLocale();
   const panelRef = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(1200);
   useLayoutEffect(() => {
@@ -97,7 +99,7 @@ export function SavedKeywordsPanel(props: Props) {
       <section className="o-panel o-thick o-cast o-sk-panel">
         <SectionMessage
           icon={BookmarkSimpleIcon}
-          title="No saved keywords yet"
+          title={t("No saved keywords yet", "暂无已保存的关键词")}
           actions={
             <>
               <Link
@@ -105,7 +107,7 @@ export function SavedKeywordsPanel(props: Props) {
                 params={{ projectId: props.projectId }}
                 className="o-btn o-btn-primary o-sm"
               >
-                Open Keyword Research
+                {t("Open Keyword Research", "打开关键词研究")}
               </Link>
               <button
                 type="button"
@@ -113,13 +115,15 @@ export function SavedKeywordsPanel(props: Props) {
                 onClick={props.onImport}
               >
                 <UploadSimpleIcon aria-hidden />
-                Import keywords
+                {t("Import keywords", "导入关键词")}
               </button>
             </>
           }
         >
-          Save keywords from Keyword Research to tag them, compare their numbers
-          and export them here. Or import a list you already have.
+          {t(
+            "Save keywords from Keyword Research to tag them, compare their numbers and export them here. Or import a list you already have.",
+            "从关键词研究中保存关键词，即可在这里添加标签、比较数据和导出，也可以导入现有列表。",
+          )}
         </SectionMessage>
       </section>
     );
@@ -141,7 +145,7 @@ export function SavedKeywordsPanel(props: Props) {
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="sk-title">
-          Keywords
+          {t("Keywords", "关键词")}
           {hasData ? (
             <span className="o-count">
               {filtered && total != null
@@ -182,7 +186,7 @@ export function SavedKeywordsPanel(props: Props) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Saved keywords didn't load"
+          title={t("Saved keywords didn't load", "无法加载已保存的关键词")}
           divider
           actions={<RetryButton error={loadError} />}
         >
@@ -228,10 +232,10 @@ export function SavedKeywordsPanel(props: Props) {
                 <div className="o-right">
                   {shown > SAVED_KEYWORD_PAGE_SIZES[0] ? (
                     <>
-                      <span>Rows</span>
+                      <span>{t("Rows", "行数")}</span>
                       <Seg
                         size="sm"
-                        label="Rows per page"
+                        label={t("Rows per page", "每页行数")}
                         value={props.pageSize}
                         onChange={(size) => {
                           toPanelTop(panelRef.current);
@@ -282,6 +286,7 @@ function baseRows(
 }
 
 function RetryButton({ error }: { error: NonNullable<Props["loadError"]> }) {
+  const { t } = useLocale();
   return (
     <button
       type="button"
@@ -294,7 +299,7 @@ function RetryButton({ error }: { error: NonNullable<Props["loadError"]> }) {
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("Try again", "重试")}
     </button>
   );
 }
@@ -336,6 +341,7 @@ function LoadingRows() {
  * most keywords, once every saved keyword has loaded to count with.
  */
 function NoMatches(props: Props) {
+  const { t } = useLocale();
   const {
     allRows,
     filters,
@@ -388,7 +394,7 @@ function NoMatches(props: Props) {
   return (
     <SectionMessage
       icon={MagnifyingGlassMinusIcon}
-      title="No keywords match these filters"
+      title={t("No keywords match these filters", "没有关键词符合筛选条件")}
       divider
       actions={
         <>
@@ -398,7 +404,7 @@ function NoMatches(props: Props) {
               className="o-btn o-btn-secondary o-sm"
               onClick={best.remove}
             >
-              Remove {best.label}
+              {t("Remove", "移除")} {best.label}
             </button>
           ) : null}
           <button
@@ -406,14 +412,17 @@ function NoMatches(props: Props) {
             className="o-btn o-btn-quiet o-sm"
             onClick={props.onClearAll}
           >
-            Clear all filters
+            {t("Clear all filters", "清除所有筛选")}
           </button>
         </>
       }
     >
       {best
         ? `Removing ${best.label} brings back ${fmtInt(best.gain)} ${best.gain === 1 ? "keyword" : "keywords"}.`
-        : "Try a wider range, fewer words, or another tag."}
+        : t(
+            "Try a wider range, fewer words, or another tag.",
+            "请尝试扩大范围、减少关键词或更换标签。",
+          )}
     </SectionMessage>
   );
 }

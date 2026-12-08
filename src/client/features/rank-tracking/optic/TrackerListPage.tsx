@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { plural } from "./positions";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,6 +58,7 @@ export function TrackerListPage({
   onSearchChange: (next: RankTrackingListSearch) => void;
   onAddDomain: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [archiveTarget, setArchiveTarget] = useState<ConfigSummary | null>(
@@ -136,8 +138,11 @@ export function TrackerListPage({
     <PageFrame
       head={
         <PageHead
-          title="Rank Tracking"
-          description="Where your site ranks on Google for the keywords you choose, checked on a schedule."
+          title={t("Rank Tracking", "排名跟踪")}
+          description={t(
+            "Where your site ranks on Google for the keywords you choose, checked on a schedule.",
+            "按计划检查你的网站在 Google 上对所选关键词的排名。",
+          )}
           actions={
             isEmpty ? null : (
               <button
@@ -146,7 +151,7 @@ export function TrackerListPage({
                 onClick={onAddDomain}
               >
                 <PlusIcon aria-hidden />
-                Add domain
+                {t("Add domain", "添加域名")}
               </button>
             )
           }
@@ -170,11 +175,11 @@ export function TrackerListPage({
               to={SUBSCRIBE_ROUTE}
               search={{ upgrade: true }}
             >
-              Upgrade plan
+              {t("Upgrade plan", "升级套餐")}
             </Link>
           }
         >
-          Scheduled checks need a paid plan.
+          {t("Scheduled checks need a paid plan.", "定时检查需要付费套餐。")}
         </Notice>
       ) : null}
 
@@ -184,7 +189,7 @@ export function TrackerListPage({
         <Panel className="rt-list" labelledBy="rt-list-title">
           <PanelHead
             id="rt-list-title"
-            title="Tracked domains"
+            title={t("Tracked domains", "已跟踪的域名")}
             count={
               summaries
                 ? activeFilterCount > 0
@@ -226,7 +231,7 @@ export function TrackerListPage({
               icon={WarningIcon}
               tone="bad"
               divider
-              title="Couldn't load tracked domains"
+              title={t("Couldn't load tracked domains", "无法加载已跟踪的域名")}
               actions={
                 <RetryButton
                   busy={summariesQuery.isFetching}
@@ -243,18 +248,21 @@ export function TrackerListPage({
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
               divider
-              title="No tracked domains match"
+              title={t("No tracked domains match", "没有符合条件的已跟踪域名")}
               actions={
                 <button
                   type="button"
                   className="o-btn o-btn-secondary o-sm"
                   onClick={clearFilters}
                 >
-                  Clear filters
+                  {t("Clear filters", "清除筛选")}
                 </button>
               }
             >
-              Try another search, device or country.
+              {t(
+                "Try another search, device or country.",
+                "请尝试换一个搜索词、设备或国家或地区。",
+              )}
             </SectionMessage>
           ) : (
             <TrackerGrid

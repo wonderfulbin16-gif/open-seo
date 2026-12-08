@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { InfoIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -22,6 +23,7 @@ type Props = {
  * edges line up with the panels below. Keyword · market · options · Search.
  */
 export function SearchBar({ controller, inputRef }: Props) {
+  const { t } = useLocale();
   const { controlsForm, handleSearchSubmit } = controller;
   const isMobile = useIsMobile();
 
@@ -29,7 +31,7 @@ export function SearchBar({ controller, inputRef }: Props) {
     <form
       noValidate
       role="search"
-      aria-label="Keyword research"
+      aria-label={t("Keyword research", "关键词研究")}
       onSubmit={handleSearchSubmit}
     >
       <controlsForm.Field name="keyword">
@@ -54,10 +56,16 @@ export function SearchBar({ controller, inputRef }: Props) {
                     value={field.state.value}
                     placeholder={
                       isMobile
-                        ? "A keyword, or a pattern like best * tools"
-                        : "Enter a keyword, or a pattern like best * for dogs"
+                        ? t(
+                            "A keyword, or a pattern like best * tools",
+                            "输入关键词，或使用 best * tools 之类的匹配模式",
+                          )
+                        : t(
+                            "Enter a keyword, or a pattern like best * for dogs",
+                            "输入关键词，或使用 best * for dogs 之类的匹配模式",
+                          )
                     }
-                    aria-label="Keywords"
+                    aria-label={t("Keywords", "关键词")}
                     aria-invalid={keywordError ? true : undefined}
                     aria-describedby={
                       keywordError ? "keyword-error" : undefined
@@ -81,7 +89,7 @@ export function SearchBar({ controller, inputRef }: Props) {
                   <span className="o-vsep" aria-hidden />
                   <SearchOptions controller={controller} />
                   <button type="submit" className="o-btn o-btn-primary">
-                    Search
+                    {t("Search", "搜索")}
                   </button>
                 </div>
               </div>
@@ -104,8 +112,10 @@ export function SearchBar({ controller, inputRef }: Props) {
           isLabsLocationCode(locationCode) ? null : (
             <p className="o-search-note" role="status">
               <InfoIcon aria-hidden />
-              Keyword data for this country comes from Google Ads. Volume, CPC
-              and trends are available. Difficulty and intent are not.
+              {t(
+                "Keyword data for this country comes from Google Ads. Volume, CPC and trends are available. Difficulty and intent are not.",
+                "此国家或地区的关键词数据来自 Google Ads，可查看搜索量、每次点击费用及趋势。",
+              )}
             </p>
           )
         }
@@ -168,6 +178,7 @@ function CityField({
   value: string | undefined;
   onChange: (name: string | undefined) => void;
 }) {
+  const { t } = useLocale();
   const [focused, setFocused] = useState(false);
   const countryCode = getIsoCountryCode(locationCode);
   usePrewarmSerpLocations(countryCode, focused);
@@ -175,13 +186,16 @@ function CityField({
     <div
       className="flex min-w-0 items-center"
       onFocus={() => setFocused(true)}
-      title="Search volume for one city, county or region. Leave empty for the whole country."
+      title={t(
+        "Search volume for one city, county or region. Leave empty for the whole country.",
+        "查看单个城市、县或地区的搜索量。留空则查询整个国家或地区。",
+      )}
     >
       <SerpLocationChip
         value={value}
         onChange={onChange}
         countryCode={countryCode}
-        label="City"
+        label={t("City", "城市")}
         trigger={
           <button
             type="button"

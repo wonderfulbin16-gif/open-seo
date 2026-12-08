@@ -12,6 +12,7 @@ import { OpticFinish } from "@/client/features/optic/OpticFinish";
 import { Sidebar } from "@/client/components/Sidebar";
 import { BILLING_ROUTE } from "@/shared/billing";
 import { getSeoApiKeyStatus } from "@/serverFunctions/config";
+import { useLocale } from "@/client/lib/locale";
 import { getLastProjectId } from "@/client/lib/active-project";
 import { dataforseoHelpLinkOptions } from "@/client/navigation/items";
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
@@ -147,6 +148,7 @@ export function AuthenticatedAppLayout({
 }
 
 function MobileTopBar() {
+  const { t } = useLocale();
   const { toggleSidebar } = useSidebar();
   return (
     // The installed iOS app draws under the status bar (viewport-fit=cover with
@@ -154,7 +156,7 @@ function MobileTopBar() {
     <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 pt-[calc(env(safe-area-inset-top)+--spacing(1.5))] pb-1.5 md:hidden">
       <button
         type="button"
-        aria-label="Toggle sidebar"
+        aria-label={t("Toggle sidebar", "切换侧栏")}
         className={cn(btnClass("quiet", "sm"), "o-icon-btn")}
         onClick={toggleSidebar}
       >

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState, type KeyboardEvent } from "react";
 import {
   WarningIcon,
@@ -69,6 +70,7 @@ export function DomainFilters<T extends FilterValues>({
   onApply,
   onClear,
 }: Props<T>) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T>(values);
   const applied = overBudget ? null : values;
@@ -101,7 +103,7 @@ export function DomainFilters<T extends FilterValues>({
           }
         >
           <FunnelSimpleIcon aria-hidden />
-          Filters
+          {t("Filters", "筛选")}
           {chips.length > 0 ? (
             <span className="o-sr">, {chips.length} active</span>
           ) : (
@@ -195,6 +197,7 @@ function FilterSheet<T extends FilterValues>({
   onApply: () => void;
   onClear: () => void;
 }) {
+  const { t } = useLocale();
   const conditions = countConditions(draft);
   const overLimit = conditions > maxConditions;
   // A range is one change however many of its ends moved.
@@ -219,7 +222,7 @@ function FilterSheet<T extends FilterValues>({
   return (
     <>
       <div className="o-pop-h">
-        <b>Refine table results</b>
+        <b>{t("Refine table results", "筛选表格结果")}</b>
         <span
           className={overLimit ? "o-dom-budget o-over" : "o-dom-budget"}
           title="Each word, and each minimum or maximum, is one condition."
@@ -281,7 +284,7 @@ function FilterSheet<T extends FilterValues>({
           disabled={!anything}
           onClick={onClear}
         >
-          Clear all
+          {t("Clear all", "清除全部")}
         </button>
         <span className="o-grow" />
         {unapplied > 0 ? (
@@ -296,7 +299,7 @@ function FilterSheet<T extends FilterValues>({
           disabled={!canApply}
           onClick={onApply}
         >
-          Apply filters
+          {t("Apply filters", "应用筛选")}
         </button>
       </div>
     </>
@@ -319,6 +322,7 @@ function RangeFields<T extends FilterValues>({
   max: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const { t } = useLocale();
   const active = min.trim() !== "" || max.trim() !== "";
   const name = range.title.toLowerCase();
   return (
@@ -326,11 +330,11 @@ function RangeFields<T extends FilterValues>({
       <div className="o-fgroup-h">
         <b>{range.title}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, range.format) : "Any"}
+          {active ? rangeText(min, max, range.format) : t("Any", "不限")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear", "清除")}
           </button>
         ) : null}
       </div>
@@ -340,7 +344,7 @@ function RangeFields<T extends FilterValues>({
           <input
             inputMode="decimal"
             value={min}
-            placeholder="Min"
+            placeholder={t("Min", "最小值")}
             aria-label={`Minimum ${name}`}
             onChange={(event) => onChange(clean(event.target.value), max)}
           />
@@ -351,7 +355,7 @@ function RangeFields<T extends FilterValues>({
           <input
             inputMode="decimal"
             value={max}
-            placeholder="Max"
+            placeholder={t("Max", "最大值")}
             aria-label={`Maximum ${name}`}
             onChange={(event) => onChange(min, clean(event.target.value))}
           />

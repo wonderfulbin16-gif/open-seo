@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -35,12 +36,6 @@ import { Ghost } from "./parts";
 
 type Tab = z.infer<typeof dashboardSiteTabSchema>;
 
-const TABS: { value: Tab; label: string }[] = [
-  { value: "overview", label: "Overview" },
-  { value: "keywords", label: "Keywords" },
-  { value: "backlinks", label: "Backlinks" },
-];
-
 /**
  * The project dashboard: what changed on the site and what to do next. Setup
  * steps lead while any remain; then one panel per source in a fixed order, so
@@ -55,6 +50,7 @@ export function DashboardPage({
   tab?: Tab;
   onTabChange: (tab: Tab) => void;
 }) {
+  const { t } = useLocale();
   const activationQuery = useQuery({
     queryKey: ["dashboardActivation", projectId],
     queryFn: () => getDashboardActivation({ data: { projectId } }),
@@ -75,12 +71,16 @@ export function DashboardPage({
 
   if (activationQuery.isError && !activation) {
     return (
-      <DashboardFrame title="Dashboard" tab={tab} onTabChange={onTabChange}>
+      <DashboardFrame
+        title={t("Dashboard", "项目概览")}
+        tab={tab}
+        onTabChange={onTabChange}
+      >
         <section className="o-panel o-thick o-cast">
           <SectionMessage
             icon={WarningIcon}
             tone="bad"
-            title="Couldn't load your dashboard"
+            title={t("Couldn't load your dashboard", "无法加载项目概览")}
             actions={
               <button
                 type="button"
@@ -88,7 +88,7 @@ export function DashboardPage({
                 disabled={activationQuery.isFetching}
                 onClick={() => void activationQuery.refetch()}
               >
-                Try again
+                {t("Try again", "重试")}
               </button>
             }
           >
@@ -121,7 +121,7 @@ export function DashboardPage({
 
   return (
     <DashboardFrame
-      title={activation.domain || "Dashboard"}
+      title={activation.domain || t("Dashboard", "项目概览")}
       tab={tab}
       onTabChange={onTabChange}
       actions={
@@ -131,7 +131,7 @@ export function DashboardPage({
           className="o-btn o-btn-secondary o-sm"
         >
           <GearSixIcon aria-hidden />
-          Project settings
+          {t("Project settings", "项目设置")}
         </Link>
       }
     >
@@ -172,7 +172,11 @@ export function DashboardPage({
           {/* One fixed order for every project, so connecting or scanning
               fills a panel in place. Only the open view mounts, so the paid
               backlink lists load only when their view opens. */}
-          <div className="o-dash-grid" role="tabpanel" aria-label="Overview">
+          <div
+            className="o-dash-grid"
+            role="tabpanel"
+            aria-label={t("Overview", "概览")}
+          >
             <SearchPanel
               projectId={projectId}
               connected={gscConnected}
@@ -199,7 +203,11 @@ export function DashboardPage({
           </div>
         </>
       ) : tab === "keywords" ? (
-        <div role="tabpanel" aria-label="Keywords" className="o-dash-view">
+        <div
+          role="tabpanel"
+          aria-label={t("Keywords", "关键词")}
+          className="o-dash-view"
+        >
           <DashboardKeywords
             key={`${projectId}:${activation.domain}`}
             projectId={projectId}
@@ -208,7 +216,11 @@ export function DashboardPage({
           />
         </div>
       ) : (
-        <div role="tabpanel" aria-label="Backlinks" className="o-dash-view">
+        <div
+          role="tabpanel"
+          aria-label={t("Backlinks", "外链")}
+          className="o-dash-view"
+        >
           {activation.domain ? (
             <DashboardBacklinks
               key={activation.domain}
@@ -219,19 +231,24 @@ export function DashboardPage({
             <section className="o-panel o-thick o-cast">
               <SectionMessage
                 icon={LinkIcon}
-                title="See who links to your website"
+                title={t(
+                  "See who links to your website",
+                  "查看哪些网站链接到了你的网站",
+                )}
                 actions={
                   <Link
                     to="/p/$projectId/settings"
                     params={{ projectId }}
                     className="o-btn o-btn-primary o-sm"
                   >
-                    Add your website
+                    {t("Add your website", "添加你的网站")}
                   </Link>
                 }
               >
-                Add your website to track new and lost backlinks and the sites
-                sending them.
+                {t(
+                  "Add your website to track new and lost backlinks and the sites sending them.",
+                  "添加你的网站，跟踪新增和丢失的外链及其来源网站。",
+                )}
               </SectionMessage>
             </section>
           )}
@@ -276,6 +293,12 @@ function ViewTabs({
   value: Tab;
   onChange?: (tab: Tab) => void;
 }) {
+  const { t } = useLocale();
+  const tabs: { value: Tab; label: string }[] = [
+    { value: "overview", label: t("Overview", "概览") },
+    { value: "keywords", label: t("Keywords", "关键词") },
+    { value: "backlinks", label: t("Backlinks", "外链") },
+  ];
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, value);
@@ -283,14 +306,14 @@ function ViewTabs({
     <div
       ref={box}
       role="tablist"
-      aria-label="Your website dashboard"
+      aria-label={t("Your website dashboard", "你的网站概览")}
       className="o-seg o-dash-tabs"
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step || !onChange) return;
         event.preventDefault();
-        const index = TABS.findIndex((item) => item.value === value);
-        const next = TABS[(index + step + TABS.length) % TABS.length];
+        const index = tabs.findIndex((item) => item.value === value);
+        const next = tabs[(index + step + tabs.length) % tabs.length];
         onChange(next.value);
         box.current
           ?.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)
@@ -298,7 +321,7 @@ function ViewTabs({
       }}
     >
       <span ref={lz} className="o-lz o-thick o-cast" aria-hidden />
-      {TABS.map((item) => {
+      {tabs.map((item) => {
         const on = item.value === value;
         return (
           <button
@@ -329,17 +352,21 @@ function RefreshError({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-error-strip o-dash-strip" role="alert">
       <WarningIcon aria-hidden />
-      <span>{message} What you see may be out of date.</span>
+      <span>
+        {message}{" "}
+        {t("What you see may be out of date.", "当前显示的数据可能已过期。")}
+      </span>
       <button
         type="button"
         className="o-btn o-btn-secondary o-sm"
         disabled={retrying}
         onClick={onRetry}
       >
-        Try again
+        {t("Try again", "重试")}
       </button>
     </div>
   );

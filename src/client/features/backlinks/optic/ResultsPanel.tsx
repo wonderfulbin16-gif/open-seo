@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, type ReactNode } from "react";
 import { exportRows } from "@/client/lib/exportRows";
 import {
@@ -29,12 +30,6 @@ import { LinksTable } from "./LinksTable";
 import { PagesTable } from "./PagesTable";
 import { plural, rowNoun } from "./shared";
 import { ResultsBody, ResultsFooter, type ResultsStatus } from "./ResultsBody";
-
-const VIEW_LABEL: Record<BacklinksTab, string> = {
-  backlinks: "Links",
-  domains: "Referring domains",
-  pages: "Top pages",
-};
 
 /**
  * Who links here, at three grains: links, referring domains, and the site's
@@ -94,6 +89,12 @@ export function ResultsPanel({
   /** Opens a new lookup of a linking site. */
   onLookUp: (domain: string) => void;
 }) {
+  const { t } = useLocale();
+  const viewLabels: Record<BacklinksTab, string> = {
+    backlinks: t("Links", "链接"),
+    domains: t("Referring domains", "来源域名"),
+    pages: t("Top pages", "热门页面"),
+  };
   const noun = rowNoun(tab, allLinks);
   const filtered = filters[tab].activeFilterCount > 0;
 
@@ -114,16 +115,16 @@ export function ResultsPanel({
     <>
       <header className="o-res-head bl-res-head">
         <h2 className="o-sr" id="bl-res-title">
-          {VIEW_LABEL[tab]}
+          {viewLabels[tab]}
         </h2>
         <div className="bl-head-main">
           <Seg
-            label="Show"
+            label={t("Show", "显示")}
             value={tab}
             onChange={onTabChange}
             options={views.map((view) => ({
               value: view,
-              label: VIEW_LABEL[view],
+              label: viewLabels[view],
             }))}
           />
           <span className="bl-head-sep" aria-hidden />
@@ -133,12 +134,12 @@ export function ResultsPanel({
           {tab === "backlinks" ? (
             <Seg
               size="sm"
-              label="Links per domain"
+              label={t("Links per domain", "每个域名的链接数")}
               value={allLinks ? "all" : "one"}
               onChange={(value) => onAllLinksChange(value === "all")}
               options={[
-                { value: "one", label: "One per domain" },
-                { value: "all", label: "All links" },
+                { value: "one", label: t("One per domain", "每个域名一条") },
+                { value: "all", label: t("All links", "全部链接") },
               ]}
             />
           ) : null}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, type ReactNode } from "react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import {
@@ -62,6 +63,7 @@ export function BacklinksLayout({
   /** The results panel, once the overview is in. */
   results: ReactNode;
 }) {
+  const { t } = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   usePageShortcuts({
     "/": () => {
@@ -82,7 +84,7 @@ export function BacklinksLayout({
         head={
           looking ? (
             <PageHead
-              title="Backlinks"
+              title={t("Backlinks", "外链")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -100,14 +102,17 @@ export function BacklinksLayout({
                   onClick={onShowRecent}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent lookups
+                  {t("Recent lookups", "最近查询")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Backlinks"
-              description="See who links to a site, the links it won and lost, and which of its pages earn them."
+              title={t("Backlinks", "外链")}
+              description={t(
+                "See who links to a site, the links it won and lost, and which of its pages earn them.",
+                "查看网站的外链来源、增减情况以及获得外链的页面。",
+              )}
             />
           )
         }

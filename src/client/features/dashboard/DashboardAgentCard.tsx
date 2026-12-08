@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ComponentType, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TerminalWindowIcon, XIcon } from "@phosphor-icons/react";
@@ -9,12 +10,19 @@ import { CopyButton } from "@/client/components/optic";
 
 // For people who haven't connected an agent.
 export function DashboardAgentCard({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   return (
     <AgentCard
       projectId={projectId}
       icons={ONE_CLICK_INSTALLS.map(({ Icon }) => Icon)}
-      title="Use OpenSEO in ChatGPT or Claude"
-      description="Research keywords and audit your site from the chatbot you already use."
+      title={t(
+        "Use OpenSEO in ChatGPT or Claude",
+        "在 ChatGPT 或 Claude 中使用 OpenSEO",
+      )}
+      description={t(
+        "Research keywords and audit your site from the chatbot you already use.",
+        "在你常用的 AI 助手里研究关键词并审计网站。",
+      )}
     >
       {ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
         <a
@@ -47,6 +55,7 @@ export function DashboardAgentPromptCard({
   projectId: string;
   domain: string | null;
 }) {
+  const { t } = useLocale();
   const connections = useQuery({
     queryKey: ["mcpConnections"],
     queryFn: () => listMcpConnections(),
@@ -89,7 +98,7 @@ export function DashboardAgentPromptCard({
       <CopyButton
         value={prompt}
         successMessage="Prompt copied"
-        label="Copy prompt"
+        label={t("Copy prompt", "复制提示词")}
         onCopy={() => captureClientEvent("dashboard:agent_prompt_copy")}
       />
     </AgentCard>
@@ -109,6 +118,7 @@ function AgentCard({
   description: string;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const dismiss = useMutation({
     mutationFn: () => dismissDashboardAgentCard({ data: { projectId } }),
@@ -141,7 +151,7 @@ function AgentCard({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-dash-agent-x"
-        aria-label="Dismiss chatbot card"
+        aria-label={t("Dismiss chatbot card", "关闭 AI 助手卡片")}
         disabled={dismiss.isPending}
         onClick={() => dismiss.mutate()}
       >
