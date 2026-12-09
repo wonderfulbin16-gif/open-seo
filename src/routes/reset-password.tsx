@@ -8,7 +8,11 @@ import {
   authRedirectSearchSchema,
 } from "@/client/features/auth/AuthPage";
 import { Note } from "@/client/features/settings/optic/layout";
-import { createPasswordSchema } from "@/client/features/auth/passwordSchema";
+import {
+  AUTH_VALIDATION,
+  formatAuthValidationMessage,
+  passwordSchema,
+} from "@/client/features/auth/passwordSchema";
 import { getFormError } from "@/client/lib/forms";
 import { useLocale } from "@/client/lib/locale";
 import { authClient } from "@/lib/auth-client";
@@ -21,6 +25,16 @@ const resetPasswordSearchSchema = authRedirectSearchSchema.extend({
   error: z.string().optional(),
   token: z.string().optional(),
 });
+
+const resetPasswordSchema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    message: AUTH_VALIDATION.passwordMismatch[0],
+    path: ["confirmPassword"],
+  });
 
 export const Route = createFileRoute("/reset-password")({
   head: () => pageHead("Reset password"),
@@ -109,6 +123,8 @@ function getResetPasswordPageCopy({
 
 function ResetPasswordPage() {
   const { t } = useLocale();
+  const formatError = (message: string) =>
+    formatAuthValidationMessage(message, t);
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
@@ -120,15 +136,7 @@ function ResetPasswordPage() {
       confirmPassword: "",
     },
     validators: {
-      onSubmit: z
-        .object({
-          password: createPasswordSchema(t),
-          confirmPassword: z.string(),
-        })
-        .refine((value) => value.password === value.confirmPassword, {
-          message: t("Passwords do not match.", "两次输入的密码不一致。"),
-          path: ["confirmPassword"],
-        }),
+      onSubmit: resetPasswordSchema,
     },
     // The form only renders when the URL carries a token.
     onSubmit: async ({ formApi, value }) => {
@@ -226,6 +234,7 @@ function ResetPasswordPage() {
                     <form.AppField name="password">
                       {(field) => (
                         <field.TextField
+                          formatError={formatError}
                           label={t("New password", "新密码")}
                           type="password"
                           placeholder={t("New password...", "输入新密码…")}
@@ -237,6 +246,7 @@ function ResetPasswordPage() {
                     <form.AppField name="confirmPassword">
                       {(field) => (
                         <field.TextField
+                          formatError={formatError}
                           label={t("Confirm new password", "确认新密码")}
                           type="password"
                           placeholder={t(

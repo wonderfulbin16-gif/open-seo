@@ -232,9 +232,9 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
     // auto-margin child centers when it fits but stays fully reachable (top and
     // bottom) when it's taller than the viewport. Plain `justify-center` clips
     // the overflow with no way to scroll to it.
-    <div className="o-area-auth flex h-[100dvh] flex-col items-center overflow-y-auto p-4">
+    <div className="o-area-auth relative flex h-[100dvh] flex-col items-center overflow-y-auto p-4">
       <OpticFinish />
-      <div className="self-end">
+      <div className="self-end md:absolute md:top-4 md:right-4">
         <LanguageSwitcher />
       </div>
       <div className="m-auto flex w-full flex-col items-center">{children}</div>

@@ -16,7 +16,10 @@ import {
   TurnstileWidget,
   useTurnstileCaptcha,
 } from "@/client/features/auth/TurnstileWidget";
-import { createPasswordSchema } from "@/client/features/auth/passwordSchema";
+import {
+  formatAuthValidationMessage,
+  signUpSchema,
+} from "@/client/features/auth/passwordSchema";
 import { signUpStatusQueryOptions } from "@/client/features/auth/signUpStatus";
 import { useSocialAuth } from "@/client/features/auth/useSocialAuth";
 import { getFormError } from "@/client/lib/forms";
@@ -60,6 +63,8 @@ export const Route = createFileRoute("/_auth/sign-up")({
 
 function SignUpPage() {
   const { t } = useLocale();
+  const formatError = (message: string) =>
+    formatAuthValidationMessage(message, t);
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { redirectTo, isHostedMode, isBetterAuthMode, chatGptEnabled } =
@@ -119,19 +124,7 @@ function SignUpPage() {
       confirmPassword: "",
     },
     validators: {
-      onSubmit: z
-        .object({
-          email: z
-            .string()
-            .trim()
-            .email(t("Enter a valid email address.", "请输入有效的邮箱地址。")),
-          password: createPasswordSchema(t),
-          confirmPassword: z.string(),
-        })
-        .refine((value) => value.password === value.confirmPassword, {
-          message: t("Passwords do not match.", "两次输入的密码不一致。"),
-          path: ["confirmPassword"],
-        }),
+      onSubmit: signUpSchema,
     },
     onSubmit: async ({ formApi, value }) => {
       const captchaToken = captcha.tokenRef.current;
@@ -317,6 +310,7 @@ function SignUpPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
+                  formatError={formatError}
                   label={t("Email address", "邮箱地址")}
                   hideLabel
                   type="email"
@@ -329,6 +323,7 @@ function SignUpPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
+                  formatError={formatError}
                   label={t("Password", "密码")}
                   hideLabel
                   type="password"
@@ -341,6 +336,7 @@ function SignUpPage() {
             <form.AppField name="confirmPassword">
               {(field) => (
                 <field.TextField
+                  formatError={formatError}
                   label={t("Confirm password", "确认密码")}
                   hideLabel
                   type="password"

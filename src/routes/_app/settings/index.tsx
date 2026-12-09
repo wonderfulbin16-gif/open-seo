@@ -33,10 +33,7 @@ function PersonalSettings() {
   const hasAccounts = usesBetterAuthClient();
   return (
     <>
-      <Section title={t("Appearance", "外观")}>
-        <Row label={t("Language", "语言")}>
-          <LanguageSwitcher />
-        </Row>
+      <Section title={t("Appearance", "外观")} actions={<LanguageSwitcher />}>
         <Row label={t("Theme", "主题")}>
           <ThemeSeg />
         </Row>

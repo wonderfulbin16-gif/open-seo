@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
 import { Btn, ConfirmAction, SectionMessage } from "@/client/components/optic";
-import { LanguageSwitcher } from "@/client/components/LanguageSwitcher";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import {
   aiTrackerQueryOptions,
@@ -84,29 +83,18 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
       ) : null}
       {/* key resets the form's local state when switching between projects */}
       <GeneralSection key={project.id} project={project} />
-      <Section title={t("Preferences", "偏好设置")}>
-        <Row
-          label={t("Interface language", "界面语言")}
-          description={t(
-            "Change the OpenSEO interface language in this browser.",
-            "切换当前浏览器中的 OpenSEO 界面语言。",
-          )}
-        >
-          <LanguageSwitcher label={t("Interface language", "界面语言")} />
-        </Row>
-      </Section>
       <ArchiveSection project={project} canArchive={projects.length > 1} />
     </>
   );
 }
 
-function projectSettingsSchema(nameRequired: string) {
-  return z.object({
-    name: z.string().trim().min(1, nameRequired),
-    domain: z.string(),
-    market: z.object({ locationCode: z.number(), languageCode: z.string() }),
-  });
-}
+const PROJECT_NAME_REQUIRED = "Enter a project name.";
+
+const generalSchema = z.object({
+  name: z.string().trim().min(1, PROJECT_NAME_REQUIRED),
+  domain: z.string(),
+  market: z.object({ locationCode: z.number(), languageCode: z.string() }),
+});
 
 function GeneralSection({ project }: { project: ProjectSummary }) {
   const { t } = useLocale();
@@ -116,7 +104,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
   const [keepBrand, setKeepBrand] = useState(false);
 
   const updateMutation = useMutation({
-    mutationFn: (values: z.infer<ReturnType<typeof projectSettingsSchema>>) =>
+    mutationFn: (values: z.infer<typeof generalSchema>) =>
       updateProject({
         data: {
           projectId: project.id,
@@ -159,11 +147,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
       },
     },
     validationLogic: revalidateLogic(),
-    validators: {
-      onDynamic: projectSettingsSchema(
-        t("Enter a project name.", "请输入项目名称。"),
-      ),
-    },
+    validators: { onDynamic: generalSchema },
     onSubmit: async ({ value, formApi }) => {
       await updateMutation.mutateAsync(value);
       // The saved values are the new baseline, so Save disables again. An edit
@@ -209,7 +193,11 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
         >
           <form.Field name="name">
             {(field) => {
-              const error = getFieldError(field.state.meta.errors);
+              const fieldError = getFieldError(field.state.meta.errors);
+              const error =
+                fieldError === PROJECT_NAME_REQUIRED
+                  ? t(PROJECT_NAME_REQUIRED, "请输入项目名称。")
+                  : fieldError;
               return (
                 <Row
                   field

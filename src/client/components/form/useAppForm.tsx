@@ -40,7 +40,10 @@ type BoundProps =
   | "aria-describedby";
 
 /** One id, label, hint and error wiring for every field component. */
-function useFieldControl(description: ReactNode) {
+function useFieldControl(
+  description: ReactNode,
+  formatError?: (message: string) => string,
+) {
   const field = useFieldContext<unknown>();
   const id = useId();
   const error = getFieldError(field.state.meta.errors);
@@ -56,7 +59,11 @@ function useFieldControl(description: ReactNode) {
         {description ? (
           <FieldDescription id={descriptionId}>{description}</FieldDescription>
         ) : null}
-        {error ? <FieldError id={errorId}>{error}</FieldError> : null}
+        {error ? (
+          <FieldError id={errorId}>
+            {formatError ? formatError(error) : error}
+          </FieldError>
+        ) : null}
       </>
     ),
     controlProps: {
@@ -72,13 +79,16 @@ function TextField({
   label,
   hideLabel = false,
   description,
+  formatError,
   ...inputProps
 }: FieldText & {
   /** Keeps the label for screen readers only, for forms that use placeholders. */
   hideLabel?: boolean;
+  /** Formats a retained validation message using the current UI locale. */
+  formatError?: (message: string) => string;
 } & Omit<ComponentProps<typeof Input>, BoundProps>) {
   const field = useFieldContext<string>();
-  const control = useFieldControl(description);
+  const control = useFieldControl(description, formatError);
 
   return (
     <Field data-invalid={control.invalid}>

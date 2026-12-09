@@ -1,5 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useAppForm } from "@/client/components/form/useAppForm";
+import {
+  AUTH_VALIDATION,
+  formatAuthValidationMessage,
+} from "@/client/features/auth/passwordSchema";
 import { Btn } from "@/client/components/optic";
 import {
   AuthPageCard,
@@ -15,6 +19,10 @@ import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email(AUTH_VALIDATION.email[0]),
+});
+
 export const Route = createFileRoute("/forgot-password")({
   head: () => pageHead("Forgot password"),
   validateSearch: authRedirectSearchSchema,
@@ -23,6 +31,8 @@ export const Route = createFileRoute("/forgot-password")({
 
 function ForgotPasswordPage() {
   const { t } = useLocale();
+  const formatError = (message: string) =>
+    formatAuthValidationMessage(message, t);
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
@@ -35,12 +45,7 @@ function ForgotPasswordPage() {
       email: "",
     },
     validators: {
-      onSubmit: z.object({
-        email: z
-          .string()
-          .trim()
-          .email(t("Enter a valid email address.", "请输入有效的邮箱地址。")),
-      }),
+      onSubmit: forgotPasswordSchema,
     },
     onSubmit: async ({ formApi, value }) => {
       try {
@@ -143,6 +148,7 @@ function ForgotPasswordPage() {
                     <form.AppField name="email">
                       {(field) => (
                         <field.TextField
+                          formatError={formatError}
                           label={t("Email address", "邮箱地址")}
                           type="email"
                           placeholder={t("Email address...", "输入邮箱地址…")}

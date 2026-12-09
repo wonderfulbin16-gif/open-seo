@@ -22,7 +22,6 @@ import {
   getProjectNavGroups,
 } from "@/client/navigation/items";
 import { useLocale } from "@/client/lib/locale";
-import { LanguageSwitcher } from "@/client/components/LanguageSwitcher";
 import { ProjectSwitcher } from "@/client/features/projects/ProjectSwitcher";
 import {
   SamChatListSkeleton,
@@ -394,9 +393,6 @@ function AccountFooter({ ready }: { ready: boolean }) {
           </SidebarMenuItem>
         )}
       </SidebarMenu>
-      <div className="px-2 pt-1">
-        <LanguageSwitcher />
-      </div>
     </UiSidebarFooter>
   );
 }

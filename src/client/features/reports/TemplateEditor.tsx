@@ -26,48 +26,51 @@ import {
   OUTLINE,
 } from "./template-instructions";
 
+const TEMPLATE_VALIDATION = {
+  name: ["Give the template a name.", "请输入模板名称。"],
+  duplicateName: [
+    "Another template in this project has this name.",
+    "此项目中已有同名模板。",
+  ],
+  description: [
+    "Say in one line when to use this template.",
+    "请用一行说明此模板的适用场景。",
+  ],
+  instructions: [
+    "Say who the report is for and which sections it has.",
+    "请说明报告的受众和所需章节。",
+  ],
+} as const;
+
 // Shape, plus the one rule the page can check itself: names are unique in a
 // project, ignoring case, as the service enforces. Any other refusal comes back
 // from the service and shows under the form.
-function formSchema(
-  takenNames: Set<string>,
-  t: ReturnType<typeof useLocale>["t"],
-) {
+function formSchema(takenNames: Set<string>) {
   return z.object({
     name: z
       .string()
       .trim()
-      .min(1, t("Give the template a name.", "请输入模板名称。"))
+      .min(1, TEMPLATE_VALIDATION.name[0])
       .refine(
         (name) => !takenNames.has(name.toLowerCase()),
-        t(
-          "Another template in this project has this name.",
-          "此项目中已有同名模板。",
-        ),
+        TEMPLATE_VALIDATION.duplicateName[0],
       ),
-    description: z
-      .string()
-      .trim()
-      .min(
-        1,
-        t(
-          "Say in one line when to use this template.",
-          "请用一行说明此模板的适用场景。",
-        ),
-      ),
-    instructions: z
-      .string()
-      .trim()
-      .min(
-        1,
-        t(
-          "Say who the report is for and which sections it has.",
-          "请说明报告的受众和所需章节。",
-        ),
-      ),
+    description: z.string().trim().min(1, TEMPLATE_VALIDATION.description[0]),
+    instructions: z.string().trim().min(1, TEMPLATE_VALIDATION.instructions[0]),
   });
 }
 type Values = z.infer<ReturnType<typeof formSchema>>;
+
+function formatTemplateFieldError(
+  errors: readonly unknown[],
+  t: ReturnType<typeof useLocale>["t"],
+): string | null {
+  const message = getFieldError(errors);
+  const known = Object.values(TEMPLATE_VALIDATION).find(
+    ([english]) => english === message,
+  );
+  return known ? t(known[0], known[1]) : message;
+}
 
 const hasLine = (text: string, start: string) => {
   const key = start.split(/[,:]/)[0].toLowerCase();
@@ -97,6 +100,8 @@ export function TemplateEditor({
   onDelete?: () => void;
 }) {
   const { locale, t } = useLocale();
+  const fieldError = (errors: readonly unknown[]) =>
+    formatTemplateFieldError(errors, t);
   const id = useId();
   const instructionsRef = useRef<HTMLTextAreaElement>(null);
   const initial: Values = {
@@ -139,7 +144,6 @@ export function TemplateEditor({
     validators: {
       onDynamic: formSchema(
         new Set(otherNames.map((name) => name.toLowerCase())),
-        t,
       ),
     },
     onSubmit: ({ value }) =>
@@ -213,7 +217,7 @@ export function TemplateEditor({
           <div className="o-tp-fields">
             <form.Field name="name">
               {(field) => {
-                const error = getFieldError(field.state.meta.errors);
+                const error = fieldError(field.state.meta.errors);
                 return (
                   <Field
                     id={`${id}-name`}
@@ -247,7 +251,7 @@ export function TemplateEditor({
 
             <form.Field name="description">
               {(field) => {
-                const error = getFieldError(field.state.meta.errors);
+                const error = fieldError(field.state.meta.errors);
                 return (
                   <Field
                     id={`${id}-description`}
@@ -285,7 +289,7 @@ export function TemplateEditor({
 
             <form.Field name="instructions">
               {(field) => {
-                const error = getFieldError(field.state.meta.errors);
+                const error = fieldError(field.state.meta.errors);
                 return (
                   <Field
                     id={`${id}-instructions`}
@@ -296,7 +300,7 @@ export function TemplateEditor({
                           <span>{t("Add a line", "添加一行")}</span>
                           {missing.map((item) => (
                             <button
-                              key={t(item.label, item.labelZh)}
+                              key={item.label}
                               type="button"
                               className="o-tp-line"
                               onClick={() => addLine(item.start)}

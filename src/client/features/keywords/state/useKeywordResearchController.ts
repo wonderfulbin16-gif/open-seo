@@ -1,4 +1,4 @@
-import { useProjectMarket } from "@/client/features/projects/useProjectMarket";
+import { useProjectMarketLookup } from "@/client/features/projects/useProjectMarket";
 import {
   getKeywordDataProvider,
   isLabsLocationCode,
@@ -76,8 +76,9 @@ export function useKeywordResearchController(
     locationCode,
     setPreferredLocationCode,
   } = input;
-  const projectMarket = useProjectMarket(input.projectId);
-  const marketReady = projectMarket !== undefined;
+  const { market: projectMarket, marketReady } = useProjectMarketLookup(
+    input.projectId,
+  );
   const marketLanguage = (code: number | undefined) =>
     code == null || code === projectMarket?.locationCode
       ? projectMarket?.languageCode

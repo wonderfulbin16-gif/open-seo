@@ -2,6 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAppForm } from "@/client/components/form/useAppForm";
+import {
+  AUTH_VALIDATION,
+  formatAuthValidationMessage,
+} from "@/client/features/auth/passwordSchema";
 import { Btn } from "@/client/components/optic";
 import {
   AuthPageCard,
@@ -27,6 +31,11 @@ import { pageHead } from "@/client/lib/pageHead";
 
 const CHATGPT_AUTO_STARTED_KEY = "chatgpt-sign-in-auto-started";
 
+const signInSchema = z.object({
+  email: z.string().trim().email(AUTH_VALIDATION.email[0]),
+  password: z.string().min(1, AUTH_VALIDATION.password[0]),
+});
+
 export const Route = createFileRoute("/_auth/sign-in")({
   head: () => pageHead("Sign in"),
   validateSearch: authRedirectSearchSchema,
@@ -35,6 +44,8 @@ export const Route = createFileRoute("/_auth/sign-in")({
 
 function SignInPage() {
   const { t } = useLocale();
+  const formatError = (message: string) =>
+    formatAuthValidationMessage(message, t);
   const search = Route.useSearch();
   const navigate = useNavigate();
   const {
@@ -91,13 +102,7 @@ function SignInPage() {
       password: "",
     },
     validators: {
-      onSubmit: z.object({
-        email: z
-          .string()
-          .trim()
-          .email(t("Enter a valid email address.", "请输入有效的邮箱地址。")),
-        password: z.string().min(1, t("Enter your password.", "请输入密码。")),
-      }),
+      onSubmit: signInSchema,
     },
     onSubmit: async ({ formApi, value }) => {
       try {
@@ -226,6 +231,7 @@ function SignInPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
+                  formatError={formatError}
                   label={t("Email address", "邮箱地址")}
                   hideLabel
                   type="email"
@@ -238,6 +244,7 @@ function SignInPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
+                  formatError={formatError}
                   label={t("Password", "密码")}
                   hideLabel
                   type="password"
