@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import {
   ChartBarIcon,
@@ -11,10 +12,8 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
-import {
-  RESEARCH_SCOPE_LABELS,
-  type ResearchScope,
-} from "@/shared/researchScope";
+import type { ResearchScope } from "@/shared/researchScope";
+import { brandScopeLabel } from "./BrandScopeMenu";
 import { COMPETITOR_COST_USD, LOOKUP_COST_USD } from "./BrandSearchBar";
 import { ago } from "./marks";
 
@@ -35,17 +34,23 @@ const WHAT_YOU_GET = [
   {
     icon: TrendUpIcon,
     title: "How often AI cites it",
+    titleZh: "AI 引用频率",
     body: "Mentions in ChatGPT and Google AI Overview answers, and the search demand behind them.",
+    bodyZh: "查看 ChatGPT 与 Google AI 概览回答中的提及和相应的搜索需求。",
   },
   {
     icon: QuotesIcon,
     title: "The prompts behind the mentions",
+    titleZh: "获得提及的提示词",
     body: "Sample questions whose answers cite the brand, one click from Prompt Explorer.",
+    bodyZh: "查看促使 AI 引用品牌的问题示例，可一键在提示词探索中打开。",
   },
   {
     icon: ChartBarIcon,
     title: "Who else gets cited",
+    titleZh: "其他被引用的对象",
     body: "The pages cited alongside it, and its share of mentions against competitors.",
+    bodyZh: "查看同时被引用的页面，以及该品牌相对竞争对手的提及份额。",
   },
 ];
 
@@ -79,6 +84,7 @@ export function BrandStartPanels({
   onRemove: (timestamp: number) => void;
   suggestions: Suggestion[];
 }) {
+  const { locale, t } = useLocale();
   const firstVisit = historyLoaded && history.length === 0;
   return (
     <div className={cn("o-start", suggestions.length === 0 && "o-one")}>
@@ -96,20 +102,24 @@ export function BrandStartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "What a lookup shows" : "Recent lookups"}
+            {firstVisit
+              ? t("What a lookup shows", "查询结果包含什么")
+              : t("Recent lookups", "最近查询")}
           </h2>
         </div>
         {firstVisit ? (
           <ul className="bl-gets">
-            {WHAT_YOU_GET.map(({ icon: Icon, title, body }) => (
-              <li key={title}>
-                <Icon aria-hidden />
-                <span>
-                  <b>{title}</b>
-                  <small>{body}</small>
-                </span>
-              </li>
-            ))}
+            {WHAT_YOU_GET.map(
+              ({ icon: Icon, title, titleZh, body, bodyZh }) => (
+                <li key={title}>
+                  <Icon aria-hidden />
+                  <span>
+                    <b>{t(title, titleZh)}</b>
+                    <small>{t(body, bodyZh)}</small>
+                  </span>
+                </li>
+              ),
+            )}
           </ul>
         ) : (
           <ul className="o-tiles">
@@ -135,24 +145,32 @@ export function BrandStartPanels({
                           something the query doesn't say. */}
                       {item.scope ? (
                         <span className="bl-tile-scope">
-                          {RESEARCH_SCOPE_LABELS[item.scope]}
+                          {brandScopeLabel(item.scope, t)}
                         </span>
                       ) : null}
                     </b>
                     <small>
                       <span className="truncate">
                         {item.competitors.length > 0
-                          ? `vs ${item.competitors.join(", ")}`
-                          : "No competitors"}
+                          ? t(
+                              `vs ${item.competitors.join(", ")}`,
+                              `对比 ${item.competitors.join("、")}`,
+                            )
+                          : t("No competitors", "未添加竞争对手")}
                       </span>
                     </small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </Link>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.query} from recent lookups`}
+                  aria-label={t(
+                    `Remove ${item.query} from recent lookups`,
+                    `从最近查询中移除 ${item.query}`,
+                  )}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -174,7 +192,7 @@ export function BrandStartPanels({
               id="suggested-title"
             >
               <SparkleIcon className="size-4 text-(--o-ink-3)" aria-hidden />
-              Suggested for your site
+              {t("Suggested for your site", "为你的网站推荐")}
             </h2>
           </div>
           <ul className="o-tiles">
@@ -206,12 +224,18 @@ export function BrandStartPanels({
                       <b>
                         {suggestion.query}
                         {suggestion.competitors.length > 0
-                          ? ` vs ${suggestion.competitors.join(", ")}`
+                          ? t(
+                              ` vs ${suggestion.competitors.join(", ")}`,
+                              ` 对比 ${suggestion.competitors.join("、")}`,
+                            )
                           : ""}
                       </b>
                       <small>{suggestion.note}</small>
                     </span>
-                    <span className="o-note o-tnum" title="Estimated cost">
+                    <span
+                      className="o-note o-tnum"
+                      title={t("Estimated cost", "预计费用")}
+                    >
                       ${cost.toFixed(2)}
                     </span>
                     <CaretRightIcon className="o-chev" aria-hidden />

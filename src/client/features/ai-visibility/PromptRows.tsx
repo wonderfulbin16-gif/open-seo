@@ -180,6 +180,7 @@ export function PromptRow({
   actions: RowActions;
   onEdit: () => void;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const ready = promptHasResults(prompt, allRows);
   const running = !ready && rows.some((row) => row.status === "pending");
@@ -221,7 +222,7 @@ export function PromptRow({
       </span>
       {columns.engines.map((engine) => {
         const result = answerResult(rows.find((row) => row.engine === engine));
-        const label = `${AI_ENGINE_LABELS[engine]}: ${answerResultLabel(engine, result)}`;
+        const label = `${AI_ENGINE_LABELS[engine]}: ${answerResultLabel(engine, result, t)}`;
         return (
           <span
             key={engine}

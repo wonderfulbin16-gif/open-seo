@@ -212,7 +212,10 @@ export function AiResearchSetupGate({
                         "设置所需的出站请求超过 Cloudflare Workers 免费套餐的 50 次上限。请升级到付费套餐，或改用 Docker 版后重试。",
                       )
                     : isEveryAppClientAuthMode()
-                      ? "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY (or TREG_API_TOKEN in place of DATAFORSEO_API_KEY). Then try again."
+                      ? t(
+                          "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY (or TREG_API_TOKEN in place of DATAFORSEO_API_KEY). Then try again.",
+                          "无法完成 AI 可见性设置。请由所有者或管理员在 Every App 网关配置 DataForSEO 和 OpenRouter，运行 pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY，也可以用 TREG_API_TOKEN 替换 DATAFORSEO_API_KEY。完成后请重试。",
+                        )
                       : t(
                           "We couldn’t finish setting up AI visibility. Try again.",
                           "未能完成 AI 可见性设置，请重试。",

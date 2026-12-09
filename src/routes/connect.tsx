@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { z } from "zod";
@@ -34,6 +35,7 @@ const GIVE_UP_AFTER_MS = 20_000;
  * history, so the back button can't replay it into a second guest.
  */
 function ConnectPage() {
+  const { t } = useLocale();
   const query = window.location.search.slice(1);
   const signInHref = getSignInHref(`${OAUTH_AUTHORIZE_PATH}?${query}`);
   const started = useRef(false);
@@ -68,19 +70,22 @@ function ConnectPage() {
   return (
     <AuthPageShell>
       <AuthPageCard
-        title="Connecting OpenSEO"
-        helperText="This takes a few seconds. You'll go back to your AI app when it's done."
+        title={t("Connecting OpenSEO", "正在连接 OpenSEO")}
+        helperText={t(
+          "This takes a few seconds. You'll go back to your AI app when it's done.",
+          "这需要几秒钟。完成后将返回你的 AI 应用。",
+        )}
         footer={
           <p>
-            Already have an OpenSEO account?{" "}
+            {t("Already have an OpenSEO account?", "已有 OpenSEO 账号？")}{" "}
             <a href={signInHref} className="o-auth-link">
-              Sign in
+              {t("Sign in", "登录")}
             </a>
           </p>
         }
       >
         <div className="flex flex-col items-center gap-4">
-          <Spinner label="Loading" />
+          <Spinner label={t("Loading", "正在加载")} />
           <TurnstileWidget
             onToken={(token) => {
               if (token) connect(token);

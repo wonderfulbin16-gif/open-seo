@@ -69,7 +69,7 @@ export function PromptsView({
   onReview: (patch: AiTrackerPatch) => void;
   reducePending: boolean;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [search, setSearch] = useState("");
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
   // Archiving keeps a prompt's history for when it is added back; archived
@@ -142,7 +142,10 @@ export function PromptsView({
           {collecting
             ? " · collecting the latest answers"
             : currentRun
-              ? ` · answers from ${aiDate(currentRun.completedAt ?? currentRun.createdAt)}`
+              ? t(
+                  ` · answers from ${aiDate(currentRun.completedAt ?? currentRun.createdAt, locale)}`,
+                  ` · ${aiDate(currentRun.completedAt ?? currentRun.createdAt, locale)} 的回答`,
+                )
               : null}
         </span>
         <ResultLegend />
@@ -168,7 +171,7 @@ function ExportAnswersMenu({
     onSuccess: (result) => {
       const url = safeHttpUrl(result.url);
       if (!url) {
-        toast.error("The export link was invalid.");
+        toast.error(t("The export link was invalid.", "导出链接无效。"));
         return;
       }
       const link = document.createElement("a");

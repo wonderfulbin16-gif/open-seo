@@ -114,7 +114,7 @@ export function TrackerListPage({
       void queryClient.invalidateQueries({
         queryKey: ["rankTrackingConfigs", projectId],
       });
-      toast.success("Domain archived");
+      toast.success(t("Domain archived", "已归档域名"));
     },
   });
 
@@ -215,7 +215,10 @@ export function TrackerListPage({
               <span>
                 {getStandardErrorMessage(
                   summariesQuery.error,
-                  "Couldn't refresh tracked domains.",
+                  t(
+                    "Couldn't refresh tracked domains.",
+                    "无法刷新已跟踪的域名。",
+                  ),
                 )}
               </span>
               <RetryButton
@@ -241,7 +244,10 @@ export function TrackerListPage({
             >
               {getStandardErrorMessage(
                 summariesQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t(
+                  "Something went wrong. Try again in a moment.",
+                  "出现问题，请稍后重试。",
+                ),
               )}
             </SectionMessage>
           ) : shown.length === 0 ? (

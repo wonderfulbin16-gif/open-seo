@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState } from "react";
 import { CircleIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
@@ -16,6 +17,7 @@ export function WebsiteResearchProgress({
   missingCompetitors: boolean;
   note?: string;
 }) {
+  const { t } = useLocale();
   const steps = [
     ...(missingOverview ? ["Researching your website"] : []),
     ...(missingCompetitors ? ["Finding competitors"] : []),
@@ -37,7 +39,10 @@ export function WebsiteResearchProgress({
           aria-atomic="true"
           className="text-xs font-medium text-muted-foreground"
         >
-          Step {current + 1} of {steps.length}
+          {t("Step ", "步骤 ")}
+          {current + 1}
+          {t(" of ", " / ")}
+          {steps.length}
           <span className="sr-only">: {steps[current]}</span>
         </p>
       )}
@@ -62,7 +67,8 @@ export function WebsiteResearchProgress({
         ))}
       </ol>
       <p className="max-w-sm text-xs text-muted-foreground">
-        This can take a few minutes.{note ? ` ${note}` : ""}
+        {t("This can take a few minutes.", "这可能需要几分钟。")}
+        {note ? ` ${note}` : ""}
       </p>
     </div>
   );

@@ -16,17 +16,26 @@ import {
 import { SiteTable, type TableColumn, type TableFilter } from "./SiteTable";
 
 const KINDS = [
-  { value: "new", label: "New this week" },
-  { value: "lost", label: "Lost links" },
-  { value: "all", label: "Active links" },
+  { value: "new", label: ["New this week", "本周新增"] },
+  { value: "lost", label: ["Lost links", "已丢失的外链"] },
+  { value: "all", label: ["Active links", "有效外链"] },
 ] as const;
 type Kind = (typeof KINDS)[number]["value"];
 
-const DESCRIPTIONS: Record<Kind, string> = {
-  new: "Links to your website found in the past week. A link may be older than the date it was found.",
-  lost: "Links that were found before but are no longer there. Last checked is when we last checked the link, not when it disappeared.",
-  all: "Recently found links that still point to your website.",
-};
+const DESCRIPTIONS = {
+  new: [
+    "Links to your website found in the past week. A link may be older than the date it was found.",
+    "过去一周发现的外链。外链的创建日期可能早于发现日期。",
+  ],
+  lost: [
+    "Links that were found before but are no longer there. Last checked is when we last checked the link, not when it disappeared.",
+    "曾经发现、目前已失效的外链。最近检查日期表示上次确认链接的日期，链接可能更早就已失效。",
+  ],
+  all: [
+    "Recently found links that still point to your website.",
+    "近期发现且仍指向你的网站的外链。",
+  ],
+} as const;
 
 type Backlink = Awaited<
   ReturnType<typeof getDashboardBacklinks>
@@ -52,7 +61,10 @@ export function DashboardBacklinks({
     retry: false,
   });
   const outOfCredits = getErrorCode(query.error) === "INSUFFICIENT_CREDITS";
-  const dateLabel = kind === "lost" ? "Last checked" : "First found";
+  const dateLabel =
+    kind === "lost"
+      ? t("Last checked", "最近检查")
+      : t("First found", "首次发现");
   const dateOf = (row: Backlink) =>
     (kind === "lost" ? row.lastSeen : row.firstSeen) ?? null;
 
@@ -152,14 +164,14 @@ export function DashboardBacklinks({
       label: t("Referring page", "来源页面"),
       kind: "text",
       get: (row) => `${row.domainFrom ?? ""} ${row.urlFrom ?? ""}`,
-      placeholder: "blog, news",
+      placeholder: t("blog, news", "例如：博客、新闻"),
     },
     {
       id: "anchor",
       label: t("Anchor text", "锚文本"),
       kind: "text",
       get: (row) => row.anchor ?? "",
-      placeholder: "brand name",
+      placeholder: t("brand name", "例如：品牌名称"),
     },
     {
       id: "urlTo",
@@ -208,7 +220,7 @@ export function DashboardBacklinks({
   return (
     <SiteTable
       label={t("Backlinks", "外链")}
-      noun={{ one: "link", many: "links" }}
+      noun={{ one: "link", many: "links", chinese: "外链" }}
       resetKey={kind}
       views={
         <Seg
@@ -216,12 +228,15 @@ export function DashboardBacklinks({
           label={t("Backlink list", "外链列表")}
           value={kind}
           onChange={setKind}
-          options={[...KINDS]}
+          options={KINDS.map(({ value, label }) => ({
+            value,
+            label: t(label[0], label[1]),
+          }))}
         />
       }
       description={
         <>
-          {DESCRIPTIONS[kind]}
+          {t(DESCRIPTIONS[kind][0], DESCRIPTIONS[kind][1])}
           {query.data ? <Freshness {...query.data} /> : null}
         </>
       }
@@ -265,10 +280,10 @@ export function DashboardBacklinks({
       empty={{
         title:
           kind === "new"
-            ? "No new backlinks this week"
+            ? t("No new backlinks this week", "本周没有新增外链")
             : kind === "lost"
-              ? "No lost backlinks found"
-              : "No active backlinks found yet",
+              ? t("No lost backlinks found", "未发现已丢失的外链")
+              : t("No active backlinks found yet", "尚未发现有效外链"),
       }}
     />
   );

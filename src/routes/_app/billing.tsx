@@ -1,3 +1,5 @@
+import { useLocale } from "@/client/lib/locale";
+import { planDisplayName } from "@/client/features/billing/plan-offers";
 import {
   Link,
   createFileRoute,
@@ -70,6 +72,7 @@ export const Route = createFileRoute("/_app/billing")({
 type BillingAction = "plan" | "topUp";
 
 function BillingPage() {
+  const { t } = useLocale();
   const { tab } = Route.useSearch();
   const navigate = useNavigate();
   const [topUpAmount, setTopUpAmount] = useState("20");
@@ -136,13 +139,19 @@ function BillingPage() {
   }
 
   return (
-    <WorkspacePage title="Billing" description="Payments run through Stripe.">
+    <WorkspacePage
+      title={t("Billing", "账单")}
+      description={t("Payments run through Stripe.", "付款由 Stripe 处理。")}
+    >
       {accountQuery.isPending ? (
         <BillingSummarySkeleton />
       ) : !account ? (
         <LoadError
           error={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback={t(
+            "We couldn't load your billing details right now. Please try again.",
+            "暂时无法加载账单详情，请重试。",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -151,7 +160,10 @@ function BillingPage() {
           {accountQuery.isError ? (
             <LoadError
               error={accountQuery.error}
-              fallback="Failed to refresh billing details."
+              fallback={t(
+                "Failed to refresh billing details.",
+                "无法刷新账单详情。",
+              )}
               onRetry={() => void accountQuery.refetch()}
               retrying={accountQuery.isFetching}
             />
@@ -161,24 +173,32 @@ function BillingPage() {
           <div className="o-ws-pair">
             <Panel className="o-ws-sum" labelledBy="billing-plan-title">
               <h2 className="o-ws-sum-label" id="billing-plan-title">
-                Plan
+                {t("Plan", "套餐")}
               </h2>
               <p className="o-ws-sum-value o-ws-sum-plan">
-                {account.paidPlanId ? account.paidPlanName : "Free Plan"}
+                {account.paidPlanId
+                  ? planDisplayName(account.paidPlanName, t)
+                  : t("Free Plan", "免费套餐")}
               </p>
               {account.paidPlanId ? (
                 <p className="o-ws-sum-line">
-                  ${account.monthlyCreditsUsd.toFixed(2)} of credits each month
+                  ${account.monthlyCreditsUsd.toFixed(2)}
+                  {t(" of credits each month", " 积分/月")}
                 </p>
               ) : canManageBilling ? (
                 <p className="o-ws-sum-line">
-                  Upgrade to access every feature and more credits each month.
+                  {t(
+                    "Upgrade to access every feature and more credits each month.",
+                    "升级后可使用全部功能，并获得更多每月积分。",
+                  )}
                 </p>
               ) : null}
               {!canManageBilling ? (
                 <p className="o-ws-sum-line">
-                  Only the organization owner can change the plan or buy
-                  credits. Ask them if you need more.
+                  {t(
+                    "Only the organization owner can change the plan or buy credits. Ask them if you need more.",
+                    "只有组织所有者可以更改套餐或购买积分。如需更多积分，请联系所有者。",
+                  )}
                 </p>
               ) : (
                 <div className="o-ws-sum-actions">
@@ -188,7 +208,7 @@ function BillingPage() {
                       search={{ upgrade: true }}
                       className={btnClass("primary")}
                     >
-                      Upgrade plan
+                      {t("Upgrade plan", "升级套餐")}
                     </Link>
                   ) : (
                     <>
@@ -200,13 +220,16 @@ function BillingPage() {
                           void runAction(
                             "plan",
                             openPortal,
-                            "We couldn't open the billing portal. Please try again.",
+                            t(
+                              "We couldn't open the billing portal. Please try again.",
+                              "无法打开账单门户，请重试。",
+                            ),
                           )
                         }
                       >
                         {pendingAction === "plan"
-                          ? "Redirecting to Stripe…"
-                          : "Manage subscription"}
+                          ? t("Redirecting to Stripe…", "正在跳转到 Stripe…")
+                          : t("Manage subscription", "管理订阅")}
                       </Btn>
                     </>
                   )}
@@ -220,18 +243,24 @@ function BillingPage() {
           {/* Buying is owner-only and needs a paid plan; free plans see what
               one adds, so the base plan's credits aren't read as a cap. */}
           {canManageBilling ? (
-            <Section title="Get more credits">
+            <Section title={t("Get more credits", "获取更多积分")}>
               <BillingRow
-                label="Top-up credits"
+                label={t("Top-up credits", "充值积分")}
                 summary={
                   isFreePlan
-                    ? "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire."
-                    : "Never expire and are used after your monthly credits."
+                    ? t(
+                        "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire.",
+                        "需要超出每月额度的积分？使用付费套餐时可按需购买充值积分，购买的积分不会过期。",
+                      )
+                    : t(
+                        "Never expire and are used after your monthly credits.",
+                        "充值积分不会过期，在本月积分用完后使用。",
+                      )
                 }
                 action={
                   isFreePlan || buyingCredits ? null : (
                     <Btn size="sm" onClick={() => setBuyingCredits(true)}>
-                      Buy credits
+                      {t("Buy credits", "购买积分")}
                     </Btn>
                   )
                 }
@@ -250,7 +279,10 @@ function BillingPage() {
                           max={TOP_UP_MAX_USD}
                           step={1}
                           inputMode="numeric"
-                          aria-label="Top-up amount in USD"
+                          aria-label={t(
+                            "Top-up amount in USD",
+                            "充值金额（美元）",
+                          )}
                           aria-invalid={showTopUpError}
                           autoFocus
                           value={topUpAmount}
@@ -267,13 +299,19 @@ function BillingPage() {
                           void runAction(
                             "topUp",
                             startTopUpCheckout,
-                            "We couldn't start the checkout. Please try again.",
+                            t(
+                              "We couldn't start the checkout. Please try again.",
+                              "无法打开结账页面，请重试。",
+                            ),
                           )
                         }
                       >
                         {pendingAction === "topUp"
-                          ? "Redirecting to Stripe…"
-                          : `Buy $${parsedTopUpAmount} of credits`}
+                          ? t("Redirecting to Stripe…", "正在跳转到 Stripe…")
+                          : t(
+                              `Buy $${parsedTopUpAmount} of credits`,
+                              `购买 $${parsedTopUpAmount} 的积分`,
+                            )}
                       </Btn>
                       <Btn
                         variant="quiet"
@@ -284,17 +322,20 @@ function BillingPage() {
                           setError((e) => (e?.action === "topUp" ? null : e));
                         }}
                       >
-                        Cancel
+                        {t("Cancel", "取消")}
                       </Btn>
                     </div>
                     {showTopUpError ? (
                       <p className="o-ws-hint o-ws-error">
-                        Enter between ${TOP_UP_MIN_USD}–${TOP_UP_MAX_USD}.
+                        {t("Enter between $", "请输入 $")}
+                        {TOP_UP_MIN_USD}–${TOP_UP_MAX_USD}.
                       </p>
                     ) : budgetSpent ? (
                       <p className="o-ws-hint">
-                        You&rsquo;ve hit your monthly auto-reload budget. Raise
-                        it below to buy more.
+                        {t(
+                          "You’ve hit your monthly auto-reload budget. Raise it below to buy more.",
+                          "你已达到每月自动充值预算。可在下方提高预算后购买更多积分。",
+                        )}
                       </p>
                     ) : null}
                     {actionError("topUp")}
@@ -309,8 +350,11 @@ function BillingPage() {
                 <AutoReloadSettings />
               ) : (
                 <BillingRow
-                  label="Auto-reload"
-                  summary="On a paid plan, buy more automatically when you run low, up to a monthly budget you set."
+                  label={t("Auto-reload", "自动充值")}
+                  summary={t(
+                    "On a paid plan, buy more automatically when you run low, up to a monthly budget you set.",
+                    "使用付费套餐时，可按设定的每月预算在积分不足时自动充值。",
+                  )}
                 />
               )}
             </Section>

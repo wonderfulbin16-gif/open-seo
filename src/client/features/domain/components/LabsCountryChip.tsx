@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -45,6 +46,7 @@ export function LabsCountryChip({
   value: number;
   onChange: (locationCode: number) => void;
 }) {
+  const { t } = useLocale();
   const selected =
     LABS_LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo<Group[]>(() => {
@@ -88,14 +90,16 @@ export function LabsCountryChip({
       >
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("Search", "搜索")}
+          aria-label={t("Search countries", "搜索国家或地区")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>
+          {t("No countries match.", "没有匹配的国家或地区。")}
+        </ComboboxEmpty>
         <ComboboxList>
           {(group: Group) => (
             <ComboboxGroup key={group.value} items={group.items}>

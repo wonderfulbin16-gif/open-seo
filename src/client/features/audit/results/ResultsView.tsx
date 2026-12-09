@@ -79,11 +79,18 @@ export function ResultsView({
             options={[
               {
                 value: "issues",
-                label: <TabLabel name="Issues" count={data.issueCount} />,
+                label: (
+                  <TabLabel
+                    name={t("Issues", "问题")}
+                    count={data.issueCount}
+                  />
+                ),
               },
               {
                 value: "pages",
-                label: <TabLabel name="Pages" count={data.pageCount} />,
+                label: (
+                  <TabLabel name={t("Pages", "页面")} count={data.pageCount} />
+                ),
               },
               ...(hasPerformance
                 ? [

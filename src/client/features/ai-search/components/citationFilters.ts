@@ -35,18 +35,20 @@ export const EMPTY_DRAFT: CitationDraft = {
 
 export type RangeSpec = {
   title: string;
+  titleZh: string;
   stops: number[];
   presets: { label: string; min: string; max: string }[];
 };
 
 export const NOUNS = {
-  queries: { one: "prompt", many: "prompts", title: "prompts" },
-  pages: { one: "page", many: "pages", title: "cited pages" },
+  queries: { one: "prompt", many: "prompts", title: "prompts", zh: "提示词" },
+  pages: { one: "page", many: "pages", title: "cited pages", zh: "引用页面" },
 } as const;
 
 export const RANGES: Record<CitationTab, RangeSpec> = {
   queries: {
     title: "AI search volume",
+    titleZh: "AI 搜索量",
     stops: [0, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000],
     presets: [
       { label: "1K+", min: "1000", max: "" },
@@ -56,6 +58,7 @@ export const RANGES: Record<CitationTab, RangeSpec> = {
   },
   pages: {
     title: "Mentions",
+    titleZh: "提及次数",
     stops: [0, 10, 25, 50, 100, 250, 500, 1000, 5000],
     presets: [
       { label: "50+", min: "50", max: "" },
@@ -118,16 +121,28 @@ export type Chip = {
   value: string;
 };
 
-export function chips(tab: CitationTab, draft: CitationDraft): Chip[] {
+export function chips(
+  tab: CitationTab,
+  draft: CitationDraft,
+  t: (english: string, chinese: string) => string,
+): Chip[] {
   const out: Chip[] = [];
   if (draft.include.trim())
-    out.push({ key: "include", name: "Includes", value: draft.include });
+    out.push({
+      key: "include",
+      name: t("Includes", "包含"),
+      value: draft.include,
+    });
   if (draft.exclude.trim())
-    out.push({ key: "exclude", name: "Excludes", value: draft.exclude });
+    out.push({
+      key: "exclude",
+      name: t("Excludes", "排除"),
+      value: draft.exclude,
+    });
   if (draft.platform)
     out.push({
       key: "platform",
-      name: "Platform",
+      name: t("Platform", "平台"),
       value: formatPlatformLabel(
         draft.platform === "google" ? "google" : "chat_gpt",
       ),
@@ -136,7 +151,7 @@ export function chips(tab: CitationTab, draft: CitationDraft): Chip[] {
   if (range)
     out.push({
       key: "range",
-      name: tab === "pages" ? "Mentions" : "Volume",
+      name: tab === "pages" ? t("Mentions", "提及次数") : t("Volume", "搜索量"),
       value: range,
     });
   return out;

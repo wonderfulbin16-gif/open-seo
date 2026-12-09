@@ -51,7 +51,10 @@ export function AnalyticsOnboardingStep({
     // A failed email sync shouldn't trap anyone in onboarding.
     onError: () =>
       toast.error(
-        "We couldn't save your email choice. You can change it in Settings.",
+        t(
+          "We couldn't save your email choice. You can change it in Settings.",
+          "无法保存邮件偏好，你可以在设置中修改。",
+        ),
       ),
     onSettled: onNext,
   });
@@ -68,7 +71,10 @@ export function AnalyticsOnboardingStep({
           {t("Help make OpenSEO better", "帮助改进 OpenSEO")}
         </h1>
         <p className="o-ob-lede">
-          You can change these anytime in Settings. See our{" "}
+          {t(
+            "You can change these anytime in Settings. See our",
+            "你可以随时在设置中修改。请参阅",
+          )}{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
             {t("Privacy Policy", "隐私政策")}
           </a>

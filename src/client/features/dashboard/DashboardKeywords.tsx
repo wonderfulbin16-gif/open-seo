@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -13,18 +14,26 @@ import { ExternalPage, Freshness, PanelError, pathOf } from "./parts";
 import { SiteTable, type TableColumn, type TableFilter } from "./SiteTable";
 
 const SOURCES = [
-  { value: "new", label: "New this week" },
-  { value: "top", label: "Top keywords" },
-  { value: "striking", label: "Striking distance" },
+  { value: "new", label: ["New this week", "本周新增"] },
+  { value: "top", label: ["Top keywords", "热门关键词"] },
+  { value: "striking", label: ["Striking distance", "排名提升机会"] },
 ] as const;
 type Source = (typeof SOURCES)[number]["value"];
 
-const DESCRIPTIONS: Record<Source, string> = {
-  new: "Searches where your website appeared in the latest week of Search Console data, but not in the previous four weeks.",
-  top: "Searches bringing the most clicks to your website over the last 28 days.",
-  striking:
+const DESCRIPTIONS = {
+  new: [
+    "Searches where your website appeared in the latest week of Search Console data, but not in the previous four weeks.",
+    "你的网站在 Search Console 最近一周出现、但此前四周未出现的搜索词。",
+  ],
+  top: [
+    "Searches bringing the most clicks to your website over the last 28 days.",
+    "过去 28 天为你的网站带来最多点击的搜索词。",
+  ],
+  striking: [
     "Keywords at positions 5–20 over the last 28 days. Improving the listed page could help them move higher.",
-};
+    "过去 28 天排名第 5 至 20 位的关键词。优化对应页面可能有助于提升排名。",
+  ],
+} as const;
 
 type Keyword = {
   query: string;
@@ -48,6 +57,7 @@ export function DashboardKeywords({
   connected: boolean;
   siteUrl: string | null;
 }) {
+  const { t } = useLocale();
   const [source, setSource] = useState<Source>("new");
   const emerging = useQuery({
     queryKey: ["dashboardEmergingQueries", projectId, siteUrl],
@@ -106,7 +116,7 @@ export function DashboardKeywords({
   const columns: TableColumn<Keyword>[] = [
     {
       id: "query",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: showPages ? "minmax(180px, 1fr)" : "minmax(160px, 1fr)",
       cell: (row) => (
         <span className="o-kw" title={row.query}>
@@ -119,7 +129,7 @@ export function DashboardKeywords({
       ? [
           {
             id: "page",
-            header: "Page",
+            header: t("Page", "页面"),
             width: "minmax(180px, 1fr)",
             hideBelow: 720,
             cell: (row: Keyword) => (
@@ -131,7 +141,7 @@ export function DashboardKeywords({
       : []),
     {
       id: "impressions",
-      header: "Impressions",
+      header: t("Impressions", "展示次数"),
       width: "120px",
       align: "end",
       hideBelow: narrow("impressions"),
@@ -140,7 +150,7 @@ export function DashboardKeywords({
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("Clicks", "点击次数"),
       width: "96px",
       align: "end",
       hideBelow: narrow("clicks"),
@@ -149,7 +159,7 @@ export function DashboardKeywords({
     },
     {
       id: "position",
-      header: "Avg. position",
+      header: t("Avg. position", "平均排名"),
       width: "120px",
       align: "end",
       hideBelow: narrow("position"),
@@ -160,16 +170,16 @@ export function DashboardKeywords({
   const filters: TableFilter<Keyword>[] = [
     {
       id: "query",
-      label: "Keyword",
+      label: t("Keyword", "关键词"),
       kind: "text",
       get: (row) => row.query,
-      placeholder: "pricing, near me",
+      placeholder: t("pricing, near me", "例如：价格、附近"),
     },
     ...(showPages
       ? [
           {
             id: "page",
-            label: "Page",
+            label: t("Page", "页面"),
             kind: "text" as const,
             get: (row: Keyword) => row.page ?? "",
             placeholder: "/blog/",
@@ -178,7 +188,7 @@ export function DashboardKeywords({
       : []),
     {
       id: "impressions",
-      label: "Impressions",
+      label: t("Impressions", "展示次数"),
       kind: "range",
       get: (row) => row.impressions,
       stops: COUNT_STOPS,
@@ -191,21 +201,21 @@ export function DashboardKeywords({
     },
     {
       id: "clicks",
-      label: "Clicks",
+      label: t("Clicks", "点击次数"),
       kind: "range",
       get: (row) => row.clicks,
       stops: CLICK_STOPS,
       openEnded: true,
       format: (n) => fmtCompact(n),
       presets: [
-        { label: "None", min: "", max: "0" },
+        { label: t("None", "无"), min: "", max: "0" },
         { label: "1+", min: "1", max: "" },
         { label: "10+", min: "10", max: "" },
       ],
     },
     {
       id: "position",
-      label: "Average position",
+      label: t("Average position", "平均排名"),
       kind: "range",
       get: (row) => row.position,
       stops: POSITION_STOPS,
@@ -213,8 +223,8 @@ export function DashboardKeywords({
       step: "0.1",
       format: (n) => String(n),
       presets: [
-        { label: "Top 3", min: "", max: "3" },
-        { label: "Top 10", min: "", max: "10" },
+        { label: t("Top 3", "前 3 名"), min: "", max: "3" },
+        { label: t("Top 10", "前 10 名"), min: "", max: "10" },
         { label: "11–20", min: "11", max: "20" },
       ],
     },
@@ -222,21 +232,24 @@ export function DashboardKeywords({
 
   return (
     <SiteTable
-      label="Search Console keywords"
-      noun={{ one: "keyword", many: "keywords" }}
+      label={t("Search Console keywords", "Search Console 关键词")}
+      noun={{ one: "keyword", many: "keywords", chinese: "关键词" }}
       resetKey={source}
       views={
         <Seg
           size="sm"
-          label="Keyword list"
+          label={t("Keyword list", "关键词列表")}
           value={source}
           onChange={setSource}
-          options={[...SOURCES]}
+          options={SOURCES.map(({ value, label }) => ({
+            value,
+            label: t(label[0], label[1]),
+          }))}
         />
       }
       description={
         <>
-          {DESCRIPTIONS[source]}
+          {t(DESCRIPTIONS[source][0], DESCRIPTIONS[source][1])}
           {cached ? <Freshness {...cached} /> : null}
         </>
       }
@@ -246,7 +259,7 @@ export function DashboardKeywords({
           params={{ projectId }}
           className="o-btn o-btn-quiet o-sm o-dash-link"
         >
-          GSC insights
+          {t("GSC insights", "Search Console 数据")}
           <CaretRightIcon aria-hidden />
         </Link>
       }
@@ -262,7 +275,7 @@ export function DashboardKeywords({
       error={
         query.isError ? (
           <PanelError
-            title="Couldn't load keywords"
+            title={t("Couldn't load keywords", "无法加载关键词")}
             error={query.error}
             retrying={query.isFetching}
             onRetry={() => void query.refetch()}
@@ -273,17 +286,27 @@ export function DashboardKeywords({
         source === "new"
           ? emerging.data?.value.hasSearchData === false
             ? {
-                title: "No search data yet",
-                description:
+                title: t("No search data yet", "暂无搜索数据"),
+                description: t(
                   "Google hasn't reported searches for your website yet.",
+                  "Google 暂未报告你的网站的搜索数据。",
+                ),
               }
             : {
-                title: "No new keywords this week",
-                description: "See your existing searches under Top keywords.",
+                title: t("No new keywords this week", "本周没有新增关键词"),
+                description: t(
+                  "See your existing searches under Top keywords.",
+                  "可在「热门关键词」查看已有搜索词。",
+                ),
               }
           : source === "striking"
-            ? { title: "No keywords at positions 5–20 in this period" }
-            : { title: "No keywords yet" }
+            ? {
+                title: t(
+                  "No keywords at positions 5–20 in this period",
+                  "这段时间没有排名第 5 至 20 位的关键词",
+                ),
+              }
+            : { title: t("No keywords yet", "暂无关键词") }
       }
     />
   );

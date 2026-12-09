@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SparkleIcon } from "@phosphor-icons/react";
@@ -24,6 +25,7 @@ import type {
 } from "@/types/schemas/projectWebsite";
 
 export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const [website, setWebsite] = useState("");
   const [research, setResearch] = useState<WebsiteResearch | null>(null);
@@ -54,7 +56,7 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
           queryKey: ["aiVisibility", projectId],
         }),
       ]);
-      toast.success("Project context saved");
+      toast.success(t("Project context saved", "已保存背景资料"));
     },
   });
   if (research)
@@ -95,31 +97,41 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
           <span className="o-setup-ic">
             <SparkleIcon aria-hidden />
           </span>
-          <h1 className="o-setup-title">Set up AI visibility</h1>
+          <h1 className="o-setup-title">
+            {t("Set up AI visibility", "设置 AI 可见度")}
+          </h1>
           <p className="o-setup-lede">
-            We’ll research your brand and find the most relevant topics to
-            monitor.
+            {t(
+              "We’ll research your brand and find the most relevant topics to monitor.",
+              "系统会研究你的品牌，并找出最值得监测的主题。",
+            )}
           </p>
         </div>
         <Field>
-          <FieldLabel htmlFor="project-website">Website URL</FieldLabel>
+          <FieldLabel htmlFor="project-website">
+            {t("Website URL", "网站网址")}
+          </FieldLabel>
           <Input
             id="project-website"
             inputMode="url"
             autoComplete="url"
-            placeholder="Enter your website URL"
+            placeholder={t("Enter your website URL", "输入网站网址")}
             value={website}
             onChange={(event) => setWebsite(event.target.value)}
             required
           />
         </Field>
         {getErrorCode(researchMutation.error) === "INSUFFICIENT_CREDITS" ? (
-          <InsufficientCreditsError title="We couldn’t research this website" />
+          <InsufficientCreditsError
+            title={t("We couldn’t research this website", "无法研究此网站")}
+          />
         ) : (
           researchMutation.isError && (
             <Note tone="bad">
-              We couldn’t research this website. Check the URL and provider
-              settings, then try again.
+              {t(
+                "We couldn’t research this website. Check the URL and provider settings, then try again.",
+                "无法研究此网站。请检查网址和服务商设置后重试。",
+              )}
             </Note>
           )
         )}
@@ -129,12 +141,18 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
             disabled={!website.trim()}
             className="o-btn o-btn-primary o-lg w-full"
           >
-            Start research
+            {t("Start research", "开始研究")}
           </button>
           <p className="o-setup-hint">
             {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-              : "Research and a first run of your prompts use a small amount of usage credits."}
+              ? t(
+                  "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway.",
+                  "研究和首次运行提示词使用 Every App 网关上的 DataForSEO 和 OpenRouter 密钥。",
+                )
+              : t(
+                  "Research and a first run of your prompts use a small amount of usage credits.",
+                  "研究和首次运行提示词会消耗少量使用积分。",
+                )}
           </p>
         </div>
       </form>

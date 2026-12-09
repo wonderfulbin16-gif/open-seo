@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { Btn, btnClass } from "@/client/components/optic";
@@ -12,6 +13,7 @@ import {
 /** Opens the plan picker from Billing. Yearly plans and plans granted by
  *  hand change by email, so they get no button. */
 export function ChangePlanButton({ planId }: { planId: string | null }) {
+  const { t } = useLocale();
   if (!isMonthlyPlan(planId)) return null;
   return (
     <Link
@@ -19,7 +21,7 @@ export function ChangePlanButton({ planId }: { planId: string | null }) {
       search={{ upgrade: true }}
       className="o-btn o-btn-secondary"
     >
-      Change plan
+      {t("Change plan", "更改套餐")}
     </Link>
   );
 }
@@ -42,6 +44,7 @@ export function PlanChangeAction({
   onUpgrade: () => void;
   onSwitchToYearly: () => void;
 }) {
+  const { t } = useLocale();
   if (yearly) {
     return (
       <Btn
@@ -50,14 +53,14 @@ export function PlanChangeAction({
         variant={highlighted ? "primary" : "secondary"}
         onClick={onSwitchToYearly}
       >
-        Switch to yearly
+        {t("Switch to yearly", "切换为按年付费")}
       </Btn>
     );
   }
   if (offer.planId === currentPlanId) {
     return (
       <Btn size="lg" className="w-full" disabled>
-        Current plan
+        {t("Current plan", "当前套餐")}
       </Btn>
     );
   }
@@ -69,7 +72,7 @@ export function PlanChangeAction({
         variant={highlighted ? "primary" : "secondary"}
         onClick={onUpgrade}
       >
-        Upgrade
+        {t("Upgrade", "升级")}
       </Btn>
     );
   }
@@ -80,7 +83,7 @@ export function PlanChangeAction({
         `Switch to the ${offer.name}`,
       )}`}
     >
-      Email us to switch
+      {t("Email us to switch", "发邮件联系我们切换")}
     </a>
   );
 }

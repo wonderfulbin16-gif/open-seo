@@ -24,12 +24,6 @@ import type { KeywordResearchControllerState } from "@/client/features/keywords/
 import { Spinner } from "@/client/components/optic";
 
 // Most suggestions are the site's own topics, so only Search Console's are named.
-const REASON_NOTES: Record<KeywordSuggestionReason, string | null> = {
-  [KeywordSuggestionReason.CloseToTopThree]: "Close to top 3",
-  [KeywordSuggestionReason.CloseToPageOne]: "Close to page 1",
-  [KeywordSuggestionReason.FromYourSite]: null,
-};
-
 const EXAMPLES = [
   "keyword research tool",
   "best * for small business",
@@ -40,12 +34,18 @@ const relative = new Intl.RelativeTimeFormat("en", {
   numeric: "auto",
   style: "short",
 });
-function ago(timestamp: number) {
+const chineseRelative = new Intl.RelativeTimeFormat("zh-CN", {
+  numeric: "auto",
+  style: "short",
+});
+
+function ago(timestamp: number, locale: string) {
+  const formatter = locale === "zh-CN" ? chineseRelative : relative;
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
+  if (Math.abs(minutes) < 60) return formatter.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, "hour");
-  return relative.format(Math.round(hours / 24), "day");
+  if (Math.abs(hours) < 24) return formatter.format(hours, "hour");
+  return formatter.format(Math.round(hours / 24), "day");
 }
 
 /** Before the first search: past searches, and searches worth running next. */
@@ -56,7 +56,18 @@ export function StartPanels({
   controller: KeywordResearchControllerState;
   projectId: string;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const reasonNotes: Record<KeywordSuggestionReason, string | null> = {
+    [KeywordSuggestionReason.CloseToTopThree]: t(
+      "Close to top 3",
+      "接近前 3 名",
+    ),
+    [KeywordSuggestionReason.CloseToPageOne]: t(
+      "Close to page 1",
+      "接近第一页",
+    ),
+    [KeywordSuggestionReason.FromYourSite]: null,
+  };
   const suggestionsQuery = useQuery(keywordSuggestionsQueryOptions(projectId));
   const searched = new Set(
     controller.history.map((item) => item.keyword.trim().toLowerCase()),
@@ -139,12 +150,17 @@ export function StartPanels({
                       {item.locationName}
                     </small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </Link>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.keyword} from recent searches`}
+                  aria-label={t(
+                    `Remove ${item.keyword} from recent searches`,
+                    `从最近搜索中移除 ${item.keyword}`,
+                  )}
                   onClick={() => controller.removeHistoryItem(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -180,7 +196,7 @@ export function StartPanels({
               <p>
                 {getStandardErrorMessage(
                   suggestionsQuery.error,
-                  "Something went wrong.",
+                  t("Something went wrong.", "出现问题。"),
                 )}
               </p>
               <div className="o-actions">
@@ -212,9 +228,9 @@ export function StartPanels({
                         <span className="o-tile-main">
                           <b>{suggestion.keyword}</b>
                         </span>
-                        {REASON_NOTES[suggestion.reason] ? (
+                        {reasonNotes[suggestion.reason] ? (
                           <span className="o-note">
-                            {REASON_NOTES[suggestion.reason]}
+                            {reasonNotes[suggestion.reason]}
                           </span>
                         ) : null}
                         <CaretRightIcon className="o-chev" aria-hidden />

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { SearchTabStatus } from "@/client/features/search-tabs/SearchTabStrip";
@@ -23,6 +24,7 @@ export function SearchTabs({
   onClose: (tabId: string) => void;
   onViewed: (tabId: string, when?: number) => void;
 }) {
+  const { t } = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, `${activeTabId}|${tabs.length}`);
@@ -34,7 +36,7 @@ export function SearchTabs({
       ref={box}
       className="o-tabs"
       role="tablist"
-      aria-label="Search tabs"
+      aria-label={t("Search tabs", "搜索标签页")}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -88,7 +90,10 @@ export function SearchTabs({
               type="button"
               className="o-x"
               data-search-tab-id={tab.id}
-              aria-label={`Close ${tab.label} tab`}
+              aria-label={t(
+                `Close ${tab.label} tab`,
+                `关闭「${tab.label}」标签页`,
+              )}
               onClick={() => onClose(tab.id)}
             >
               <XIcon aria-hidden />

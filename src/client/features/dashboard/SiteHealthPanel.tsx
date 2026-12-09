@@ -8,7 +8,7 @@ import {
   ScanIcon,
 } from "@phosphor-icons/react";
 import { AuditStatus } from "@/shared/audit-status";
-import { AUDIT_ISSUE_TYPES } from "@/shared/audit-issues";
+import { auditIssueCopy } from "@/client/features/audit/results/issueCopy";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { cssVars, fmtInt, Spinner } from "@/client/components/optic";
 import { startAudit } from "@/serverFunctions/audit";
@@ -21,16 +21,10 @@ import {
   PanelLink,
 } from "./parts";
 
-// Plain string-keyed view of the registry: issue types from the DB are not
-// statically guaranteed to be registry keys.
-const issueTitles: Record<string, string | undefined> = Object.fromEntries(
-  Object.entries(AUDIT_ISSUE_TYPES).map(([key, value]) => [key, value.title]),
-);
-
 const SEVERITY = {
-  critical: { label: "Critical", color: "var(--o-bad)" },
-  warning: { label: "Warning", color: "var(--o-warn)" },
-  info: { label: "Info", color: "var(--o-info)" },
+  critical: { label: ["Critical", "严重"], color: "var(--o-bad)" },
+  warning: { label: ["Warning", "警告"], color: "var(--o-warn)" },
+  info: { label: ["Info", "提示"], color: "var(--o-info)" },
 } as const;
 
 const icon = <GlobeIcon className="o-dash-src-ic" aria-hidden />;
@@ -55,7 +49,7 @@ export function SiteHealthPanel({
   retrying: boolean;
   onRetry: () => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const scan = useMutation({
     mutationFn: () =>
@@ -163,7 +157,10 @@ export function SiteHealthPanel({
         id="health"
         title={t("Site health", "网站健康状况")}
         icon={icon}
-        meta={`Started ${formatDay(audit.startedAt)}`}
+        meta={t(
+          `Started ${formatDay(audit.startedAt)}`,
+          `${formatDay(audit.startedAt)}开始`,
+        )}
         action={
           <PanelLink
             to="/p/$projectId/audit"
@@ -230,8 +227,14 @@ export function SiteHealthPanel({
       meta={
         <MetaParts
           parts={[
-            `${fmtInt(audit.pagesCrawled)} ${audit.pagesCrawled === 1 ? "page" : "pages"}`,
-            `scanned ${formatDay(audit.startedAt)}`,
+            t(
+              `${fmtInt(audit.pagesCrawled)} ${audit.pagesCrawled === 1 ? "page" : "pages"}`,
+              `${fmtInt(audit.pagesCrawled)} 个页面`,
+            ),
+            t(
+              `scanned ${formatDay(audit.startedAt)}`,
+              `${formatDay(audit.startedAt)}扫描`,
+            ),
           ]}
         />
       }
@@ -292,18 +295,26 @@ export function SiteHealthPanel({
                 <li key={issue.issueType}>
                   <span
                     className="o-dash-sev"
-                    title={SEVERITY[issue.severity].label}
+                    title={t(
+                      SEVERITY[issue.severity].label[0],
+                      SEVERITY[issue.severity].label[1],
+                    )}
                   >
                     <i
                       className="o-dot"
                       style={cssVars({ "--c": SEVERITY[issue.severity].color })}
                     />
                     <span className="o-sr">
-                      {SEVERITY[issue.severity].label}:{" "}
+                      {t(
+                        SEVERITY[issue.severity].label[0],
+                        SEVERITY[issue.severity].label[1],
+                      )}
+                      :{" "}
                     </span>
                   </span>
                   <span className="o-dash-kw">
-                    {issueTitles[issue.issueType] ?? issue.issueType}
+                    {auditIssueCopy(issue.issueType, locale)?.title ??
+                      issue.issueType}
                   </span>
                   <span className="o-tnum o-dash-n">{fmtInt(issue.count)}</span>
                 </li>

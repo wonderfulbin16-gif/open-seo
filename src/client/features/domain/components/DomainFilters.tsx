@@ -225,7 +225,10 @@ function FilterSheet<T extends FilterValues>({
         <b>{t("Refine table results", "筛选表格结果")}</b>
         <span
           className={overLimit ? "o-dom-budget o-over" : "o-dom-budget"}
-          title="Each word, and each minimum or maximum, is one condition."
+          title={t(
+            "Each word, and each minimum or maximum, is one condition.",
+            "每个词及每个最小值或最大值各计为一项条件。",
+          )}
         >
           {conditions} of {maxConditions} conditions
         </span>

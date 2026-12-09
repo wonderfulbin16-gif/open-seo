@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 
@@ -60,11 +61,12 @@ export function PageHead({
   parent?: ReactNode;
   meta?: ReactNode;
 }) {
+  const { t } = useLocale();
   if (parent) {
     return (
       <header className="o-trail-head">
         <div className="o-trail">
-          <nav className="o-crumbs" aria-label="Breadcrumb">
+          <nav className="o-crumbs" aria-label={t("Breadcrumb", "面包屑导航")}>
             {parent}
             <CaretRightIcon aria-hidden />
           </nav>

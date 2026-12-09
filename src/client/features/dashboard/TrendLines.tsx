@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -14,11 +15,11 @@ type Point = { date: string } & Record<string, string | number | null>;
 
 const H = 100;
 
-function day(date: string, withYear = false) {
+function day(date: string, locale: string | undefined, withYear = false) {
   // Local time: "2026-08-01" parsed as a date-only string is UTC midnight,
   // which would print as the previous day west of Greenwich.
   const [year, month, dayOfMonth] = date.split("-").map(Number);
-  return new Date(year, month - 1, dayOfMonth).toLocaleDateString(undefined, {
+  return new Date(year, month - 1, dayOfMonth).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: withYear ? "numeric" : undefined,
@@ -44,6 +45,8 @@ export function TrendLines({
   data: Point[];
   label: string;
 }) {
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "zh-CN" ? locale : undefined;
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -85,7 +88,10 @@ export function TrendLines({
       className="o-dash-chart"
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${day(first.date)} to ${day(last.date)}.`}
+      aria-label={t(
+        `${label}, ${day(first.date, dateLocale)} to ${day(last.date, dateLocale)}.`,
+        `${label}，${day(first.date, dateLocale)}至${day(last.date, dateLocale)}。`,
+      )}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -159,8 +165,8 @@ export function TrendLines({
         ) : null}
       </div>
       <div className="o-dash-xaxis" aria-hidden>
-        <span>{day(first.date)}</span>
-        <span>{day(last.date)}</span>
+        <span>{day(first.date, dateLocale)}</span>
+        <span>{day(last.date, dateLocale)}</span>
       </div>
       {typeof document !== "undefined"
         ? createPortal(
@@ -177,7 +183,9 @@ export function TrendLines({
             >
               {point ? (
                 <>
-                  <span className="o-t-m">{day(point.date, true)}</span>
+                  <span className="o-t-m">
+                    {day(point.date, dateLocale, true)}
+                  </span>
                   {series.map((s) => (
                     <span key={s.key} className="o-dash-tip-row">
                       <i

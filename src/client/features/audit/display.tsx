@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import {
   CaretDownIcon,
@@ -86,14 +87,18 @@ export function HttpCode({
   /** The fetch or render failed, so there is no status to show. */
   failed?: boolean;
 }) {
+  const { t } = useLocale();
   if (failed) {
     return (
       <span
         className="o-code"
         data-tone="bad"
-        title="Fetching or rendering failed, so this page was not checked for content issues."
+        title={t(
+          "Fetching or rendering failed, so this page was not checked for content issues.",
+          "抓取或渲染失败，因此未检查此页面的内容问题。",
+        )}
       >
-        Failed
+        {t("Failed", "失败")}
       </span>
     );
   }
@@ -257,6 +262,7 @@ export function AuditExportMenu<A extends ExportAction>({
   disabled?: boolean;
   busy?: boolean;
 }) {
+  const { t } = useLocale();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -264,7 +270,7 @@ export function AuditExportMenu<A extends ExportAction>({
         render={<button type="button" className="o-btn o-btn-secondary o-sm" />}
       >
         {busy ? <Spinner size="xs" /> : <DownloadSimpleIcon aria-hidden />}
-        <span className="o-export-label">Export</span>
+        <span className="o-export-label">{t("Export", "导出")}</span>
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5">

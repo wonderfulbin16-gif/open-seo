@@ -214,7 +214,9 @@ export function SearchPerformancePage({
         isWeb,
       );
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Export failed"));
+      toast.error(
+        getStandardErrorMessage(error, t("Export failed", "导出失败")),
+      );
     } finally {
       setExporting(false);
     }
@@ -396,7 +398,10 @@ export function SearchPerformancePage({
         selection={detail}
         filterInput={filterInput}
         isWeb={isWeb}
-        periodLabel={`Last ${RANGE_LABELS[search.range ?? "last_28_days"]}`}
+        periodLabel={t(
+          `Last ${RANGE_LABELS[search.range ?? "last_28_days"][0]}`,
+          `最近 ${RANGE_LABELS[search.range ?? "last_28_days"][1]}`,
+        )}
         onClose={() => setDetail(null)}
       />
     </div>

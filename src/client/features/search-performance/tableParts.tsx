@@ -163,7 +163,13 @@ export function ErrorStrip({
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
       <span>
-        {getStandardErrorMessage(error, "Couldn't load Search Console data.")}
+        {getStandardErrorMessage(
+          error,
+          t(
+            "Couldn't load Search Console data.",
+            "无法加载 Search Console 数据。",
+          ),
+        )}
       </span>
       <button
         type="button"

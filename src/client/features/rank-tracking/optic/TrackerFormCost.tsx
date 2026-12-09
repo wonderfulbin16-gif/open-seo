@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { Checkbox } from "@/client/components/optic";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
@@ -71,6 +72,7 @@ export function LockedMarketRow({
   config: RankTrackingConfig;
   onAddLocation?: () => void;
 }) {
+  const { t } = useLocale();
   const country =
     LOCATION_OPTIONS.find((option) => option.code === config.locationCode)
       ?.label ?? String(config.locationCode);
@@ -83,12 +85,12 @@ export function LockedMarketRow({
 
   return (
     <FieldRow
-      label="Location & language"
+      label={t("Location & language", "位置与语言")}
       hint={
         onAddLocation ? (
           <>
             <button type="button" className="rt-link" onClick={onAddLocation}>
-              Add a new location
+              {t("Add a new location", "添加新位置")}
             </button>{" "}
             to track somewhere else.
           </>
@@ -97,7 +99,7 @@ export function LockedMarketRow({
     >
       <dl className="rt-cost rt-locked-market">
         <div>
-          <dt>Country</dt>
+          <dt>{t("Country", "国家或地区")}</dt>
           <dd className="rt-locked-country">
             <CountryFlag
               locationCode={config.locationCode}
@@ -107,11 +109,11 @@ export function LockedMarketRow({
           </dd>
         </div>
         <div>
-          <dt>Language</dt>
+          <dt>{t("Language", "语言")}</dt>
           <dd>{language}</dd>
         </div>
         <div>
-          <dt>Where to search from</dt>
+          <dt>{t("Where to search from", "搜索位置")}</dt>
           <dd title={config.locationName ?? undefined}>{searchArea}</dd>
         </div>
       </dl>
@@ -130,6 +132,7 @@ export function CopyKeywordsRow({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const { t } = useLocale();
   const label = `Copy ${plural(keywordCount, "keyword")} from ${marketLabel(sourceConfig)}`;
   return (
     <div className="rt-check-row" onClick={() => onChange(!checked)}>
@@ -137,8 +140,10 @@ export function CopyKeywordsRow({
       <span>
         <b>{label}</b>
         <small>
-          Keep the same keywords and pins, with local search volumes for this
-          location.
+          {t(
+            "Keep the same keywords and pins, with local search volumes for this location.",
+            "保留相同关键词和图钉，并使用此位置的本地搜索量。",
+          )}
         </small>
       </span>
     </div>
@@ -153,6 +158,7 @@ export function CostEstimate({
 }: Pick<FormValues, "devices" | "serpDepth" | "schedule"> & {
   keywordCount?: number;
 }) {
+  const { t } = useLocale();
   const { costUsd: perKeyword } = estimateRankCheckCredits(
     ["plain keyword"],
     devices,
@@ -177,7 +183,7 @@ export function CostEstimate({
         </div>
       ) : (
         <div>
-          <dt>Each keyword, each check</dt>
+          <dt>{t("Each keyword, each check", "每次检查中的每个关键词")}</dt>
           <dd>up to ${perKeyword.toFixed(4)}</dd>
         </div>
       )}
@@ -186,7 +192,7 @@ export function CostEstimate({
           <dt>
             {copiedCost !== null && keywordCount
               ? `${plural(keywordCount, "keyword")}, a month`
-              : "50 keywords, a month"}
+              : t("50 keywords, a month", "每月 50 个关键词")}
           </dt>
           <dd>
             up to ${formatUsd((copiedCost ?? perKeyword * 50) * checksPerMonth)}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { FormEvent, RefObject } from "react";
 import { InfoIcon, ChatCenteredIcon } from "@phosphor-icons/react";
 import { useIsMobile } from "@/client/hooks/use-mobile";
@@ -12,7 +13,8 @@ import {
   type PromptExplorerModel,
   type WebSearchCountrySelection,
 } from "@/types/schemas/ai-search";
-import { AskOptions, BrandField, ModelsMenu } from "./PromptBarMenus";
+import { AskOptions, ModelsMenu } from "./PromptBarMenus";
+import { BrandField } from "./PromptBrandField";
 
 type Form = PromptExplorerSearch;
 type Update = <K extends keyof Form>(key: K, value: Form[K]) => void;
@@ -55,6 +57,7 @@ export function PromptSearchBar({
   /** Brands worth one click in the brand field: yours first. */
   brandSuggestions: string[];
 }) {
+  const { t } = useLocale();
   const isMobile = useIsMobile();
   const length = form.prompt.length;
   const overLimit = length > PROMPT_EXPLORER_MAX_PROMPT_LENGTH;
@@ -64,14 +67,17 @@ export function PromptSearchBar({
   const error =
     validationError ??
     (overLimit
-      ? `Prompts can be up to ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters. This one is ${length}.`
+      ? t(
+          `Prompts can be up to ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters. This one is ${length}.`,
+          `提示词最多可输入 ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} 个字符，当前已输入 ${length} 个。`,
+        )
       : null);
 
   return (
     <form
       noValidate
       role="search"
-      aria-label="Prompt Explorer"
+      aria-label={t("Prompt Explorer", "提示词探索")}
       onSubmit={onSubmit}
     >
       <div
@@ -88,10 +94,13 @@ export function PromptSearchBar({
             maxLength={PROMPT_EXPLORER_MAX_PROMPT_LENGTH + 50}
             placeholder={
               isMobile
-                ? "What would a customer ask AI?"
-                : "Ask what your customers ask AI, like “which CRM suits a small agency?”"
+                ? t("What would a customer ask AI?", "客户会向 AI 提什么问题？")
+                : t(
+                    "Ask what your customers ask AI, like “which CRM suits a small agency?”",
+                    "输入客户会问 AI 的问题，例如「哪个 CRM 适合小型代理商？」",
+                  )
             }
-            aria-label="Prompt"
+            aria-label={t("Prompt", "提示词")}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "prompt-error" : undefined}
             autoComplete="off"
@@ -130,11 +139,14 @@ export function PromptSearchBar({
             disabled={runnable.length === 0}
             title={
               runnable.length === 0
-                ? "None of the chosen models can use this country"
+                ? t(
+                    "None of the chosen models can use this country",
+                    "所选模型均不支持从此国家或地区搜索",
+                  )
                 : undefined
             }
           >
-            Ask
+            {t("Ask", "提问")}
           </button>
         </div>
       </div>
@@ -145,7 +157,10 @@ export function PromptSearchBar({
         </p>
       ) : nearLimit ? (
         <p className="o-search-note pe-count" aria-live="polite">
-          {length} of {PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters
+          {t(
+            `${length} of ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters`,
+            `${length} / ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} 个字符`,
+          )}
         </p>
       ) : null}
     </form>

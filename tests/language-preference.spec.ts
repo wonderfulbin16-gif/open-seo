@@ -115,3 +115,48 @@ test.describe("English mode on a Chinese browser", () => {
     await expect(chinesePanel).toBeVisible();
   });
 });
+
+test("translates the project overview and restores its original English copy", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("openseo:locale", "zh-CN");
+  });
+  await dismissSeoSetup(page);
+  await page.goto("/");
+  await page.waitForURL(/\/p\/[^/]+\/?$/);
+
+  const checklist = page.getByRole("region", { name: "入门清单" });
+  await expect(
+    checklist.getByRole("heading", { name: "开始使用" }),
+  ).toBeVisible();
+  await checklist.getByRole("button", { name: /研究竞争对手/ }).click();
+  await expect(
+    checklist.getByRole("button", { name: "查看竞争对手" }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("heading", { name: "自然搜索流量" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "是，连接 GA4" }),
+  ).toBeVisible();
+
+  await page.evaluate(() => {
+    localStorage.setItem("openseo:locale", "en");
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "openseo:locale" }),
+    );
+  });
+  await expect(
+    page
+      .getByRole("region", { name: "Onboarding checklist" })
+      .getByRole("heading", { name: "Get started", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Organic traffic" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Yes, connect GA4" }),
+  ).toBeVisible();
+});

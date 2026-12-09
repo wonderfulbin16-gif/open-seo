@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { sort } from "remeda";
 import { useMemo } from "react";
 import { ProhibitIcon } from "@phosphor-icons/react";
@@ -57,13 +58,14 @@ export function HistoryMatrix({
   currentId: string | null;
   onOpen: (row: RankTrackingRow) => void;
 }) {
+  const { t } = useLocale();
   const { runs, byKeyword } = useMemo(() => buildMatrix(cells), [cells]);
   const first = runs[0];
 
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: `minmax(${KEYWORD_MIN - 40}px, 1fr)`,
       cell: (row) => (
         <span className="rt-kw">
@@ -95,7 +97,7 @@ export function HistoryMatrix({
     }),
     {
       id: "change",
-      header: "Change",
+      header: t("Change", "变化"),
       width: `${CHANGE_COL}px`,
       align: "end",
       help: first
@@ -132,7 +134,7 @@ export function HistoryMatrix({
           <b className="rt-mx" data-bucket="top3">
             2
           </b>{" "}
-          Top 3
+          {t("Top 3", "前 3 名")}
         </span>
         <span>
           <b className="rt-mx" data-bucket="top10">
@@ -151,18 +153,19 @@ export function HistoryMatrix({
             <b className="rt-mx" data-bucket="beyond">
               34
             </b>{" "}
-            Below 20
+            {t("Below 20", "20 名以后")}
           </span>
         ) : null}
         <span>
           <b className="rt-mx rt-mx-nil">–</b> Not in top {depth}
         </span>
         <span>
-          <ProhibitIcon aria-hidden /> No result from Google
+          <ProhibitIcon aria-hidden />
+          {t(" No result from Google", " Google 未返回结果")}
         </span>
       </p>
       <DataGrid
-        label="Positions by check"
+        label={t("Positions by check", "各次检查的排名")}
         columns={columns}
         rows={rows}
         getRowId={(row) => row.trackingKeywordId}
@@ -180,12 +183,19 @@ function MatrixCell({
   cell: RankPositionMatrixCell | undefined;
   depth: number;
 }) {
+  const { t } = useLocale();
   // No cell at all means the keyword wasn't tracked yet.
   if (!cell) return null;
   if (!cell.checked) {
     return (
-      <span className="rt-mx-icon" title="No result from Google on this check">
-        <ProhibitIcon aria-label="Not checked" />
+      <span
+        className="rt-mx-icon"
+        title={t(
+          "No result from Google on this check",
+          "此次检查没有收到 Google 的结果",
+        )}
+      >
+        <ProhibitIcon aria-label={t("Not checked", "未检查")} />
       </span>
     );
   }

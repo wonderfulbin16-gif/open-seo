@@ -193,8 +193,14 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
         data-tone="warn"
         title={
           summary.lastSkipReason === "plan_required"
-            ? "The last scheduled check was skipped: scheduled checks need a paid plan"
-            : "The last scheduled check was skipped: not enough credits"
+            ? t(
+                "The last scheduled check was skipped: scheduled checks need a paid plan",
+                "上次定时检查已跳过，定时检查需要付费套餐",
+              )
+            : t(
+                "The last scheduled check was skipped: not enough credits",
+                "上次定时检查因积分不足已跳过",
+              )
         }
       >
         <WarningIcon aria-hidden />

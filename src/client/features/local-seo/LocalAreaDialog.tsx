@@ -142,7 +142,10 @@ export function LocalAreaDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(save.error, "Could not save this area.")}
+            {getStandardErrorMessage(
+              save.error,
+              t("Could not save this area.", "无法保存此区域。"),
+            )}
           </span>
         </p>
       ) : null}

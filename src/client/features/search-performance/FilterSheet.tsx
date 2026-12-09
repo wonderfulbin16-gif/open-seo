@@ -23,19 +23,28 @@ import {
 import { countryName } from "./countries";
 import { formatCount } from "./SearchPerformanceColumns";
 
-export const TYPE_LABELS: Record<SearchPerformanceType, string> = {
-  web: "Web",
-  discover: "Discover",
-  googleNews: "Google News",
+export const TYPE_LABELS: Record<
+  SearchPerformanceType,
+  readonly [string, string]
+> = {
+  web: ["Web", "网页"],
+  discover: ["Discover", "探索"],
+  googleNews: ["Google News", "Google 新闻"],
 };
-export const DEVICE_LABELS: Record<SearchPerformanceDevice, string> = {
-  DESKTOP: "Desktop",
-  MOBILE: "Mobile",
-  TABLET: "Tablet",
+export const DEVICE_LABELS: Record<
+  SearchPerformanceDevice,
+  readonly [string, string]
+> = {
+  DESKTOP: ["Desktop", "桌面端"],
+  MOBILE: ["Mobile", "移动端"],
+  TABLET: ["Tablet", "平板电脑"],
 };
-export const BRAND_LABELS: Record<GscBrandedClassification, string> = {
-  BRANDED: "Branded",
-  NON_BRANDED: "Non-branded",
+export const BRAND_LABELS: Record<
+  GscBrandedClassification,
+  readonly [string, string]
+> = {
+  BRANDED: ["Branded", "品牌相关"],
+  NON_BRANDED: ["Non-branded", "非品牌相关"],
 };
 
 type Match = "contains" | "equals";
@@ -98,11 +107,6 @@ export function searchFromDraft(
   };
 }
 
-const MATCH_OPTIONS: { value: Match; label: string }[] = [
-  { value: "contains", label: "Contains" },
-  { value: "equals", label: "Exactly" },
-];
-
 /**
  * Every filter for the report, as a draft. It edits; the page applies it when
  * the sheet closes, so nothing reloads while you set several at once.
@@ -123,18 +127,22 @@ export function FilterSheet({
   onApply: () => void;
   onClearAll: () => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const matchOptions: { value: Match; label: string }[] = [
+    { value: "contains", label: t("Contains", "包含") },
+    { value: "equals", label: t("Exactly", "完全匹配") },
+  ];
   const id = useId();
   const isWeb = draft.type === "web";
   const hasQuery = draft.queryText.trim() !== "";
   const countryItems = [
     { value: "", label: t("All countries", "所有国家或地区") },
     ...(draft.country && !countries.some((row) => row.key === draft.country)
-      ? [{ value: draft.country, label: countryName(draft.country) }]
+      ? [{ value: draft.country, label: countryName(draft.country, locale) }]
       : []),
     ...countries.map((row) => ({
       value: row.key,
-      label: countryName(row.key),
+      label: countryName(row.key, locale),
       clicks: row.clicks,
     })),
   ];
@@ -168,7 +176,7 @@ export function FilterSheet({
             onChange={(type) => onChange({ type })}
             options={SEARCH_PERFORMANCE_TYPES.map((type) => ({
               value: type,
-              label: TYPE_LABELS[type],
+              label: t(...TYPE_LABELS[type]),
             }))}
           />
         </div>
@@ -184,7 +192,7 @@ export function FilterSheet({
                 { value: "all" as const, label: t("All", "全部") },
                 ...GSC_DEVICES.map((device) => ({
                   value: device,
-                  label: DEVICE_LABELS[device],
+                  label: t(...DEVICE_LABELS[device]),
                 })),
               ]}
             />
@@ -212,7 +220,10 @@ export function FilterSheet({
                     <span>{item.label}</span>
                     {"clicks" in item ? (
                       <span className="sp-opt-n">
-                        {formatCount(item.clicks)} clicks
+                        {t(
+                          `${formatCount(item.clicks)} clicks`,
+                          `${formatCount(item.clicks)} 次点击`,
+                        )}
                       </span>
                     ) : null}
                   </span>
@@ -234,7 +245,7 @@ export function FilterSheet({
                   { value: "all" as const, label: t("All", "全部") },
                   ...GSC_BRANDED_CLASSIFICATIONS.map((brand) => ({
                     value: brand,
-                    label: BRAND_LABELS[brand],
+                    label: t(...BRAND_LABELS[brand]),
                     disabled: hasQuery,
                   })),
                 ]}
@@ -260,14 +271,14 @@ export function FilterSheet({
               label={t("Page URL match", "页面网址匹配方式")}
               value={draft.pageMatch}
               onChange={(pageMatch) => onChange({ pageMatch })}
-              options={MATCH_OPTIONS}
+              options={matchOptions}
             />
             <span className="o-field">
               <MagnifyingGlassIcon aria-hidden />
               <input
                 value={draft.pageText}
                 maxLength={4096}
-                placeholder="/blog or a full URL"
+                placeholder={t("/blog or a full URL", "/blog 或完整网址")}
                 aria-label={t("Page URL filter", "页面网址筛选")}
                 onChange={(event) => onChange({ pageText: event.target.value })}
               />
@@ -282,7 +293,7 @@ export function FilterSheet({
                 label={t("Query match", "查询词匹配方式")}
                 value={draft.queryMatch}
                 onChange={(queryMatch) => onChange({ queryMatch })}
-                options={MATCH_OPTIONS}
+                options={matchOptions}
               />
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />

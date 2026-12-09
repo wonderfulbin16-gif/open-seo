@@ -4,7 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
 import { AgentList } from "./AgentList";
 import { ONE_CLICK_INSTALLS } from "./agentInstalls";
-import { AgentSetupPanel, AGENT_SETUP_DESCRIPTION } from "./AgentSetupPanel";
+import {
+  AgentSetupPanel,
+  AGENT_SETUP_DESCRIPTION,
+  AGENT_SETUP_DESCRIPTION_ZH,
+} from "./AgentSetupPanel";
 import { getAgentSetupPrompt } from "./agentSetupPrompt";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { WizardFooter } from "@/client/features/onboarding/WizardFooter";
@@ -49,7 +53,9 @@ export function AgentSetup({
     <div>
       <div className="mb-8">
         <h1 className="o-ob-title">{t("Set up your agent", "设置 AI 助手")}</h1>
-        <p className="o-ob-lede">{AGENT_SETUP_DESCRIPTION}</p>
+        <p className="o-ob-lede">
+          {t(AGENT_SETUP_DESCRIPTION, AGENT_SETUP_DESCRIPTION_ZH)}
+        </p>
         <AgentList />
       </div>
       <AgentSetupPanel
@@ -75,7 +81,7 @@ export function AgentSetup({
             <Icon aria-hidden />
             {/* "Add to" drops on narrow screens so both buttons fit one row. */}
             <span>
-              <span className="max-sm:sr-only">Add to </span>
+              <span className="max-sm:sr-only">{t("Add to ", "添加到 ")}</span>
               {name}
             </span>
           </a>

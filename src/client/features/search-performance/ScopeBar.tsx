@@ -25,10 +25,13 @@ import {
 import { formatPeriod } from "./chartMath";
 import type { Report } from "./SearchPerformanceColumns";
 
-export const RANGE_LABELS: Record<SearchPerformanceDateRange, string> = {
-  last_7_days: "7 days",
-  last_28_days: "28 days",
-  last_3_months: "3 months",
+export const RANGE_LABELS: Record<
+  SearchPerformanceDateRange,
+  readonly [string, string]
+> = {
+  last_7_days: ["7 days", "7 天"],
+  last_28_days: ["28 days", "28 天"],
+  last_3_months: ["3 months", "3 个月"],
 };
 
 const FILTER_KEYS = [
@@ -50,49 +53,59 @@ type Chip = {
 };
 
 /** The filters the report actually uses, as chips. */
-function appliedChips(search: SearchPerformanceSearch): Chip[] {
+function appliedChips(
+  search: SearchPerformanceSearch,
+  t: ReturnType<typeof useLocale>["t"] = (english) => english,
+  locale = "en",
+): Chip[] {
   const type = search.type ?? "web";
   const isWeb = type === "web";
   const chips: Chip[] = [];
   if (!isWeb)
     chips.push({
       id: "type",
-      name: "Search type",
-      value: TYPE_LABELS[type],
+      name: t("Search type", "搜索类型"),
+      value: t(...TYPE_LABELS[type]),
       clear: { type: undefined, tab: undefined },
     });
   if (search.device && type !== "discover")
     chips.push({
       id: "device",
-      name: "Device",
-      value: DEVICE_LABELS[search.device],
+      name: t("Device", "设备"),
+      value: t(...DEVICE_LABELS[search.device]),
       clear: { device: undefined },
     });
   if (search.country)
     chips.push({
       id: "country",
-      name: "Country",
-      value: countryName(search.country),
+      name: t("Country", "国家或地区"),
+      value: countryName(search.country, locale),
       clear: { country: undefined },
     });
   if (search.brand && isWeb && !search.queryText)
     chips.push({
       id: "brand",
-      name: "Queries",
-      value: BRAND_LABELS[search.brand],
+      name: t("Queries", "查询词"),
+      value: t(...BRAND_LABELS[search.brand]),
       clear: { brand: undefined },
     });
   if (search.pageText)
     chips.push({
       id: "page",
-      name: search.pageMatch === "equals" ? "Page is" : "Page contains",
+      name:
+        search.pageMatch === "equals"
+          ? t("Page is", "页面等于")
+          : t("Page contains", "页面包含"),
       value: search.pageText,
       clear: { pageText: undefined, pageMatch: undefined },
     });
   if (search.queryText && isWeb)
     chips.push({
       id: "query",
-      name: search.queryMatch === "equals" ? "Query is" : "Query contains",
+      name:
+        search.queryMatch === "equals"
+          ? t("Query is", "查询词等于")
+          : t("Query contains", "查询词包含"),
       value: search.queryText,
       clear: { queryText: undefined, queryMatch: undefined },
     });
@@ -119,12 +132,12 @@ export function ScopeBar({
   fetching: boolean;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() =>
     draftFromSearch(search),
   );
-  const chips = appliedChips(search);
+  const chips = appliedChips(search, t, locale);
   // Google doesn't split this property's queries by brand.
   const brandAvailable =
     report?.brandClassified !== false || report.totals.impressions === 0;
@@ -148,7 +161,7 @@ export function ScopeBar({
         onChange={(range) => onSearchChange({ range, page: undefined })}
         options={SEARCH_PERFORMANCE_RANGES.map((range) => ({
           value: range,
-          label: RANGE_LABELS[range],
+          label: t(...RANGE_LABELS[range]),
         }))}
       />
       <span className="o-vsep" aria-hidden />
@@ -166,7 +179,10 @@ export function ScopeBar({
             <button
               type="button"
               className="o-x"
-              aria-label={`Remove ${chip.name.toLowerCase()} filter`}
+              aria-label={t(
+                `Remove ${chip.name.toLowerCase()} filter`,
+                `移除「${chip.name}」筛选`,
+              )}
               onClick={() => onSearchChange({ page: undefined, ...chip.clear })}
             >
               <XIcon aria-hidden />

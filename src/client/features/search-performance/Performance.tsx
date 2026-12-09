@@ -6,6 +6,7 @@ import {
   Delta,
   hasValue,
   metricChange,
+  metricLabel,
   METRICS,
   type MetricKey,
   type Totals,
@@ -36,7 +37,7 @@ function MetricTiles({
   onToggle: (key: MetricKey) => void;
   compact: boolean;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const metrics = METRICS.filter(
     (metric) => showPosition || metric.key !== "position",
   );
@@ -64,13 +65,19 @@ function MetricTiles({
               on && active.length === 1
                 ? undefined
                 : on
-                  ? `Hide ${metric.noun} from the chart`
-                  : `Show ${metric.noun} in the chart`
+                  ? t(
+                      `Hide ${metric.noun} from the chart`,
+                      `在图表中隐藏${metricLabel(metric, locale)}`,
+                    )
+                  : t(
+                      `Show ${metric.noun} in the chart`,
+                      `在图表中显示${metricLabel(metric, locale)}`,
+                    )
             }
           >
             <span className="sp-tile-k">
               <i className="sp-key-box" aria-hidden />
-              {metric.label}
+              {metricLabel(metric, locale)}
             </span>
             <span className="sp-tile-v">
               {hasValue(metric.key, totals) ? metric.format(value) : "–"}
@@ -79,7 +86,8 @@ function MetricTiles({
               <Delta change={change} />
               {change ? (
                 <span className="sp-tile-was" aria-hidden>
-                  vs {metric.format(prevTotals[metric.key])}
+                  {t("vs ", "对比 ")}
+                  {metric.format(prevTotals[metric.key])}
                 </span>
               ) : null}
             </span>
@@ -90,10 +98,12 @@ function MetricTiles({
   );
 }
 
-function chartTitle(active: MetricKey[]) {
-  const nouns = METRICS.filter((metric) => active.includes(metric.key)).map(
-    (metric) => metric.noun,
-  );
+function chartTitle(active: MetricKey[], locale: string) {
+  const metrics = METRICS.filter((metric) => active.includes(metric.key));
+  if (locale === "zh-CN") {
+    return `每日${metrics.map((metric) => metricLabel(metric, locale)).join("、")}`;
+  }
+  const nouns = metrics.map((metric) => metric.noun);
   const list =
     nouns.length <= 1
       ? nouns[0]
@@ -124,7 +134,7 @@ export function Performance({
   /** The drawer's narrower version. */
   compact?: boolean;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [picked, setPicked] = useState<MetricKey[]>(initialMetrics);
   const [compare, setCompare] = useState(true);
   // A search type without position drops that line.
@@ -157,7 +167,7 @@ export function Performance({
       />
       <div className="sp-chart-wrap">
         <div className="sp-chart-head">
-          <h3 className="o-sub-title">{chartTitle(metrics)}</h3>
+          <h3 className="o-sub-title">{chartTitle(metrics, locale)}</h3>
           {compare && !noData && first && last && prevFirst && prevLast ? (
             <span className="sp-legend" aria-hidden>
               <span>
@@ -197,7 +207,7 @@ export function Performance({
             prevTrend={prevTrend}
             metrics={metrics}
             compare={compare}
-            label={chartTitle(metrics)}
+            label={chartTitle(metrics, locale)}
             height={compact ? 180 : 220}
           />
         )}

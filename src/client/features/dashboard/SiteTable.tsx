@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   MagnifyingGlassIcon,
@@ -55,7 +56,7 @@ export function SiteTable<T>({
   empty,
 }: {
   label: string;
-  noun: { one: string; many: string };
+  noun: { one: string; many: string; chinese: string };
   /** The switch between this list's sources. */
   views: ReactNode;
   description: ReactNode;
@@ -72,6 +73,7 @@ export function SiteTable<T>({
   empty: { title: string; description?: string };
 }) {
   const [sort, setSort] = useState(initialSort);
+  const { t } = useLocale();
   const [values, setValues] = useState<Values>({});
   const [page, setPage] = useState(1);
   useEffect(() => {
@@ -130,7 +132,10 @@ export function SiteTable<T>({
         {!isLoading && !error && rows.length > 0 ? (
           <span className="o-count o-tnum">
             {active.length
-              ? `${fmtInt(filtered.length)} of ${fmtInt(rows.length)}`
+              ? t(
+                  `${fmtInt(filtered.length)} of ${fmtInt(rows.length)}`,
+                  `${fmtInt(filtered.length)} / ${fmtInt(rows.length)}`,
+                )
               : fmtInt(rows.length)}
           </span>
         ) : null}
@@ -146,7 +151,10 @@ export function SiteTable<T>({
               <button
                 type="button"
                 className="o-x"
-                aria-label={`Remove ${filter.label.toLowerCase()} filter`}
+                aria-label={t(
+                  `Remove ${filter.label.toLowerCase()} filter`,
+                  `移除「${filter.label}」筛选`,
+                )}
                 onClick={() => {
                   setValues(without(filter, values));
                   setPage(1);
@@ -189,8 +197,18 @@ export function SiteTable<T>({
           <span className="o-ic">
             <MagnifyingGlassMinusIcon aria-hidden />
           </span>
-          <h3>No {noun.many} match these filters</h3>
-          <p>Try a wider range, or fewer filters.</p>
+          <h3>
+            {t(
+              `No ${noun.many} match these filters`,
+              `没有符合这些筛选条件的${noun.chinese}`,
+            )}
+          </h3>
+          <p>
+            {t(
+              "Try a wider range, or fewer filters.",
+              "请尝试扩大筛选范围或减少筛选条件。",
+            )}
+          </p>
           <div className="o-actions">
             {active.map((filter) => (
               <button
@@ -199,7 +217,11 @@ export function SiteTable<T>({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => setValues(without(filter, values))}
               >
-                Remove {filter.label.toLowerCase()} {summary(filter, values)}
+                {t(
+                  `Remove ${filter.label.toLowerCase()}`,
+                  `移除${filter.label}`,
+                )}{" "}
+                {summary(filter, values)}
               </button>
             ))}
             <button
@@ -207,7 +229,7 @@ export function SiteTable<T>({
               className="o-btn o-btn-quiet o-sm"
               onClick={() => setValues({})}
             >
-              Clear all filters
+              {t("Clear all filters", "清除所有筛选条件")}
             </button>
           </div>
         </div>
@@ -227,8 +249,14 @@ export function SiteTable<T>({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pageCount > 1
-                ? `${fmtInt((current - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(current * PAGE_SIZE, sorted.length))} of ${fmtInt(sorted.length)} ${plural(sorted.length)}`
-                : `${fmtInt(sorted.length)} ${plural(sorted.length)}`}
+                ? t(
+                    `${fmtInt((current - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(current * PAGE_SIZE, sorted.length))} of ${fmtInt(sorted.length)} ${plural(sorted.length)}`,
+                    `第 ${fmtInt((current - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(current * PAGE_SIZE, sorted.length))} 条，共 ${fmtInt(sorted.length)} 条${noun.chinese}`,
+                  )
+                : t(
+                    `${fmtInt(sorted.length)} ${plural(sorted.length)}`,
+                    `共 ${fmtInt(sorted.length)} 条${noun.chinese}`,
+                  )}
             </span>
             <Pager page={current} pageCount={pageCount} onPage={setPage} />
           </footer>

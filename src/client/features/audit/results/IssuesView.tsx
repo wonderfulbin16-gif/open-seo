@@ -1,3 +1,4 @@
+import { auditIssueCopy } from "./issueCopy";
 import { useLocale } from "@/client/lib/locale";
 import { Fragment, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -135,9 +136,9 @@ export function IssuesView({
 }
 
 type Grouping = "issue" | "page";
-const GROUPINGS: { value: Grouping; label: string }[] = [
-  { value: "issue", label: "Issue" },
-  { value: "page", label: "Page" },
+const GROUPINGS: { value: Grouping; label: readonly [string, string] }[] = [
+  { value: "issue", label: ["Issue", "问题"] },
+  { value: "page", label: ["Page", "页面"] },
 ];
 
 /**
@@ -152,6 +153,7 @@ function GroupByMenu({
   onChange: (value: Grouping) => void;
 }) {
   const { t } = useLocale();
+  const selected = GROUPINGS.find((option) => option.value === value);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -160,7 +162,7 @@ function GroupByMenu({
         }
       >
         <span className="o-groupby-k">{t("Group by", "分组依据")}</span>
-        {GROUPINGS.find((option) => option.value === value)?.label}
+        {selected ? t(...selected.label) : null}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -174,7 +176,7 @@ function GroupByMenu({
         >
           {GROUPINGS.map((option) => (
             <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
+              {t(...option.label)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -240,7 +242,7 @@ function IssueTypeList({
   pageCount: number;
   onSelect: (issueType: string) => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const keys = useRowKeys();
   const sections = SEVERITIES.map((severity) => ({
     severity,
@@ -281,7 +283,10 @@ function IssueTypeList({
                 }}
               >
                 <i className="o-row-lens" aria-hidden />
-                <span className="o-irow-t">{group.title}</span>
+                <span className="o-irow-t">
+                  {auditIssueCopy(group.issueType, locale)?.title ??
+                    group.title}
+                </span>
                 <span
                   className="o-irow-n o-tnum"
                   title={`${fmtInt(group.count)} of ${fmtInt(pageCount)} pages`}

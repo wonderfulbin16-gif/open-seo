@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Accordion } from "@base-ui/react/accordion";
@@ -28,6 +29,7 @@ export function DashboardOnboarding({
   projectId: string;
   activation: DashboardActivation;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<DashboardSetupStep | null>(null);
   const dismiss = useMutation({
@@ -56,20 +58,25 @@ export function DashboardOnboarding({
 
   return (
     <section
-      aria-label="Onboarding checklist"
+      aria-label={t("Onboarding checklist", "入门清单")}
       className="o-panel o-thick o-cast o-dash-steps"
     >
       <header className="o-dash-steps-head">
         <div>
-          <h2 className="o-panel-title">Get started</h2>
+          <h2 className="o-panel-title">{t("Get started", "开始使用")}</h2>
           <p>
-            Research competitors and keywords, audit your site, and connect your
-            tools.
+            {t(
+              "Research competitors and keywords, audit your site, and connect your tools.",
+              "研究竞争对手和关键词，审计网站，并连接常用工具。",
+            )}
           </p>
         </div>
         <div className="o-dash-progress-sum">
           <span className="o-tnum">
-            {completed.length} of {steps.length} done
+            {t(
+              `${completed.length} of ${steps.length} done`,
+              `已完成 ${completed.length} / ${steps.length} 项`,
+            )}
           </span>
           <span className="o-dash-pips" aria-hidden>
             {steps.map((step, index) => (
@@ -105,8 +112,8 @@ export function DashboardOnboarding({
                     <Icon aria-hidden />
                   </span>
                   <span className="o-dash-step-text">
-                    <b>{item.label}</b>
-                    <small>{item.detail}</small>
+                    <b>{t(...item.label)}</b>
+                    <small>{t(...item.detail)}</small>
                   </span>
                   <CaretDownIcon className="o-chev" aria-hidden />
                 </Accordion.Trigger>
@@ -128,7 +135,7 @@ export function DashboardOnboarding({
                         dismiss.mutate({ step: item.id, dismissed: true })
                       }
                     >
-                      {item.skipLabel}
+                      {t(...item.skipLabel)}
                     </button>
                   </div>
                 </div>
@@ -143,24 +150,30 @@ export function DashboardOnboarding({
             <Collapsible.Root className="o-dash-disclose">
               <Collapsible.Trigger className="o-dash-disclose-t">
                 <CaretRightIcon className="o-chev" aria-hidden />
-                {deferred.length} saved for later
+                {t(
+                  `${deferred.length} saved for later`,
+                  `${deferred.length} 项已暂缓`,
+                )}
               </Collapsible.Trigger>
               <Collapsible.Panel>
                 <ul className="o-dash-later">
                   {deferred.map((item) => (
                     <li key={item.id}>
-                      <span>{item.label}</span>
+                      <span>{t(...item.label)}</span>
                       <button
                         type="button"
                         className="o-btn o-btn-quiet o-sm"
-                        aria-label={`Restore ${item.label}`}
+                        aria-label={t(
+                          `Restore ${item.label[0]}`,
+                          `恢复${item.label[1]}`,
+                        )}
                         disabled={dismiss.isPending}
                         onClick={() =>
                           dismiss.mutate({ step: item.id, dismissed: false })
                         }
                       >
                         <ArrowCounterClockwiseIcon aria-hidden />
-                        Restore
+                        {t("Restore", "恢复")}
                       </button>
                     </li>
                   ))}
@@ -172,14 +185,17 @@ export function DashboardOnboarding({
             <Collapsible.Root className="o-dash-disclose">
               <Collapsible.Trigger className="o-dash-disclose-t">
                 <CaretRightIcon className="o-chev" aria-hidden />
-                {completed.length} completed
+                {t(
+                  `${completed.length} completed`,
+                  `${completed.length} 项已完成`,
+                )}
               </Collapsible.Trigger>
               <Collapsible.Panel>
                 <ul className="o-dash-done">
                   {completed.map((item) => (
                     <li key={item.id}>
                       <CheckIcon aria-hidden />
-                      {item.label}
+                      {t(...item.label)}
                     </li>
                   ))}
                 </ul>

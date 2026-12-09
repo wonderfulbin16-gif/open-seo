@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Btn, btnClass } from "@/client/components/optic";
 import { Note } from "@/client/features/settings/optic/layout";
 import type { GooglePickerAccount } from "./GooglePropertyPicker";
@@ -7,11 +8,14 @@ export function GscPropertySetupHelp({
 }: {
   accounts: GooglePickerAccount[];
 }) {
+  const { t } = useLocale();
   return (
     <Note>
-      <h2 className="font-medium">We couldn’t find your website</h2>
+      <h2 className="font-medium">
+        {t("We couldn’t find your website", "找不到你的网站")}
+      </h2>
       <p className="break-words">
-        We checked{" "}
+        {t("We checked", "已检查")}{" "}
         {accounts
           .map(
             (account) =>
@@ -22,11 +26,14 @@ export function GscPropertySetupHelp({
         .
       </p>
       <p>
-        Add your site to Search Console, or ask whoever manages it to give
+        {t(
+          "Add your site to Search Console, or ask whoever manages it to give",
+          "请将网站添加到 Search Console，或请管理员授予",
+        )}
         {accounts.length === 1
-          ? " this account"
-          : " one of these accounts"}{" "}
-        access.
+          ? t(" this account", "此账号")
+          : t(" one of these accounts", "下方任一账号")}{" "}
+        {t("access.", "访问权限。")}
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <a
@@ -35,7 +42,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Open Search Console ↗
+          {t("Open Search Console ↗", "打开 Search Console ↗")}
         </a>
         <a
           href="https://openseo.so/blogs/google-search-console-setup"
@@ -43,7 +50,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Setup guide
+          {t("Setup guide", "配置指南")}
         </a>
       </div>
     </Note>
@@ -71,10 +78,11 @@ export function GscSetupActions({
   onRetry: () => void;
   onReconnect: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <>
       <Btn variant="primary" size="sm" onClick={onRetry} disabled={busy}>
-        Refresh
+        {t("Refresh", "刷新")}
       </Btn>
       {!canSwitchAccount ? null : manageAccountsUrl ? (
         <a
@@ -83,7 +91,7 @@ export function GscSetupActions({
           rel="noopener noreferrer"
           className={btnClass("quiet", "sm")}
         >
-          Use a different Google account ↗
+          {t("Use a different Google account ↗", "使用其他 Google 账号 ↗")}
         </a>
       ) : (
         <Btn
@@ -93,7 +101,9 @@ export function GscSetupActions({
           disabled={busy}
           pending={linking}
         >
-          {linking ? "Opening Google…" : "Use a different Google account"}
+          {linking
+            ? t("Opening Google…", "正在打开 Google…")
+            : t("Use a different Google account", "使用其他 Google 账号")}
         </Btn>
       )}
     </>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
@@ -56,6 +57,7 @@ export function PagesTable({
   issueCount: number;
   onShowPage: (url: string) => void;
 }) {
+  const { t } = useLocale();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<PagesFilters>(EMPTY_PAGES_FILTERS);
   const [search, setSearch] = useState("");
@@ -98,7 +100,7 @@ export function PagesTable({
   const rows = pagesQuery.data?.rows ?? [];
   const filteredCount = pagesQuery.data?.totalCount ?? 0;
   const pageCount = Math.ceil(filteredCount / PAGE_SIZE);
-  const chips = chipsFor(filters, applyFilters);
+  const chips = chipsFor(filters, applyFilters, t);
   const filtered = chips.length > 0 || filters.query.trim() !== "";
 
   const columns = pageColumns(canonicalHost, issueCounts);
@@ -110,15 +112,18 @@ export function PagesTable({
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={search}
-            placeholder="Search URLs and titles"
-            aria-label="Search pages by URL or title"
+            placeholder={t("Search URLs and titles", "搜索网址和标题")}
+            aria-label={t(
+              "Search pages by URL or title",
+              "按网址或标题搜索页面",
+            )}
             onChange={(event) => setSearch(event.target.value)}
           />
           {search ? (
             <button
               type="button"
               className="o-clear"
-              aria-label="Clear search"
+              aria-label={t("Clear search", "清除搜索")}
               onClick={() => setSearch("")}
             >
               <XIcon aria-hidden />
@@ -136,7 +141,7 @@ export function PagesTable({
         <span className="o-grow" />
         <span className="o-tools-count o-tnum" aria-live="polite">
           {pagesQuery.isFetching && !pagesQuery.isPending ? (
-            <Spinner size="xs" label="Updating" />
+            <Spinner size="xs" label={t("Updating", "正在更新")} />
           ) : null}
           {filtered
             ? `${fmtInt(filteredCount)} of ${fmtInt(totalCount)} pages`
@@ -147,13 +152,18 @@ export function PagesTable({
       {pagesQuery.isError && rows.length > 0 ? (
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
-          <span>Couldn't update the pages. Showing the last results.</span>
+          <span>
+            {t(
+              "Couldn't update the pages. Showing the last results.",
+              "无法更新页面，正在显示上次的结果。",
+            )}
+          </span>
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={() => void pagesQuery.refetch()}
           >
-            Try again
+            {t("Try again", "重试")}
           </button>
         </div>
       ) : null}
@@ -164,7 +174,7 @@ export function PagesTable({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the pages"
+          title={t("Couldn't load the pages", "无法加载页面")}
           divider
           actions={
             <button
@@ -178,7 +188,7 @@ export function PagesTable({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again", "重试")}
             </button>
           }
         >
@@ -187,7 +197,11 @@ export function PagesTable({
       ) : rows.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title={filtered ? "No pages match" : "No pages crawled"}
+          title={
+            filtered
+              ? t("No pages match", "没有匹配的页面")
+              : t("No pages crawled", "尚未抓取页面")
+          }
           divider
           actions={
             filtered ? (
@@ -199,7 +213,7 @@ export function PagesTable({
                   applyFilters({ ...EMPTY_PAGES_FILTERS });
                 }}
               >
-                Clear search and filters
+                {t("Clear search and filters", "清除搜索和筛选")}
               </button>
             ) : null
           }
@@ -208,7 +222,7 @@ export function PagesTable({
         <>
           <div data-refreshing={pagesQuery.isPlaceholderData ? "" : undefined}>
             <DataGrid
-              label="Pages"
+              label={t("Pages", "页面")}
               columns={columns}
               rows={rows}
               getRowId={(row) => row.id}
@@ -232,7 +246,7 @@ export function PagesTable({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
                     aria-label={`Every issue on ${displayPath(row.url, canonicalHost)}`}
-                    title="Every issue on this page"
+                    title={t("Every issue on this page", "此页面的全部问题")}
                     onClick={() => onShowPage(row.url)}
                   >
                     <TreeStructureIcon aria-hidden />

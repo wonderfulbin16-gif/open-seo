@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AiTrend } from "@/shared/ai-visibility";
@@ -15,8 +16,18 @@ const PAD = { left: 40, right: 16, top: 10, bottom: 26 };
 const TICKS = [0, 25, 50, 75, 100];
 
 export const SERIES = [
-  { key: "mention", label: "Brand mentions", className: "av-s-mention" },
-  { key: "citation", label: "Owned citations", className: "av-s-citation" },
+  {
+    key: "mention",
+    label: "Brand mentions",
+    labelZh: "品牌提及",
+    className: "av-s-mention",
+  },
+  {
+    key: "citation",
+    label: "Owned citations",
+    labelZh: "自有网站引用",
+    className: "av-s-citation",
+  },
 ] as const;
 
 /**
@@ -24,7 +35,7 @@ export const SERIES = [
  * that day, so a one-prompt rerun can't replace a full check. A run without
  * eligible answers leaves a gap, not a zero.
  */
-export function trendPoints(trend: AiTrend): Point[] {
+export function trendPoints(trend: AiTrend, locale?: string): Point[] {
   const start = Date.parse(trend.current.start);
   const bestByDay = new Map<string, AiTrend["runs"][number]>();
   // Runs arrive oldest first; on a tie, the later run takes the day.
@@ -40,7 +51,10 @@ export function trendPoints(trend: AiTrend): Point[] {
     time: Date.parse(run.createdAt),
     mention: run.mentionRate,
     citation: run.citationRate,
-    collected: `${run.coverage.answered} of ${run.coverage.expected} answers`,
+    collected:
+      locale === "zh-CN"
+        ? `已收集 ${run.coverage.answered} 条 ／ 计划 ${run.coverage.expected} 条`
+        : `${run.coverage.answered} of ${run.coverage.expected} answers`,
   }));
 }
 
@@ -49,6 +63,7 @@ export function trendPoints(trend: AiTrend): Point[] {
  * scale. Hover or arrow keys show one run in a glass tooltip.
  */
 export function VisibilityChart({ points }: { points: Point[] }) {
+  const { locale, t } = useLocale();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(-1);
@@ -140,7 +155,10 @@ export function VisibilityChart({ points }: { points: Point[] }) {
       className="av-chart"
       tabIndex={0}
       role="img"
-      aria-label={`Brand mention and owned citation rate, ${points.length} ${points.length === 1 ? "run" : "runs"}${point ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%` : ""}`}
+      aria-label={t(
+        `Brand mention and owned citation rate, ${points.length} ${points.length === 1 ? "run" : "runs"}${point ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%` : ""}`,
+        `品牌提及率和自有网站引用率，共 ${points.length} 次运行${point ? `。${aiDay(point.time, locale)}：提及 ${point.mention ?? "–"}%，引用 ${point.citation ?? "–"}%` : ""}`,
+      )}
       onMouseMove={(event) => pick(event.clientX)}
       onMouseLeave={() => setActive(-1)}
       onBlur={() => setActive(-1)}
@@ -197,7 +215,7 @@ export function VisibilityChart({ points }: { points: Point[] }) {
                 y={HEIGHT - 6}
                 textAnchor="middle"
               >
-                {aiDay(p.time)}
+                {aiDay(p.time, locale)}
               </text>
             ) : null,
           )}
@@ -248,7 +266,7 @@ export function VisibilityChart({ points }: { points: Point[] }) {
               {point ? (
                 <>
                   <span className="o-t-m">
-                    {aiDate(new Date(point.time).toISOString())}
+                    {aiDate(new Date(point.time).toISOString(), locale)}
                   </span>
                   {SERIES.map((series) => (
                     <span
@@ -256,7 +274,7 @@ export function VisibilityChart({ points }: { points: Point[] }) {
                       className={`av-t-row ${series.className}`}
                     >
                       <i />
-                      {series.label}
+                      {t(series.label, series.labelZh)}
                       <b>
                         {point[series.key] == null
                           ? "–"

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   Link,
   Outlet,
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedShellLayout() {
+  const { t } = useLocale();
   const authGate = useHostedAuthRouteGuard();
   const isOAuthConsent = Boolean(
     useMatch({ from: "/_authenticated/oauth-consent", shouldThrow: false }),
@@ -30,11 +32,14 @@ function AuthenticatedShellLayout() {
     return (
       <AuthPageShell>
         <AuthPageCard
-          title="Not available"
-          helperText="This page isn't available right now."
+          title={t("Not available", "暂不可用")}
+          helperText={t(
+            "This page isn't available right now.",
+            "此页面暂时不可用。",
+          )}
         >
           <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-            Back to OpenSEO
+            {t("Back to OpenSEO", "返回 OpenSEO")}
           </Link>
         </AuthPageCard>
       </AuthPageShell>

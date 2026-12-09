@@ -75,7 +75,12 @@ export function TrackRankingsMenu({
         `Tracking ${result.added} new keyword${result.added === 1 ? "" : "s"}${skipped > 0 ? ` (${skipped} already tracked, too long, or over the limit)` : ""}`,
       );
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(
+          t(
+            "The scheduled check within the hour covers these keywords",
+            "一小时内的定时检查已包含这些关键词",
+          ),
+        );
       }
       onAdded?.();
     },

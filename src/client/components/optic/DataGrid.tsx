@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   useEffect,
   useLayoutEffect,
@@ -76,6 +77,7 @@ export function DataGrid<T>({
   /** Indented rows that belong to the row above them. */
   isChildRow?: (row: T) => boolean;
 }) {
+  const { t } = useLocale();
   const boxRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<string | null>(null);
@@ -151,7 +153,11 @@ export function DataGrid<T>({
         {selection ? (
           <span className="o-cell o-cb" role="columnheader">
             <Checkbox
-              label={allHere ? "Clear selection" : "Select all rows"}
+              label={
+                allHere
+                  ? t("Clear selection", "清除选择")
+                  : t("Select all rows", "选择所有行")
+              }
               checked={allHere}
               indeterminate={selectedHere > 0 && !allHere}
               onChange={() => {
@@ -204,7 +210,7 @@ export function DataGrid<T>({
         })}
         {rowActions ? (
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("Actions", "操作")}</span>
           </span>
         ) : null}
       </div>
@@ -264,7 +270,7 @@ export function DataGrid<T>({
               {selection ? (
                 <span className="o-cell o-cb" role="cell">
                   <Checkbox
-                    label="Select row"
+                    label={t("Select row", "选择此行")}
                     checked={checked}
                     onChange={(next, event) => toggle(id, next, event.shiftKey)}
                   />
@@ -307,13 +313,14 @@ export function Pager({
   pageCount: number;
   onPage: (page: number) => void;
 }) {
+  const { t } = useLocale();
   if (pageCount <= 1) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("Previous page", "上一页")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
@@ -325,7 +332,7 @@ export function Pager({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("Next page", "下一页")}
         disabled={page >= pageCount}
         onClick={() => onPage(page + 1)}
       >

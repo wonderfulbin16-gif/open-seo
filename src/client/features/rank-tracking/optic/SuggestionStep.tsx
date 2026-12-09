@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { sort as sortBy } from "remeda";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ export function SuggestionStep({
   onDone: (configId: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [initialized, setInitialized] = useState(false);
   const [sort, setSort] = useState<GridSort>({ field: "traffic", dir: "desc" });
@@ -131,7 +133,7 @@ export function SuggestionStep({
   if (!labsSupported) {
     return (
       <StepMessage
-        title="Add keywords by hand"
+        title={t("Add keywords by hand", "手动添加关键词")}
         icon={<MagnifyingGlassMinusIcon aria-hidden />}
         action={
           <button
@@ -139,19 +141,26 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Continue
+            {t("Continue", "继续")}
           </button>
         }
       >
-        Keyword suggestions aren't available for this country. Continue, then
-        add the keywords you want to track.
+        {t(
+          "Keyword suggestions aren't available for this country. Continue, then add the keywords you want to track.",
+          "此国家或地区暂无关键词建议。继续后可添加你想跟踪的关键词。",
+        )}
       </StepMessage>
     );
   }
   if (suggestionsQuery.isPending) {
     return (
       <>
-        <Head title="Finding the keywords you rank for" />
+        <Head
+          title={t(
+            "Finding the keywords you rank for",
+            "正在查找你已获得排名的关键词",
+          )}
+        />
         <div className="rt-step-wait" role="status">
           <Spinner />
           <span>
@@ -165,7 +174,7 @@ export function SuggestionStep({
   if (suggestionsQuery.isError) {
     return (
       <StepMessage
-        title="Couldn't fetch keyword suggestions"
+        title={t("Couldn't fetch keyword suggestions", "无法获取关键词建议")}
         tone="bad"
         icon={<WarningIcon aria-hidden />}
         action={
@@ -174,18 +183,21 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Skip
+            {t("Skip", "跳过")}
           </button>
         }
       >
-        Skip this step and add keywords by hand from the tracker.
+        {t(
+          "Skip this step and add keywords by hand from the tracker.",
+          "跳过此步骤，之后在跟踪器中手动添加关键词。",
+        )}
       </StepMessage>
     );
   }
   if (data.length === 0) {
     return (
       <StepMessage
-        title="No rankings found"
+        title={t("No rankings found", "未找到排名")}
         icon={<MagnifyingGlassMinusIcon aria-hidden />}
         action={
           <button
@@ -193,12 +205,13 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Continue
+            {t("Continue", "继续")}
           </button>
         }
       >
-        We couldn't find keywords {domain} ranks for yet. Continue, then add the
-        keywords you want to track.
+        {t("We couldn't find keywords ", "未找到关键词 ")}
+        {domain} ranks for yet. Continue, then add the keywords you want to
+        track.
       </StepMessage>
     );
   }
@@ -206,7 +219,7 @@ export function SuggestionStep({
   const columns: GridColumn<Suggestion>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: "minmax(200px, 1fr)",
       sortable: true,
       cell: (row) => (
@@ -219,7 +232,7 @@ export function SuggestionStep({
     },
     {
       id: "position",
-      header: "Position",
+      header: t("Position", "排名"),
       width: "92px",
       align: "end",
       sortable: true,
@@ -228,11 +241,11 @@ export function SuggestionStep({
     },
     {
       id: "searchVolume",
-      header: "Volume",
+      header: t("Volume", "搜索量"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Monthly searches",
+      help: t("Monthly searches", "月搜索量"),
       cell: (row) =>
         row.searchVolume == null ? (
           <span className="o-nil">–</span>
@@ -242,11 +255,14 @@ export function SuggestionStep({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic", "流量"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly visits from this keyword",
+      help: t(
+        "Estimated monthly visits from this keyword",
+        "此关键词每月带来的估计访问量",
+      ),
       cell: (row) =>
         row.traffic == null ? (
           <span className="o-nil">–</span>
@@ -259,7 +275,7 @@ export function SuggestionStep({
   return (
     <>
       <Head
-        title="Choose keywords to track"
+        title={t("Choose keywords to track", "选择要跟踪的关键词")}
         description={`${domain} ranks for ${fmtInt(data.length)} ${data.length === 1 ? "keyword" : "keywords"}. The ${Math.min(PRE_SELECT_COUNT, data.length)} that bring the most traffic are picked.`}
       />
       <div
@@ -268,7 +284,7 @@ export function SuggestionStep({
         data-more={more ? "" : undefined}
       >
         <DataGrid
-          label="Keyword suggestions"
+          label={t("Keyword suggestions", "关键词建议")}
           columns={columns}
           rows={rows}
           getRowId={(row) => row.keyword}
@@ -299,10 +315,10 @@ export function SuggestionStep({
         <p className="rt-hint rt-step-error" data-tone="bad" role="alert">
           {getStandardErrorMessage(
             addMutation.error,
-            "Couldn't save these keywords.",
+            t("Couldn't save these keywords.", "无法保存这些关键词。"),
           )}{" "}
           <button type="button" className="rt-link" onClick={save}>
-            Try again
+            {t("Try again", "重试")}
           </button>
         </p>
       ) : null}
@@ -311,7 +327,7 @@ export function SuggestionStep({
           {fmtInt(selected.size)} of {fmtInt(data.length)} selected
         </span>
         <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-          Skip
+          {t("Skip", "跳过")}
         </button>
         <button
           type="button"
@@ -321,7 +337,7 @@ export function SuggestionStep({
         >
           {addMutation.isPending ? <Spinner size="xs" /> : null}
           {selected.size === 1
-            ? "Track 1 keyword"
+            ? t("Track 1 keyword", "跟踪 1 个关键词")
             : `Track ${fmtInt(selected.size)} keywords`}
         </button>
       </footer>

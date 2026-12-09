@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ type AutoReload = NonNullable<
  * Owner-only at the call site, as the server enforces.
  */
 export function AutoReloadSettings() {
+  const { t } = useLocale();
   const {
     topUpRemaining,
     refillDate,
@@ -87,6 +89,7 @@ export function AutoReloadSettings() {
     isValid,
     chargesNow,
     topUpRemaining,
+    t,
   });
 
   const mutation = useMutation({
@@ -100,7 +103,11 @@ export function AutoReloadSettings() {
         queryKey: billingAccountQueryOptions().queryKey,
       });
       setEditing(false);
-      toast.success(input.enabled ? "Auto-reload is on" : "Auto-reload is off");
+      toast.success(
+        input.enabled
+          ? t("Auto-reload is on", "已启用自动充值")
+          : t("Auto-reload is off", "已关闭自动充值"),
+      );
     },
   });
   const saving = mutation.isPending && Boolean(mutation.variables?.enabled);
@@ -121,10 +128,13 @@ export function AutoReloadSettings() {
   };
 
   const saveLabel = chargesNow
-    ? `${on ? "Retry" : "Turn on"} and buy $${values.amountUsd} now`
+    ? t(
+        `${on ? "Retry" : "Turn on"} and buy $${values.amountUsd} now`,
+        `${on ? "重试" : "启用"}并立即购买 $${values.amountUsd} 的积分`,
+      )
     : on
-      ? "Save"
-      : "Turn on auto-reload";
+      ? t("Save", "保存")
+      : t("Turn on auto-reload", "启用自动充值");
 
   const notice = saved ? (
     <AutoReloadNotice
@@ -146,27 +156,41 @@ export function AutoReloadSettings() {
 
   return (
     <BillingRow
-      label="Auto-reload"
+      label={t("Auto-reload", "自动充值")}
       summary={
         on ? (
           <>
-            <span className="font-medium text-foreground">On</span> &middot;
-            Adds ${on.amountUsd} when top-ups drop to $
-            {AUTO_RELOAD_THRESHOLD_USD} &middot; ${on.spentUsd.toFixed(2)} of $
-            {on.monthlyLimitUsd} monthly budget used
-            {refillDate ? `, resets ${refillDate}` : ""}
+            <span className="font-medium text-foreground">
+              {t("On", "已启用")}
+            </span>
+            {t(" · Adds $", " · 每次充值 $")}
+            {on.amountUsd}
+            {t(" when top-ups drop to $", " ，在充值积分降至 $")}
+            {AUTO_RELOAD_THRESHOLD_USD} &middot; ${on.spentUsd.toFixed(2)}
+            {t(" of $", " / $")}
+            {on.monthlyLimitUsd}
+            {t(" monthly budget used", " 每月已用预算")}
+            {refillDate
+              ? t(`, resets ${refillDate}`, `，${refillDate}重置`)
+              : ""}
           </>
         ) : (
           <>
-            Off &middot; Buy more automatically when top-ups drop to $
-            {AUTO_RELOAD_THRESHOLD_USD}
+            {t(
+              `Off · Buy more automatically when top-ups drop to $${AUTO_RELOAD_THRESHOLD_USD}`,
+              `已关闭 · 充值积分降至 $${AUTO_RELOAD_THRESHOLD_USD} 时自动购买`,
+            )}
           </>
         )
       }
       action={
         editing ? null : (
           <Btn size="sm" onClick={openForm}>
-            {!on ? "Turn on" : chargesNow ? "Retry" : "Edit"}
+            {!on
+              ? t("Turn on", "启用")
+              : chargesNow
+                ? t("Retry", "重试")
+                : t("Edit", "编辑")}
           </Btn>
         )
       }
@@ -177,12 +201,15 @@ export function AutoReloadSettings() {
           <div className="o-ws-two">
             <AmountField
               id="auto-reload-amount"
-              label="Add each time"
+              label={t("Add each time", "每次充值金额")}
               value={fields.amountUsd}
               error={
                 amount.isValid
                   ? undefined
-                  : `Enter between $${TOP_UP_MIN_USD}–$${TOP_UP_MAX_USD}.`
+                  : t(
+                      `Enter between $${TOP_UP_MIN_USD}–$${TOP_UP_MAX_USD}.`,
+                      `请输入 $${TOP_UP_MIN_USD} 到 $${TOP_UP_MAX_USD} 之间的金额。`,
+                    )
               }
               onChange={(value) =>
                 setFields((prev) => ({ ...prev, amountUsd: value }))
@@ -190,12 +217,15 @@ export function AutoReloadSettings() {
             />
             <AmountField
               id="auto-reload-budget"
-              label="Monthly budget"
+              label={t("Monthly budget", "每月预算")}
               value={fields.monthlyLimitUsd}
               error={
                 budget.isValid
                   ? undefined
-                  : `Enter between $${amount.parsed}–$${AUTO_RELOAD_MAX_MONTHLY_USD}.`
+                  : t(
+                      `Enter between $${amount.parsed}–$${AUTO_RELOAD_MAX_MONTHLY_USD}.`,
+                      `请输入 $${amount.parsed} 到 $${AUTO_RELOAD_MAX_MONTHLY_USD} 之间的金额。`,
+                    )
               }
               onChange={(value) =>
                 setFields((prev) => ({ ...prev, monthlyLimitUsd: value }))
@@ -203,8 +233,10 @@ export function AutoReloadSettings() {
             />
           </div>
           <p className="o-ws-faint">
-            The budget caps what you spend on top-up credits each month,
-            including ones you buy yourself.
+            {t(
+              "The budget caps what you spend on top-up credits each month, including ones you buy yourself.",
+              "预算限制每月用于充值积分的金额，也包括你手动购买的积分。",
+            )}
           </p>
 
           {hint ? <p className="o-ws-warn-line">{hint}</p> : null}
@@ -228,7 +260,7 @@ export function AutoReloadSettings() {
               disabled={mutation.isPending}
               onClick={() => setEditing(false)}
             >
-              Cancel
+              {t("Cancel", "取消")}
             </Btn>
             {on ? (
               <Btn
@@ -239,7 +271,7 @@ export function AutoReloadSettings() {
                 disabled={mutation.isPending}
                 onClick={() => mutation.mutate({ enabled: false })}
               >
-                Turn off auto-reload
+                {t("Turn off auto-reload", "关闭自动充值")}
               </Btn>
             ) : null}
           </div>
@@ -249,7 +281,10 @@ export function AutoReloadSettings() {
               <div className="o-ws-note-text">
                 {getStandardErrorMessage(
                   mutation.error,
-                  "We couldn't save auto-reload. Please try again.",
+                  t(
+                    "We couldn't save auto-reload. Please try again.",
+                    "无法保存自动充值设置，请重试。",
+                  ),
                 )}
               </div>
               {getErrorCode(mutation.error) === "PAYMENT_METHOD_REQUIRED" ? (
@@ -286,6 +321,7 @@ function hintCopy({
   isValid,
   chargesNow,
   topUpRemaining,
+  t,
 }: {
   saved: AutoReload | null;
   on: AutoReload | null;
@@ -293,22 +329,37 @@ function hintCopy({
   isValid: boolean;
   chargesNow: boolean;
   topUpRemaining: number;
+  t: ReturnType<typeof useLocale>["t"];
 }) {
   if (
     saved &&
     isBudgetUnderSpend(saved, values.monthlyLimitUsd) &&
     (!on || values.monthlyLimitUsd !== on.monthlyLimitUsd)
   ) {
-    return `You've already spent $${saved.spentUsd.toFixed(2)} on top-up credits this month. Set a budget of at least $${Math.ceil(saved.spentUsd + AUTO_RELOAD_THRESHOLD_USD)} to keep going.`;
+    const spent = saved.spentUsd.toFixed(2);
+    const minimum = Math.ceil(saved.spentUsd + AUTO_RELOAD_THRESHOLD_USD);
+    return t(
+      `You've already spent $${spent} on top-up credits this month. Set a budget of at least $${minimum} to keep going.`,
+      `本月已花费 $${spent} 购买充值积分。请将预算提高到至少 $${minimum} 后继续。`,
+    );
   }
   if (!chargesNow || !isValid) return null;
   if (on) {
-    return `Retrying charges your card $${values.amountUsd} now.`;
+    return t(
+      `Retrying charges your card $${values.amountUsd} now.`,
+      `重试将立即从你的付款卡扣款 $${values.amountUsd}。`,
+    );
   }
   if (topUpRemaining > 0) {
-    return `Your top-up credits are already at $${topUpRemaining.toFixed(2)}, so turning this on buys $${values.amountUsd} now.`;
+    return t(
+      `Your top-up credits are already at $${topUpRemaining.toFixed(2)}, so turning this on buys $${values.amountUsd} now.`,
+      `充值积分现为 $${topUpRemaining.toFixed(2)}，启用后将立即购买 $${values.amountUsd} 的积分。`,
+    );
   }
-  return `You have no top-up credits yet, so turning this on buys $${values.amountUsd} now. They're used after your monthly credits run out.`;
+  return t(
+    `You have no top-up credits yet, so turning this on buys $${values.amountUsd} now. They're used after your monthly credits run out.`,
+    `目前没有充值积分，启用后将立即购买 $${values.amountUsd} 的积分。本月积分用完后才会扣除充值积分。`,
+  );
 }
 
 function AmountField({

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/stripe-projects/login")({
 });
 
 function StripeProjectsLoginPage() {
+  const { t } = useLocale();
   const account = Route.useLoaderData();
   const { token } = Route.useSearch();
   const [pending, setPending] = useState(false);
@@ -60,17 +62,22 @@ function StripeProjectsLoginPage() {
     return (
       <AuthPageShell>
         <AuthPageCard
-          title="This link has expired"
-          helperText="Sign-in links work once and last ten minutes."
+          title={t("This link has expired", "此链接已过期")}
+          helperText={t(
+            "Sign-in links work once and last ten minutes.",
+            "登录链接仅可使用一次，有效期为十分钟。",
+          )}
         >
           <Note>
-            Run <code>stripe projects open openseo</code> again for a new one.
+            {t("Run ", "运行 ")}
+            <code>stripe projects open openseo</code>
+            {t(" again for a new one.", " 重新获取一个新链接。")}
           </Note>
           <Link
             to="/sign-in"
             className={cn(btnClass("secondary", "lg"), "w-full")}
           >
-            Sign in another way
+            {t("Sign in another way", "使用其他方式登录")}
           </Link>
         </AuthPageCard>
       </AuthPageShell>
@@ -80,7 +87,7 @@ function StripeProjectsLoginPage() {
   return (
     <AuthPageShell>
       <AuthPageCard
-        title="Sign in to OpenSEO"
+        title={t("Sign in to OpenSEO", "登录 OpenSEO")}
         helperText={`You opened this from Stripe Projects. You'll be signed in as ${account.email}.`}
       >
         <Btn
@@ -90,9 +97,15 @@ function StripeProjectsLoginPage() {
           disabled={pending}
           onClick={signIn}
         >
-          Continue as {account.email}
+          {t("Continue as ", "继续使用 ")}
+          {account.email}
         </Btn>
-        <p className="o-auth-foot">Not your account? Close this page.</p>
+        <p className="o-auth-foot">
+          {t(
+            "Not your account? Close this page.",
+            "如果这不是你的账号，请关闭此页面。",
+          )}
+        </p>
       </AuthPageCard>
     </AuthPageShell>
   );

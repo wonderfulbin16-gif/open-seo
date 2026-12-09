@@ -166,7 +166,11 @@ export function ResultsPanel({
                   : { one: "domain", many: "domains" },
               )
             }
-            copyLabel={tab === "pages" ? "Copy URLs" : "Copy domains"}
+            copyLabel={
+              tab === "pages"
+                ? t("Copy URLs", "复制网址")
+                : t("Copy domains", "复制域名")
+            }
           />
         </div>
       </header>

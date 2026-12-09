@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/_app/billing_/fix-payment")({
 });
 
 function FixPaymentPage() {
+  const { t } = useLocale();
   const { returned } = Route.useSearch();
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +132,10 @@ function FixPaymentPage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't open the billing portal. Please try again.",
+          t(
+            "We couldn't open the billing portal. Please try again.",
+            "无法打开账单门户，请重试。",
+          ),
         ),
       );
       setIsOpeningPortal(false);
@@ -139,9 +144,12 @@ function FixPaymentPage() {
 
   if (accountQuery.isPending) {
     return (
-      <Page title="Fix your payment">
-        <Section title="Payment">
-          <GhostRows rows={1} label="Loading your billing details" />
+      <Page title={t("Fix your payment", "修复付款")}>
+        <Section title={t("Payment", "付款")}>
+          <GhostRows
+            rows={1}
+            label={t("Loading your billing details", "正在加载账单详情")}
+          />
         </Section>
       </Page>
     );
@@ -150,10 +158,13 @@ function FixPaymentPage() {
   // A failed refetch keeps the loaded page; only a failed first read stops.
   if (!isLoaded) {
     return (
-      <Page title="Billing unavailable">
+      <Page title={t("Billing unavailable", "暂时无法查看账单")}>
         <LoadError
           error={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback={t(
+            "We couldn't load your billing details right now. Please try again.",
+            "暂时无法加载账单详情，请重试。",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -164,11 +175,14 @@ function FixPaymentPage() {
   if (isChecking) {
     return (
       <Page
-        title="Checking your payment…"
-        description="Stripe is retrying the charge with your updated card. This usually takes a few seconds."
+        title={t("Checking your payment…", "正在检查付款…")}
+        description={t(
+          "Stripe is retrying the charge with your updated card. This usually takes a few seconds.",
+          "Stripe 正在使用更新后的卡重试付款，通常需要几秒钟。",
+        )}
       >
         <div className="o-ws-checking">
-          <Spinner label="Waiting for Stripe" />
+          <Spinner label={t("Waiting for Stripe", "正在等待 Stripe")} />
         </div>
       </Page>
     );
@@ -176,12 +190,24 @@ function FixPaymentPage() {
 
   if (!isPastDue) {
     return (
-      <Page title={returned ? "You're all set" : "Your billing is up to date"}>
+      <Page
+        title={
+          returned
+            ? t("You're all set", "设置完成")
+            : t("Your billing is up to date", "账单已结清")
+        }
+      >
         <Note tone="ok">
           {returned
-            ? "The payment went through and your subscription is active again."
-            : "There's nothing outstanding on your account."}{" "}
-          <Link to={BILLING_ROUTE}>Back to billing</Link>
+            ? t(
+                "The payment went through and your subscription is active again.",
+                "付款成功，订阅已恢复。",
+              )
+            : t(
+                "There's nothing outstanding on your account.",
+                "此账号没有待付款项。",
+              )}{" "}
+          <Link to={BILLING_ROUTE}>{t("Back to billing", "返回账单")}</Link>
         </Note>
       </Page>
     );
@@ -190,32 +216,50 @@ function FixPaymentPage() {
   if (!canManageBilling) {
     return (
       <Page
-        title="Fix your payment"
-        description="A payment for this organization didn’t go through. Only the organization owner can update the card, so please ask them to visit this page."
+        title={t("Fix your payment", "修复付款")}
+        description={t(
+          "A payment for this organization didn’t go through. Only the organization owner can update the card, so please ask them to visit this page.",
+          "此组织有一笔付款失败。请联系组织所有者打开此页面更新付款卡。",
+        )}
       />
     );
   }
 
   return (
     <Page
-      title={returned ? "Still showing as unpaid" : "Fix your payment"}
+      title={
+        returned
+          ? t("Still showing as unpaid", "仍显示未付款")
+          : t("Fix your payment", "修复付款")
+      }
       description={
         returned
-          ? "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly."
-          : "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet."
+          ? t(
+              "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly.",
+              "订阅仍显示逾期。Stripe 可能需要几分钟重试扣款。如果已添加新卡，但发票仍显示未支付，可在账单门户直接付款。",
+            )
+          : t(
+              "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet.",
+              "上一次付款失败，通常是因为付款卡已过期，或银行拒绝交易。目前服务仍可使用。",
+            )
       }
     >
-      <Section title="Payment method">
+      <Section title={t("Payment method", "付款方式")}>
         <Row
-          label="Card on file"
-          description="Add a working card in the billing portal. It becomes your default for future renewals, and the open invoice can be paid on the same screen."
+          label={t("Card on file", "已绑定的付款卡")}
+          description={t(
+            "Add a working card in the billing portal. It becomes your default for future renewals, and the open invoice can be paid on the same screen.",
+            "请在账单门户添加有效的付款卡。该卡将用于后续续订，也可以在同一页面支付未结发票。",
+          )}
         >
           <Btn
             variant="primary"
             pending={isOpeningPortal}
             onClick={() => void openPortal()}
           >
-            {isOpeningPortal ? "Opening Stripe…" : "Open billing portal"}
+            {isOpeningPortal
+              ? t("Opening Stripe…", "正在打开 Stripe…")
+              : t("Open billing portal", "打开账单门户")}
           </Btn>
         </Row>
         {error ? (
@@ -237,11 +281,13 @@ function Page({
   description?: string;
   children?: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <WorkspacePage title={title} description={description}>
       {children}
       <p className="o-ws-page-foot">
-        Something look wrong? Email {SUPPORT_EMAIL}.
+        {t("Something look wrong? Email ", "发现异常？请发送邮件至 ")}
+        {SUPPORT_EMAIL}.
       </p>
     </WorkspacePage>
   );

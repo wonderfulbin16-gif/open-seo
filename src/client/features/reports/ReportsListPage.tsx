@@ -30,7 +30,7 @@ import { formatRelativeTime } from "@/client/lib/relative-time";
 import { listReports, type ReportListItem } from "@/serverFunctions/reports";
 import { REPORT_APP_LIST_LIMIT } from "@/types/schemas/reports";
 import { DeleteReportDialog } from "./dialogs";
-import { fullDate, reportKind } from "./format";
+import { fullDate, reportKind, reportSorters } from "./format";
 import { ReportsLoading, ReportsStart } from "./ListStates";
 import { RetryButton } from "./parts";
 import { formatCreatedBy, reportsQueryKey, useDeleteReport } from "./shared";
@@ -132,16 +132,6 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
   );
 }
 
-const sorters: Record<
-  string,
-  (a: ReportListItem, b: ReportListItem) => number
-> = {
-  title: (a, b) => a.title.localeCompare(b.title),
-  kind: (a, b) =>
-    (reportKind(a)?.label ?? "￿").localeCompare(reportKind(b)?.label ?? "￿"),
-  updated: (a, b) => a.updatedAt.localeCompare(b.updatedAt),
-};
-
 function ReportsPanel({
   projectId,
   reports,
@@ -169,16 +159,18 @@ function ReportsPanel({
     const needle = query.trim().toLowerCase();
     const matched = needle
       ? reports.filter((report) =>
-          [report.title, reportKind(report)?.label ?? ""].some((text) =>
-            text.toLowerCase().includes(needle),
-          ),
+          [
+            report.title,
+            reportKind(report)?.label ?? "",
+            reportKind(report, locale)?.label ?? "",
+          ].some((text) => text.toLowerCase().includes(needle)),
         )
       : reports;
-    const compare = sorters[sort.field];
+    const compare = reportSorters[sort.field];
     return sortRows(matched, (a, b) =>
-      sort.dir === "desc" ? compare(b, a) : compare(a, b),
+      sort.dir === "desc" ? compare(b, a, locale) : compare(a, b, locale),
     );
-  }, [reports, query, sort]);
+  }, [reports, query, sort, locale]);
 
   const filtered = query.trim() !== "";
   const open = (report: ReportListItem) =>
@@ -229,7 +221,7 @@ function ReportsPanel({
       sortable: true,
       hideBelow: 560,
       cell: (report) => {
-        const kind = reportKind(report);
+        const kind = reportKind(report, locale);
         if (!kind) return <span className="o-rp-nil">—</span>;
         return (
           <span

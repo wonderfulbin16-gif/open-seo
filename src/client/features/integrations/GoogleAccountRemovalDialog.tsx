@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
@@ -20,6 +21,7 @@ export function GoogleAccountRemovalDialog({
   onClose: () => void;
   onRemoved: () => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const impact = useQuery({
     queryKey: ["googleAccountRemovalImpact", provider, accountId],
@@ -53,7 +55,7 @@ export function GoogleAccountRemovalDialog({
       await Promise.all(
         keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
       );
-      toast.success("Google account removed");
+      toast.success(t("Google account removed", "已移除 Google 账号"));
       onRemoved();
     },
   });
@@ -61,11 +63,15 @@ export function GoogleAccountRemovalDialog({
   return (
     <GlassDialog
       size="sm"
-      title="Remove Google account?"
+      title={t("Remove Google account?", "移除 Google 账号？")}
       description={
         <>
-          This removes the account’s {name} connection from OpenSEO. You can
-          reconnect it anytime.
+          {t("This removes the account’s ", "此操作将移除此账号的 ")}
+          {name}
+          {t(
+            " connection from OpenSEO. You can reconnect it anytime.",
+            " 与 OpenSEO 的连接。你可以随时重新连接。",
+          )}
         </>
       }
       busy={removal.isPending}
@@ -73,7 +79,7 @@ export function GoogleAccountRemovalDialog({
       actions={
         <>
           <Btn variant="quiet" disabled={removal.isPending} onClick={onClose}>
-            Cancel
+            {t("Cancel", "取消")}
           </Btn>
           <Btn
             variant="destroy"
@@ -82,7 +88,9 @@ export function GoogleAccountRemovalDialog({
             }
             onClick={() => removal.mutate()}
           >
-            {removal.isPending ? "Removing…" : "Remove account"}
+            {removal.isPending
+              ? t("Removing…", "正在移除…")
+              : t("Remove account", "移除账号")}
           </Btn>
         </>
       }
@@ -91,28 +99,35 @@ export function GoogleAccountRemovalDialog({
         <p className="break-all font-medium">{label}</p>
         {impact.isPending ? (
           <p role="status" className="text-muted-foreground">
-            Checking connected projects…
+            {t("Checking connected projects…", "正在检查已连接的项目…")}
           </p>
         ) : impact.isError ? (
           <div role="alert" className="flex flex-wrap items-center gap-2">
             <p className="text-destructive">
-              Couldn't check connected projects.
+              {t(
+                "Couldn't check connected projects.",
+                "无法检查已连接的项目。",
+              )}
             </p>
             <Btn
               variant="quiet"
               size="sm"
               onClick={() => void impact.refetch()}
             >
-              Try again
+              {t("Try again", "重试")}
             </Btn>
           </div>
         ) : impact.data.projectCount > 0 ? (
           <p className="font-medium">
-            This will also disconnect {name} from {impact.data.projectCount}{" "}
-            project{impact.data.projectCount === 1 ? "" : "s"}.
+            {t(
+              `This will also disconnect ${name} from ${impact.data.projectCount} project${impact.data.projectCount === 1 ? "" : "s"}.`,
+              `此操作也会断开 ${name} 与 ${impact.data.projectCount} 个项目的连接。`,
+            )}
           </p>
         ) : (
-          <p className="text-muted-foreground">No projects will be affected.</p>
+          <p className="text-muted-foreground">
+            {t("No projects will be affected.", "不会影响任何项目。")}
+          </p>
         )}
         {removal.isError ? (
           <p role="alert" className="text-destructive">

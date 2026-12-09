@@ -126,7 +126,7 @@ export function ReportError({
   const { t } = useLocale();
   const message = getStandardErrorMessage(
     error,
-    "Search Console didn't respond.",
+    t("Search Console didn't respond.", "Search Console 未响应。"),
   );
   const retry = (
     <button

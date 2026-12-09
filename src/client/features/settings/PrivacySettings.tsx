@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { setProductUpdatesOptIn } from "@/serverFunctions/product-updates";
 import { Row, Section } from "./optic/layout";
 
 export function PrivacySettings() {
+  const { t } = useLocale();
   const analyticsId = useId();
   const updatesId = useId();
   const choices = usePrivacyChoices();
@@ -20,16 +22,22 @@ export function PrivacySettings() {
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the saved choice.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't save your email choice."),
+    onError: () =>
+      toast.error(
+        t("We couldn't save your email choice.", "无法保存邮件偏好。"),
+      ),
   });
   if (!choices || !session) return null;
 
   return (
-    <Section title="Privacy and emails">
+    <Section title={t("Privacy and emails", "隐私与邮件")}>
       <Row
-        label="Usage analytics"
+        label={t("Usage analytics", "使用分析")}
         htmlFor={analyticsId}
-        description="Share usage analytics and session replays to help improve OpenSEO."
+        description={t(
+          "Share usage analytics and session replays to help improve OpenSEO.",
+          "分享使用分析与会话回放，帮助改进 OpenSEO。",
+        )}
       >
         <Switch
           id={analyticsId}
@@ -40,9 +48,12 @@ export function PrivacySettings() {
         />
       </Row>
       <Row
-        label="Product updates"
+        label={t("Product updates", "产品动态")}
         htmlFor={updatesId}
-        description="Occasional emails about new features and tips. Unsubscribe anytime."
+        description={t(
+          "Occasional emails about new features and tips. Unsubscribe anytime.",
+          "偶尔发送新功能和使用技巧。可随时取消订阅。",
+        )}
       >
         <Switch
           id={updatesId}

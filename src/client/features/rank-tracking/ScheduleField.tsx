@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState } from "react";
 import { InfoIcon } from "@phosphor-icons/react";
 import {
@@ -16,6 +17,7 @@ import {
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 import {
   WEEKDAYS,
+  weekdayLabel,
   browserTimeZoneLabel,
   describeSchedule,
   type LocalScheduleTime,
@@ -23,17 +25,13 @@ import {
 
 type Schedule = RankTrackingConfig["scheduleInterval"];
 
-const SCHEDULE_ITEMS: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly (end of month)" },
-  { value: "manual", label: "Manual only" },
-];
-
-const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
-  value: index,
-  label: day,
-}));
+const SCHEDULE_ITEMS: { value: Schedule; label: readonly [string, string] }[] =
+  [
+    { value: "daily", label: ["Daily", "每天"] },
+    { value: "weekly", label: ["Weekly", "每周"] },
+    { value: "monthly", label: ["Monthly (end of month)", "每月（月末）"] },
+    { value: "manual", label: ["Manual only", "仅手动"] },
+  ];
 
 type Props = {
   schedule: Schedule;
@@ -51,6 +49,11 @@ export function ScheduleField({
   onScheduleTimeChange,
   allowManual = true,
 }: Props) {
+  const { locale, t } = useLocale();
+  const weekdayItems = WEEKDAYS.map((_, index) => ({
+    value: index,
+    label: weekdayLabel(index, locale),
+  }));
   const id = useId();
   const items = allowManual
     ? SCHEDULE_ITEMS
@@ -59,9 +62,9 @@ export function ScheduleField({
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Schedule</FieldLabel>
+      <FieldLabel htmlFor={id}>{t("Schedule", "检查计划")}</FieldLabel>
       <Select
-        items={items}
+        items={items.map((item) => ({ ...item, label: t(...item.label) }))}
         value={schedule}
         onValueChange={(value) => {
           if (value) onScheduleChange(value);
@@ -73,14 +76,14 @@ export function ScheduleField({
         <SelectContent>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
-              {item.label}
+              {t(...item.label)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
       {schedule !== "manual" && (
         <FieldDescription>
-          {describeSchedule(schedule, scheduleTime)}
+          {describeSchedule(schedule, scheduleTime, locale)}
           {!showScheduleTime && (
             <>
               {" "}
@@ -90,7 +93,7 @@ export function ScheduleField({
                 className="o-ws-link"
                 onClick={() => setShowScheduleTime(true)}
               >
-                change
+                {t("change", "更改")}
               </button>
             </>
           )}
@@ -101,7 +104,7 @@ export function ScheduleField({
           <div className="flex gap-2">
             {schedule === "weekly" && (
               <Select
-                items={WEEKDAY_ITEMS}
+                items={weekdayItems}
                 value={scheduleTime.weekday}
                 onValueChange={(weekday) => {
                   if (weekday !== null) {
@@ -109,11 +112,11 @@ export function ScheduleField({
                   }
                 }}
               >
-                <SelectTrigger aria-label="Day of week">
+                <SelectTrigger aria-label={t("Day of week", "星期几")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {WEEKDAY_ITEMS.map((item) => (
+                  {weekdayItems.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
                       {item.label}
                     </SelectItem>
@@ -124,7 +127,7 @@ export function ScheduleField({
             <Input
               type="time"
               className="w-auto"
-              aria-label="Time of day"
+              aria-label={t("Time of day", "检查时间")}
               value={`${String(scheduleTime.hour).padStart(2, "0")}:${String(scheduleTime.minute).padStart(2, "0")}`}
               onChange={(e) => {
                 const [hour, minute] = e.target.value.split(":").map(Number);
@@ -135,14 +138,18 @@ export function ScheduleField({
             />
           </div>
           <FieldDescription>
-            In your local timezone: {browserTimeZoneLabel()}
+            {t("In your local timezone: ", "按你的本地时区： ")}
+            {browserTimeZoneLabel()}
           </FieldDescription>
         </>
       )}
       {schedule === "daily" && (
         <p className="flex items-start gap-1.5 text-xs text-warning">
           <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
-          Daily checks use 7x more credits than weekly
+          {t(
+            "Daily checks use 7x more credits than weekly",
+            "每日检查消耗的积分是每周检查的 7 倍",
+          )}
         </p>
       )}
     </Field>

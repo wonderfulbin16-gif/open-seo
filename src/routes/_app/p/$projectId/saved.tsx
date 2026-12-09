@@ -217,7 +217,9 @@ function SavedKeywordsPage() {
       );
     },
     onError: (error) => {
-      setRemoveError(getStandardErrorMessage(error, "Delete failed."));
+      setRemoveError(
+        getStandardErrorMessage(error, t("Delete failed.", "删除失败。")),
+      );
     },
   });
 
@@ -315,7 +317,10 @@ function SavedKeywordsPage() {
               ? {
                   message: getStandardErrorMessage(
                     savedKeywordsQuery.error,
-                    "Saved keywords didn't load.",
+                    t(
+                      "Saved keywords didn't load.",
+                      "无法加载已保存的关键词。",
+                    ),
                   ),
                   retry: () => void savedKeywordsQuery.refetch(),
                   retrying: savedKeywordsQuery.isFetching,

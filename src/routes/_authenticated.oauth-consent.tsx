@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckIcon, UserIcon } from "@phosphor-icons/react";
@@ -32,9 +33,12 @@ export const Route = createFileRoute("/_authenticated/oauth-consent")({
 });
 
 const PERMISSIONS = [
-  "Read your projects, keywords, and audits",
-  "Run tools and save results",
-];
+  [
+    "Read your projects, keywords, and audits",
+    "读取你的项目、关键词和审计结果",
+  ],
+  ["Run tools and save results", "运行工具并保存结果"],
+] as const;
 
 // Where the approval is sent. Only https is left out, so an app link or a
 // plain http address never reads as a website.
@@ -44,6 +48,7 @@ function redirectTarget(redirectUri: string) {
 }
 
 function OAuthConsentPage() {
+  const { t } = useLocale();
   const query = window.location.search;
   const requestQuery = useQuery({
     queryKey: ["mcpConsentRequest", query],
@@ -59,8 +64,8 @@ function OAuthConsentPage() {
     <div className="flex w-full max-w-md flex-col items-center">
       <QueryState
         query={requestQuery}
-        errorFallback="We couldn't load this request."
-        loading={<Spinner label="Loading" />}
+        errorFallback={t("We couldn't load this request.", "无法加载此请求。")}
+        loading={<Spinner label={t("Loading", "正在加载")} />}
       >
         {(request) => <ConsentRequest query={query} request={request} />}
       </QueryState>
@@ -75,6 +80,7 @@ function ConsentRequest({
   query: string;
   request: { clientName?: string; redirectUri: string };
 }) {
+  const { t } = useLocale();
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const { data: organizationContext } = useQuery(
@@ -123,7 +129,10 @@ function ConsentRequest({
       } = await response.json();
 
       if (!response.ok) {
-        setError(data.error ?? "Unable to complete authorization.");
+        setError(
+          data.error ??
+            t("Unable to complete authorization.", "无法完成授权。"),
+        );
       } else if (data.redirectTo) {
         window.location.assign(data.redirectTo);
         // An app link like claude:// hands off to the desktop app and leaves
@@ -131,10 +140,20 @@ function ConsentRequest({
         if (/^https?:/i.test(data.redirectTo)) return;
         setAppRedirectUrl(data.redirectTo);
       } else {
-        setError("Authorization response did not include a redirect URL.");
+        setError(
+          t(
+            "Authorization response did not include a redirect URL.",
+            "授权响应未包含跳转网址。",
+          ),
+        );
       }
     } catch {
-      setError("We couldn't reach OpenSEO. Please try again.");
+      setError(
+        t(
+          "We couldn't reach OpenSEO. Please try again.",
+          "无法连接 OpenSEO，请重试。",
+        ),
+      );
     }
     setPendingAction(null);
   }
@@ -142,7 +161,10 @@ function ConsentRequest({
   return (
     <Panel as="div" className="o-auth-consent">
       <AuthPageCard
-        title={`Allow ${request.clientName ?? "this app"} to access your OpenSEO account?`}
+        title={t(
+          `Allow ${request.clientName ?? "this app"} to access your OpenSEO account?`,
+          `是否允许${request.clientName ?? "此应用"}访问你的 OpenSEO 账号？`,
+        )}
       >
         <div className="flex items-center gap-3">
           <div className="o-auth-avatar">
@@ -159,13 +181,15 @@ function ConsentRequest({
             disabled={pendingAction !== null}
             onClick={() => signOutAndRedirect()}
           >
-            Switch account
+            {t("Switch account", "切换账号")}
           </button>
         </div>
 
         <dl className="o-auth-box space-y-3">
           <div className="flex items-center justify-between gap-4">
-            <dt className="o-auth-text shrink-0">Redirects to</dt>
+            <dt className="o-auth-text shrink-0">
+              {t("Redirects to", "跳转到")}
+            </dt>
             <dd className="truncate font-medium" title={request.redirectUri}>
               {redirectTarget(request.redirectUri)}
             </dd>
@@ -175,7 +199,9 @@ function ConsentRequest({
             menu switcher and the Settings organization columns. */}
           {organizations.length > 1 ? (
             <div className="flex items-center justify-between gap-4">
-              <dt className="o-auth-text shrink-0">Workspace</dt>
+              <dt className="o-auth-text shrink-0">
+                {t("Workspace", "工作区")}
+              </dt>
               <dd className="min-w-0">
                 <Select
                   items={organizations.map((organization) => ({
@@ -195,7 +221,7 @@ function ConsentRequest({
                 >
                   <SelectTrigger
                     size="sm"
-                    aria-label="Workspace"
+                    aria-label={t("Workspace", "工作区")}
                     className="max-w-full font-medium"
                   >
                     <SelectValue />
@@ -217,10 +243,10 @@ function ConsentRequest({
         </dl>
 
         <ul className="o-auth-box space-y-2 text-pretty">
-          {PERMISSIONS.map((permission) => (
-            <li key={permission} className="flex gap-2.5">
+          {PERMISSIONS.map(([english, chinese]) => (
+            <li key={english} className="flex gap-2.5">
               <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-              {permission}
+              {t(english, chinese)}
             </li>
           ))}
         </ul>
@@ -229,12 +255,17 @@ function ConsentRequest({
 
         {appRedirectUrl ? (
           <div className="space-y-3 text-center">
-            <p className="o-auth-text">Opening your app... Didn't open?</p>
+            <p className="o-auth-text">
+              {t(
+                "Opening your app... Didn't open?",
+                "正在打开你的应用… 如果没有打开：",
+              )}
+            </p>
             <a
               href={appRedirectUrl}
               className={cn(btnClass("primary", "lg"), "w-full")}
             >
-              Open app
+              {t("Open app", "打开应用")}
             </a>
           </div>
         ) : (
@@ -247,7 +278,7 @@ function ConsentRequest({
               disabled={pendingAction !== null || switchWorkspace.isPending}
               onClick={() => void respond(true)}
             >
-              Allow
+              {t("Allow", "允许")}
             </Btn>
             <Btn
               size="lg"
@@ -256,7 +287,7 @@ function ConsentRequest({
               disabled={pendingAction !== null}
               onClick={() => void respond(false)}
             >
-              Deny
+              {t("Deny", "拒绝")}
             </Btn>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import {
   FileCodeIcon,
@@ -24,6 +25,7 @@ export function Notices({
   data: AuditResultsData;
   stoppedEarly: boolean;
 }) {
+  const { t } = useLocale();
   const { audit, issueGroups } = data;
   const blockedCount = data.fetchClassCounts.blocked;
   const rateLimitedCount = data.fetchClassCounts.rate_limited;
@@ -81,7 +83,10 @@ export function Notices({
         icon={<ShieldWarningIcon />}
         title={
           audit.status === AuditStatus.Refused && rateLimitedCount === 0
-            ? "This site's bot protection blocked our crawler"
+            ? t(
+                "This site's bot protection blocked our crawler",
+                "此网站的自动访问防护拦截了抓取程序",
+              )
             : `Bot protection blocked our crawler on ${fmtInt(blockedCount)} ${blockedCount === 1 ? "page" : "pages"}`
         }
       >
@@ -96,7 +101,10 @@ export function Notices({
         icon={<ShieldWarningIcon />}
         title={
           crawlStopped
-            ? "The crawl stopped early because of the site's rate limit"
+            ? t(
+                "The crawl stopped early because of the site's rate limit",
+                "因网站限制请求速率，抓取提前停止",
+              )
             : `The site rate limited us on ${fmtInt(rateLimitedCount)} ${rateLimitedCount === 1 ? "page" : "pages"}`
         }
       >
@@ -121,11 +129,20 @@ export function Notices({
       <Notice
         key="shells"
         icon={<FileCodeIcon />}
-        title="Some pages may need JavaScript to show their content"
+        title={t(
+          "Some pages may need JavaScript to show their content",
+          "部分页面可能需要 JavaScript 才能显示内容",
+        )}
       >
         {rendered
-          ? "They were still loading after rendering, so we couldn't check them."
-          : "Turn on Render JavaScript and run the audit again to check them."}
+          ? t(
+              "They were still loading after rendering, so we couldn't check them.",
+              "渲染后这些页面仍在加载，因此未能检查。",
+            )
+          : t(
+              "Turn on Render JavaScript and run the audit again to check them.",
+              "启用 JavaScript 渲染并重新运行审计来检查这些页面。",
+            )}
       </Notice>,
     );
   }
@@ -136,7 +153,10 @@ export function Notices({
         icon={<FileCodeIcon />}
         title={`We couldn't read ${fmtInt(unreadCount)} ${unreadCount === 1 ? "page" : "pages"}`}
       >
-        To see them, open Pages and filter Crawl result by Failed.
+        {t(
+          "To see them, open Pages and filter Crawl result by Failed.",
+          "打开「页面」，再将「抓取结果」筛选为「失败」即可查看。",
+        )}
       </Notice>,
     );
   }
@@ -144,7 +164,7 @@ export function Notices({
   return (
     <section
       className="o-panel o-thick o-cast o-notices"
-      aria-label="Notes on this report"
+      aria-label={t("Notes on this report", "报告说明")}
     >
       {rows}
     </section>

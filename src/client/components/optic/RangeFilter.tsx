@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { Slider } from "@base-ui/react/slider";
 
@@ -52,6 +53,9 @@ export function RangeFilter({
   unit?: string;
   step?: string;
 }) {
+  const { t } = useLocale();
+  const minimum = t(`Minimum ${title.toLowerCase()}`, `${title}下限`);
+  const maximum = t(`Maximum ${title.toLowerCase()}`, `${title}上限`);
   const last = stops.length - 1;
   const lo = min.trim() === "" ? 0 : nearestStop(stops, Number(min));
   const hi = max.trim() === "" ? last : nearestStop(stops, Number(max));
@@ -81,11 +85,11 @@ export function RangeFilter({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, format) : "Any"}
+          {active ? rangeText(min, max, format) : t("Any", "不限")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear", "清除")}
           </button>
         ) : null}
       </div>
@@ -117,18 +121,18 @@ export function RangeFilter({
             <Slider.Thumb
               index={0}
               className="o-range-thumb"
-              getAriaLabel={() => `Minimum ${title.toLowerCase()}`}
+              getAriaLabel={() => minimum}
               getAriaValueText={(_, value) =>
-                value === 0 ? "No minimum" : format(stops[value])
+                value === 0 ? t("No minimum", "无下限") : format(stops[value])
               }
             />
             <Slider.Thumb
               index={1}
               className="o-range-thumb"
-              getAriaLabel={() => `Maximum ${title.toLowerCase()}`}
+              getAriaLabel={() => maximum}
               getAriaValueText={(_, value) =>
                 value === last && openEnded
-                  ? "No maximum"
+                  ? t("No maximum", "无上限")
                   : format(stops[value])
               }
             />
@@ -142,8 +146,8 @@ export function RangeFilter({
             inputMode="decimal"
             value={min}
             step={step}
-            placeholder="Min"
-            aria-label={`Minimum ${title.toLowerCase()}`}
+            placeholder={t("Min", "最小值")}
+            aria-label={minimum}
             onChange={(event) =>
               onChange(event.target.value.replace(/[^\d.]/g, ""), max)
             }
@@ -156,8 +160,8 @@ export function RangeFilter({
             inputMode="decimal"
             value={max}
             step={step}
-            placeholder="Max"
-            aria-label={`Maximum ${title.toLowerCase()}`}
+            placeholder={t("Max", "最大值")}
+            aria-label={maximum}
             onChange={(event) =>
               onChange(min, event.target.value.replace(/[^\d.]/g, ""))
             }

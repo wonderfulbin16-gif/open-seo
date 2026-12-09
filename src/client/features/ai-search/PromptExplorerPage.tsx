@@ -58,17 +58,24 @@ const GATE_FEATURES = [
   {
     icon: ColumnsIcon,
     title: "Four models side by side",
+    zhTitle: "并排比较四个模型",
     body: "Run one prompt across ChatGPT, Claude, Gemini, and Perplexity and compare answers in a single view.",
+    zhBody:
+      "同时用 ChatGPT、Claude、Gemini 和 Perplexity 回答同一条提示词，并在同一页面比较结果。",
   },
   {
     icon: SealCheckIcon,
     title: "See what the models cite",
+    zhTitle: "查看模型引用的来源",
     body: "Every answer lists the sources it drew from, so you can audit where each model gets its information.",
+    zhBody: "每条回答会列出参考来源，方便你了解各模型从哪里获取信息。",
   },
   {
     icon: SparkleIcon,
     title: "Check brand mentions",
+    zhTitle: "查看品牌提及",
     body: "Highlight a brand to see whether it shows up in the answer text or the cited sources.",
+    zhBody: "高亮一个品牌，查看它是否出现在回答正文或引用来源里。",
   },
 ];
 
@@ -90,12 +97,16 @@ export function PromptExplorerPage(props: Props) {
   return (
     <PlanGate
       projectId={props.projectId}
-      feature="Prompt Explorer"
+      feature={t("Prompt Explorer", "提示词探索")}
       description={t(
         "Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites.",
         "同时向 ChatGPT、Claude、Gemini 和 Perplexity 提出同一个问题，比较它们的回答和引用来源。",
       )}
-      features={GATE_FEATURES}
+      features={GATE_FEATURES.map(({ icon, title, body, zhTitle, zhBody }) => ({
+        icon,
+        title: t(title, zhTitle),
+        body: t(body, zhBody),
+      }))}
     >
       <PromptExplorer {...props} />
     </PlanGate>
@@ -237,19 +248,24 @@ function PromptExplorer({
     event.preventDefault();
     const trimmed = form.prompt.trim();
     if (trimmed.length === 0) {
-      setValidationError("Enter a prompt to ask.");
+      setValidationError(t("Enter a prompt to ask.", "请输入提示词。"));
       inputRef.current?.focus();
       return;
     }
     if (trimmed.length > PROMPT_EXPLORER_MAX_PROMPT_LENGTH) return;
     if (form.highlightBrand.trim().length > BRAND_LOOKUP_MAX_INPUT_LENGTH) {
       setValidationError(
-        `Keep the brand under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+        t(
+          `Keep the brand under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+          `品牌名称请控制在 ${BRAND_LOOKUP_MAX_INPUT_LENGTH} 个字符以内。`,
+        ),
       );
       return;
     }
     if (form.models.length === 0) {
-      setValidationError("Choose at least one model.");
+      setValidationError(
+        t("Choose at least one model.", "请至少选择一个模型。"),
+      );
       return;
     }
     setValidationError(null);
@@ -264,7 +280,10 @@ function PromptExplorer({
     hasActivePrompt && exploreQuery.isError
       ? getStandardErrorMessage(
           exploreQuery.error,
-          "We couldn't get answers for this prompt.",
+          t(
+            "We couldn't get answers for this prompt.",
+            "无法取得这条提示词的回答。",
+          ),
         )
       : null;
   const result = hasActivePrompt ? exploreQuery.data : undefined;
@@ -343,7 +362,10 @@ function PromptExplorer({
             <SearchError
               title={t("The models couldn't be asked", "无法向模型发送请求")}
               error={exploreQuery.error}
-              message={`${errorMessage} Showing the earlier answers.`}
+              message={t(
+                `${errorMessage} Showing the earlier answers.`,
+                `${errorMessage} 下方显示之前取得的回答。`,
+              )}
               onRetry={retry}
               retrying={exploreQuery.isFetching}
               inline

@@ -23,7 +23,7 @@ import { TrendLines } from "./TrendLines";
 const SERIES = [
   {
     key: "sessions",
-    label: "Sessions",
+    label: ["Sessions", "会话"] as const,
     color: "var(--o-dash-c1)",
     format: formatCount,
   },
@@ -55,13 +55,17 @@ export function Ga4Card({
     return <Ga4ConnectCard projectId={projectId} connected={connected} />;
   }
 
-  const vs = "vs the previous 28 days";
+  const vs = t("vs the previous 28 days", "与之前 28 天相比");
   return (
     <DashPanel
       id="traffic"
       title={t("Organic traffic", "自然搜索流量")}
       icon={<GoogleAnalyticsLogo className="size-4" />}
-      meta={<MetaParts parts={["Google Analytics", "last 28 days"]} />}
+      meta={
+        <MetaParts
+          parts={["Google Analytics", t("last 28 days", "过去 28 天")]}
+        />
+      }
       action={
         <PanelLink
           to="/p/$projectId/settings"
@@ -167,7 +171,10 @@ export function Ga4Card({
             </Stat>
           </dl>
           <TrendLines
-            series={SERIES}
+            series={SERIES.map((series) => ({
+              ...series,
+              label: t(...series.label),
+            }))}
             data={report.trend}
             label={t("Daily organic sessions", "每日自然搜索会话")}
           />

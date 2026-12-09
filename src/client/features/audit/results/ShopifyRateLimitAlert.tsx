@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { ArrowClockwiseIcon, ShieldWarningIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
 import type { AuditResultsData } from "@/client/features/audit/results/types";
@@ -23,6 +24,7 @@ export function ShopifyRateLimitAlert({
   audit: AuditResultsData["audit"];
   rateLimitedCount: number;
 }) {
+  const { t } = useLocale();
   const capabilitiesQuery = useAuditCapabilities(projectId);
   const rendered = audit.config.renderJavaScript === true;
   const renderOnRerun =
@@ -41,7 +43,10 @@ export function ShopifyRateLimitAlert({
       icon={<ShieldWarningIcon />}
       title={
         audit.status === AuditStatus.Refused
-          ? "Shopify refused our crawler, so this audit couldn't reach any pages"
+          ? t(
+              "Shopify refused our crawler, so this audit couldn't reach any pages",
+              "Shopify 拒绝了抓取请求，因此本次审计未能访问任何页面",
+            )
           : `Shopify refused our crawler on ${rateLimitedCount} ${rateLimitedCount === 1 ? "page" : "pages"}`
       }
       actions={
@@ -58,8 +63,11 @@ export function ShopifyRateLimitAlert({
               <ArrowClockwiseIcon aria-hidden />
             )}
             {renderOnRerun && !rendered
-              ? "Run again with Render JavaScript"
-              : "Run again"}
+              ? t(
+                  "Run again with Render JavaScript",
+                  "启用 JavaScript 渲染后重新运行",
+                )
+              : t("Run again", "重新运行")}
           </button>
           {/* Only hosted plans pay for rendering, so only they see a price. */}
           {renderOnRerun && isHostedClientAuthMode() ? (
@@ -71,7 +79,10 @@ export function ShopifyRateLimitAlert({
       }
     >
       {renderOnRerun && !rendered
-        ? "Shopify lets a browser through where it limits a crawler, so rendering the pages usually gets them."
+        ? t(
+            "Shopify lets a browser through where it limits a crawler, so rendering the pages usually gets them.",
+            "Shopify 限制抓取程序时通常仍允许浏览器访问，因此渲染页面通常可以取得内容。",
+          )
         : null}
     </Notice>
   );

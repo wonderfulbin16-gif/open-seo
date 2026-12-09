@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { rangeText } from "@/client/components/optic";
 
 export function positionText(min: string, max: string) {
@@ -28,19 +29,27 @@ export function PositionFilter({
   max: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const { t } = useLocale();
   const ranked = positions.filter((p): p is number => p !== null);
   const count = (lo: number, hi: number) =>
     ranked.filter((p) => p >= lo && p <= hi).length;
   const bands = [
-    { label: "Top 3", min: "", max: "3", n: count(1, 3) },
-    { label: "Top 10", min: "", max: "10", n: count(1, 10) },
+    { label: t("Top 3", "前 3 名"), min: "", max: "3", n: count(1, 3) },
+    { label: t("Top 10", "前 10 名"), min: "", max: "10", n: count(1, 10) },
     { label: "11–20", min: "11", max: "20", n: count(11, 20) },
     // A tracker that looks at the top 20 can't see below it.
     ...(depth > 20
-      ? [{ label: "Below 20", min: "21", max: "", n: count(21, Infinity) }]
+      ? [
+          {
+            label: t("Below 20", "20 名以后"),
+            min: "21",
+            max: "",
+            n: count(21, Infinity),
+          },
+        ]
       : []),
     {
-      label: "Not ranking",
+      label: t("Not ranking", "暂无排名"),
       min: "",
       max: "0",
       n: Math.max(0, checked - ranked.length),
@@ -54,11 +63,11 @@ export function PositionFilter({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? positionText(min, max) : "Any"}
+          {active ? positionText(min, max) : t("Any", "不限")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear", "清除")}
           </button>
         ) : null}
       </div>

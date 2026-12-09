@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId } from "react";
 import { XIcon } from "@phosphor-icons/react";
 
@@ -11,10 +12,11 @@ export function ChoiceGroup<T extends string>({
   onChange,
 }: {
   title: string;
-  choices: readonly { value: T; label: string }[];
+  choices: readonly { value: T; label: readonly [string, string] }[];
   value: T;
   onChange: (value: T) => void;
 }) {
+  const { t } = useLocale();
   const id = useId();
   return (
     <div className="o-fgroup">
@@ -31,7 +33,7 @@ export function ChoiceGroup<T extends string>({
             aria-checked={value === choice.value}
             onClick={() => onChange(choice.value)}
           >
-            {choice.label}
+            {t(...choice.label)}
           </button>
         ))}
       </div>
@@ -56,6 +58,7 @@ export function NumberRange({
   step?: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const { t } = useLocale();
   const id = useId();
   return (
     <div className="o-fgroup">
@@ -63,7 +66,7 @@ export function NumberRange({
         <b id={id}>{title}</b>
         {min || max ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear", "清除")}
           </button>
         ) : null}
       </div>
@@ -73,8 +76,8 @@ export function NumberRange({
             inputMode="decimal"
             step={step}
             value={min}
-            placeholder="Min"
-            aria-label={`${title}, at least`}
+            placeholder={t("Min", "最小值")}
+            aria-label={t(`${title}, at least`, `${title}，最小值`)}
             onChange={(event) => onChange(clean(event.target.value), max)}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
@@ -87,8 +90,8 @@ export function NumberRange({
             inputMode="decimal"
             step={step}
             value={max}
-            placeholder="Max"
-            aria-label={`${title}, at most`}
+            placeholder={t("Max", "最大值")}
+            aria-label={t(`${title}, at most`, `${title}，最大值`)}
             onChange={(event) => onChange(min, clean(event.target.value))}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
@@ -106,6 +109,7 @@ export type FilterChip = {
 };
 
 export function FilterChips({ chips }: { chips: FilterChip[] }) {
+  const { t } = useLocale();
   if (chips.length === 0) return null;
   return (
     <div className="o-filters">
@@ -113,7 +117,7 @@ export function FilterChips({ chips }: { chips: FilterChip[] }) {
         <span key={chip.id} className="o-chip">
           <button
             type="button"
-            title="Edit filters"
+            title={t("Edit filters", "编辑筛选")}
             onClick={() =>
               document
                 .querySelector<HTMLButtonElement>(

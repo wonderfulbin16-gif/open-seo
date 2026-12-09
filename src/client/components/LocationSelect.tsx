@@ -1,3 +1,5 @@
+import { useLocale } from "@/client/lib/locale";
+import { countryOptionLabel } from "@/client/components/CountryCombobox";
 import { useMemo, type ReactElement } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -64,48 +66,65 @@ export function LocationChipSelect({
   /** The trigger element. */
   trigger: ReactElement;
 }) {
+  const { locale, t } = useLocale();
   const selected =
     LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo(() => groupLocationOptions(selected), [selected]);
-  const label = selected?.label ?? "Select country";
+  const labelFor = (option: LocationOption) =>
+    countryOptionLabel(option, locale);
+  const label = selected
+    ? labelFor(selected)
+    : t("Select country", "选择国家或地区");
 
   return (
     <Combobox
       items={groups}
       value={selected}
-      itemToStringLabel={(option: LocationOption) => option.label}
+      itemToStringLabel={labelFor}
       autoHighlight
-      filter={matches}
+      filter={(option, query) =>
+        matches(option, query) ||
+        (locale === "zh-CN" && labelFor(option).includes(query.trim()))
+      }
       onValueChange={(option: LocationOption | null) => {
         if (option) onChange(option.code);
       }}
     >
-      <ComboboxTrigger aria-label={`Country: ${label}`} render={trigger}>
+      <ComboboxTrigger
+        aria-label={t(`Country: ${label}`, `国家或地区：${label}`)}
+        render={trigger}
+      >
         <CountryFlag locationCode={value} />
         {label}
       </ComboboxTrigger>
       <ComboboxContent className="w-64">
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("Search", "搜索")}
+          aria-label={t("Search countries", "搜索国家或地区")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>
+          {t("No countries match.", "没有匹配的国家或地区。")}
+        </ComboboxEmpty>
         <ComboboxList>
           {(group: LocationGroup) => (
             <ComboboxGroup key={group.value} items={group.items}>
               {group.value ? (
-                <ComboboxLabel>{group.value}</ComboboxLabel>
+                <ComboboxLabel>
+                  {group.value === "Popular"
+                    ? t("Popular", "常用国家或地区")
+                    : t("All countries", "所有国家或地区")}
+                </ComboboxLabel>
               ) : null}
               <ComboboxCollection>
                 {(option: LocationOption) => (
                   <ComboboxItem key={option.code} value={option}>
                     <CountryFlag locationCode={option.code} />
-                    {option.label}
+                    {labelFor(option)}
                   </ComboboxItem>
                 )}
               </ComboboxCollection>

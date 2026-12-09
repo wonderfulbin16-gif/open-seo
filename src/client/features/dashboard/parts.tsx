@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Fragment, type ComponentType, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover } from "@base-ui/react/popover";
@@ -116,12 +117,17 @@ export function Delta({
   /** What the change is measured against, for screen readers and the tooltip. */
   label?: string;
 }) {
+  const { t } = useLocale();
   if (change == null)
-    return <span className="o-delta o-flat">No earlier data</span>;
+    return (
+      <span className="o-delta o-flat">
+        {t("No earlier data", "暂无历史数据")}
+      </span>
+    );
   if (change === 0)
     return (
       <span className="o-delta o-flat" title={label}>
-        No change
+        {t("No change", "无变化")}
       </span>
     );
   const better = lowerIsBetter ? change < 0 : change > 0;
@@ -130,7 +136,9 @@ export function Delta({
   return (
     <span className={cn("o-delta", better ? "o-up" : "o-down")} title={label}>
       <Icon aria-hidden />
-      <span className="o-sr">{better ? "Improved" : "Worse"} by </span>
+      <span className="o-sr">
+        {better ? t("Improved by ", "改善 ") : t("Worse by ", "下降 ")}
+      </span>
       {fmtDelta(Math.abs(change))}
       {unit}
     </span>
@@ -195,16 +203,17 @@ export function Freshness({
   stale: boolean;
   refreshError: string | null;
 }) {
+  const { t } = useLocale();
   if (!stale && !refreshError) return null;
   return (
     <p role="status" className="o-dash-fresh">
-      Showing saved results
+      {t("Showing saved results", "正在显示已保存的结果")}
       {refreshError
-        ? `. ${getStandardErrorMessage(new Error(refreshError), "Could not update.")}`
+        ? `${t(". ", "。")}${getStandardErrorMessage(new Error(refreshError), t("Could not update.", "无法更新。"))}`
         : ""}
       {refreshError === "INSUFFICIENT_CREDITS" ? (
         <Link to="/billing" className="o-dash-inline-link">
-          Add credits
+          {t("Add credits", "充值积分")}
         </Link>
       ) : null}
     </p>
@@ -302,6 +311,7 @@ export function PanelError({
   retrying?: boolean;
   icon?: ComponentType<{ "aria-hidden"?: boolean }>;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-msg o-compact o-dash-fill" role="alert">
       {Icon ? (
@@ -311,7 +321,12 @@ export function PanelError({
       ) : null}
       <h3>{title}</h3>
       {error ? (
-        <p>{getStandardErrorMessage(error, "Something went wrong.")}</p>
+        <p>
+          {getStandardErrorMessage(
+            error,
+            t("Something went wrong.", "发生错误。"),
+          )}
+        </p>
       ) : null}
       {onRetry ? (
         <div className="o-actions">
@@ -321,7 +336,7 @@ export function PanelError({
             disabled={retrying}
             onClick={onRetry}
           >
-            Try again
+            {t("Try again", "重试")}
           </button>
         </div>
       ) : null}

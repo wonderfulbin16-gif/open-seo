@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 const ROW_WIDTHS = [64, 48, 72, 40, 58, 66, 44, 52];
 const BAR_HEIGHTS = [34, 40, 30, 34, 36, 40, 70, 46, 38, 36, 52, 32];
 
@@ -6,12 +7,13 @@ const BAR_HEIGHTS = [34, 40, 30, 34, 36, 40, 70, 46, 38, 36, 52, 32];
  * line says what is being fetched and roughly how long it takes.
  */
 export function BrandLookupLoadingState({ query }: { query: string }) {
+  const { t } = useLocale();
   return (
     <>
       <section
         className="o-panel bl-overview o-thick o-cast"
         aria-busy
-        aria-label="Overview"
+        aria-label={t("Overview", "概览")}
       >
         <div className="bl-ov-main">
           <div className="o-ov-top">
@@ -64,13 +66,16 @@ export function BrandLookupLoadingState({ query }: { query: string }) {
       <section
         className="o-panel o-results o-thick o-cast"
         aria-busy
-        aria-label="Citations"
+        aria-label={t("Citations", "引用")}
       >
         <header className="o-res-head">
-          <h2 className="o-panel-title">Prompts</h2>
+          <h2 className="o-panel-title">{t("Prompts", "提示词")}</h2>
         </header>
         <p className="o-sr o-load-sr" role="status">
-          Looking up “{query}” in ChatGPT and Google AI Overview
+          {t(
+            `Looking up “${query}” in ChatGPT and Google AI Overview`,
+            `正在查询 ChatGPT 和 Google AI 概览中的「${query}」`,
+          )}
         </p>
         <div className="o-tbl o-skeleton bl-ghost-grid" aria-hidden>
           {ROW_WIDTHS.map((width, index) => (

@@ -195,7 +195,7 @@ function ListingLookup({
             <b>{t("Couldn't look up this business.", "无法查询此商家。")}</b>{" "}
             {getStandardErrorMessage(
               lookup.error,
-              "Please try again in a moment.",
+              t("Please try again in a moment.", "请稍后重试。"),
             )}
           </span>
         </p>
@@ -368,7 +368,7 @@ function TrackerSettings({
           <span>
             {getStandardErrorMessage(
               create.error,
-              "Could not save this business.",
+              t("Could not save this business.", "无法保存此商家。"),
             )}
           </span>
         </p>

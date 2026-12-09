@@ -126,7 +126,13 @@ export function TrackingCostReview({
     (mode === "check" ? cost?.runNowCostUsd : cost?.costUsd) ?? 0;
   const start = useMutation({
     mutationFn: async () => {
-      if (!cost) throw new Error("Review the estimate before starting.");
+      if (!cost)
+        throw new Error(
+          t(
+            "Review the estimate before starting.",
+            "请先确认费用估算，再开始运行。",
+          ),
+        );
       if (mode === "schedule") {
         const result = await setAiVisibilitySchedule({
           data: {

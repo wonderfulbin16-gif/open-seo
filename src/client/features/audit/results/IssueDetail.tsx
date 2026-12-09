@@ -1,3 +1,5 @@
+import { auditIssueCopy } from "./issueCopy";
+import { useLocale } from "@/client/lib/locale";
 import { Fragment } from "react";
 import {
   WarningIcon,
@@ -65,6 +67,8 @@ export function IssueDetail({
   canonicalHost: string;
   onShowPage: (url: string) => void;
 }) {
+  const { locale, t } = useLocale();
+  const copy = auditIssueCopy(group.issueType, locale) ?? group;
   const query = useIssuePages(auditRef, group.issueType);
   const rows = query.data?.pages.flat() ?? [];
   const share = pageCount > 0 ? Math.min(1, group.count / pageCount) : 0;
@@ -93,14 +97,17 @@ export function IssueDetail({
             {pageCount === 1 ? "page" : "pages"}
           </span>
         </div>
-        <h3 id="issue-title">{group.title}</h3>
+        <h3 id="issue-title">{copy.title}</h3>
         {/* A stopped crawl is about the audit, not the site: nothing to hand
             to a coding agent. */}
         {isCrawlStop(group.issueType) ? null : (
           <CopyPromptButton
             className="o-open"
             build={buildPrompt}
-            title="Copy a prompt for your AI coding agent to fix this issue on every affected page"
+            title={t(
+              "Copy a prompt for your AI coding agent to fix this issue on every affected page",
+              "复制提示词，让 AI 编程助手修复所有受影响页面上的此问题",
+            )}
           />
         )}
         <span
@@ -112,14 +119,14 @@ export function IssueDetail({
           })}
         />
       </header>
-      {group.explanation ? (
-        <p className="o-explain">{group.explanation}</p>
+      {copy.explanation ? (
+        <p className="o-explain">{copy.explanation}</p>
       ) : null}
-      {group.howToFix ? (
+      {copy.howToFix ? (
         <div className="o-fix">
-          <b>How to fix</b>
+          <b>{t("How to fix", "修复方法")}</b>
           <p>
-            <Linked text={group.howToFix} />
+            <Linked text={copy.howToFix} />
           </p>
         </div>
       ) : null}
@@ -127,12 +134,12 @@ export function IssueDetail({
       <section className="o-affected" aria-labelledby="affected-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="affected-title">
-            Affected pages
+            {t("Affected pages", "受影响的页面")}
             <span className="o-count o-tnum">{fmtInt(group.count)}</span>
           </h4>
           <CopyButton
             variant="quiet"
-            label="Copy URLs"
+            label={t("Copy URLs", "复制网址")}
             successMessage={`Copied ${fmtInt(group.count)} ${group.count === 1 ? "URL" : "URLs"}`}
             loadFailed="Couldn't load the URLs. Try again."
             value={async () =>
@@ -145,13 +152,15 @@ export function IssueDetail({
         ) : query.isError && rows.length === 0 ? (
           <div className="o-error-strip o-inline-error" role="alert">
             <WarningIcon aria-hidden />
-            <span>Couldn't load the affected pages.</span>
+            <span>
+              {t("Couldn't load the affected pages.", "无法加载受影响的页面。")}
+            </span>
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => void query.refetch()}
             >
-              Try again
+              {t("Try again", "重试")}
             </button>
           </div>
         ) : (
@@ -184,7 +193,7 @@ export function IssueDetail({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn o-url-act"
                     aria-label={`Every issue on ${displayPath(row.pageUrl, canonicalHost)}`}
-                    title="Every issue on this page"
+                    title={t("Every issue on this page", "此页面的全部问题")}
                     onClick={() => onShowPage(row.pageUrl)}
                   >
                     <TreeStructureIcon aria-hidden />
@@ -213,8 +222,13 @@ export function IssueDetail({
 }
 
 function AffectedGhost({ rows }: { rows: number }) {
+  const { t } = useLocale();
   return (
-    <ul className="o-urls" aria-busy aria-label="Loading affected pages">
+    <ul
+      className="o-urls"
+      aria-busy
+      aria-label={t("Loading affected pages", "正在加载受影响的页面")}
+    >
       {Array.from({ length: Math.max(rows, 1) }, (_, index) => (
         <li key={index} aria-hidden>
           <div className="o-url-main">

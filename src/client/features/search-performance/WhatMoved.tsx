@@ -190,7 +190,10 @@ export function WhatMoved({
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(query.error, "Couldn't load what moved.")}
+            {getStandardErrorMessage(
+              query.error,
+              t("Couldn't load what moved.", "无法加载变化情况。"),
+            )}
           </span>
           <button
             type="button"

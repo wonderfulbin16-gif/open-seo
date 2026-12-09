@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   GscPropertySetupHelp,
   GscSetupActions,
@@ -94,6 +95,7 @@ export function GooglePropertyPicker({
    */
   renderActions?: (save: { disabled: boolean } | null) => ReactNode;
 }) {
+  const { t } = useLocale();
   const [removing, setRemoving] = useState<GooglePickerAccount | null>(null);
   // Behind Every App the gateway holds the member's one Google connection,
   // and its connect page sends a member who has one straight back. Switching
@@ -157,18 +159,24 @@ export function GooglePropertyPicker({
       {!emptyGsc || readOnly ? (
         <div className="space-y-4">
           {readOnly ? (
-            <p className="text-sm font-medium">Manage Google accounts</p>
+            <p className="text-sm font-medium">
+              {t("Manage Google accounts", "管理 Google 账号")}
+            </p>
           ) : (
             <div>
-              <p className="mb-2 text-sm font-medium">Choose property</p>
+              <p className="mb-2 text-sm font-medium">
+                {t("Choose property", "选择属性")}
+              </p>
               {loading ? (
                 <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                  <Spinner label="Loading properties…" />
-                  <span aria-hidden>Loading properties…</span>
+                  <Spinner label={t("Loading properties…", "正在加载属性…")} />
+                  <span aria-hidden>
+                    {t("Loading properties…", "正在加载属性…")}
+                  </span>
                 </span>
               ) : error ? (
                 <QueryError
-                  fallback="Couldn't load properties."
+                  fallback={t("Couldn't load properties.", "无法加载属性。")}
                   onRetry={onRetry}
                 />
               ) : (
@@ -193,15 +201,18 @@ export function GooglePropertyPicker({
                 >
                   <ComboboxInput
                     className="w-full"
-                    placeholder="Select a property…"
-                    aria-label="Search properties"
+                    placeholder={t("Select a property…", "选择属性…")}
+                    aria-label={t("Search properties", "搜索属性")}
                     disabled={saving}
                   />
                   <ComboboxContent>
                     <ComboboxEmpty>
                       {options.length > 0
-                        ? "No matching properties."
-                        : "No properties available. Check the Google accounts below."}
+                        ? t("No matching properties.", "没有符合条件的属性。")
+                        : t(
+                            "No properties available. Check the Google accounts below.",
+                            "没有可用属性。请检查下方的 Google 账号。",
+                          )}
                     </ComboboxEmpty>
                     <ComboboxList>
                       {(group: PropertyGroup) => (
@@ -231,8 +242,14 @@ export function GooglePropertyPicker({
                                   {!option.selectable ? (
                                     <span className="block text-xs">
                                       {provider === "gsc"
-                                        ? "Ask the property owner for Full access, or verify ownership in Search Console."
-                                        : "No verified access"}
+                                        ? t(
+                                            "Ask the property owner for Full access, or verify ownership in Search Console.",
+                                            "请属性所有者授予完整访问权限，或在 Search Console 中验证所有权。",
+                                          )
+                                        : t(
+                                            "No verified access",
+                                            "未验证访问权限",
+                                          )}
                                     </span>
                                   ) : null}
                                 </span>
@@ -268,14 +285,14 @@ export function GooglePropertyPicker({
             (account) => accountStatus(account, provider) !== null,
           ) ? (
             <p className="text-xs text-muted-foreground">
-              Having trouble?{" "}
+              {t("Having trouble?", "遇到问题？")}{" "}
               <a
                 href={GSC_SETUP_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="o-ws-link"
               >
-                Setup guide ↗
+                {t("Setup guide ↗", "配置指南 ↗")}
               </a>
             </p>
           ) : null}
@@ -296,7 +313,7 @@ export function GooglePropertyPicker({
               onClick={onSave}
               disabled={!canSave || saving}
             >
-              {saving ? "Saving…" : saveLabel}
+              {saving ? t("Saving…", "正在保存…") : saveLabel}
             </Btn>
           ) : null}
           {actions}

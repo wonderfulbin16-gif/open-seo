@@ -1,4 +1,6 @@
+import { useLocale } from "@/client/lib/locale";
 import { Btn, btnClass, GlassDialog } from "@/client/components/optic";
+import { planDisplayName } from "@/client/features/billing/plan-offers";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
 
 // Checkout sells the yearly plans to organizations without a plan. A monthly
@@ -13,21 +15,32 @@ export function AnnualPlanDialog({
   planName: string;
   annualPriceUsd: number;
 }) {
+  const { t } = useLocale();
   return (
     <GlassDialog
-      title="Switching to yearly is set up by email for now"
+      title={t(
+        "Switching to yearly is set up by email for now",
+        "目前需要通过电子邮件申请改为按年付费",
+      )}
       description={
         <>
-          Email {SUPPORT_EMAIL} and we&rsquo;ll move you to the {planName} at $
-          {annualPriceUsd.toLocaleString()}/year. We&rsquo;ll credit the rest of
-          your month toward it.
+          {t("Email ", "请发送邮件至 ")}
+          {SUPPORT_EMAIL}
+          {t(" and we’ll move you to the ", " ，我们会为你切换到 ")}
+          {planDisplayName(planName, t)}
+          {t(" at $", "，年费为 $")}
+          {annualPriceUsd.toLocaleString()}
+          {t(
+            "/year. We’ll credit the rest of your month toward it.",
+            "/年。本月剩余费用会用于抵扣。",
+          )}
         </>
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" onClick={onClose}>
-            Close
+            {t("Close", "关闭")}
           </Btn>
           <a
             className={btnClass("primary")}
@@ -35,7 +48,7 @@ export function AnnualPlanDialog({
               `Yearly ${planName}`,
             )}`}
           >
-            Email us
+            {t("Email us", "给我们发邮件")}
           </a>
         </>
       }

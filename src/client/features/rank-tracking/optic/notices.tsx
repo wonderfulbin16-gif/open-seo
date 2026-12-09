@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -27,6 +28,7 @@ export function ScheduledChecksPausedNotice({
 }: {
   hasScheduledCheck: boolean;
 }) {
+  const { t } = useLocale();
   const affected = useHostedPlanGate() === "paid" && hasScheduledCheck;
   const { data: paused } = useQuery({
     queryKey: ["scheduledRankChecksPaused"],
@@ -35,7 +37,11 @@ export function ScheduledChecksPausedNotice({
   });
   if (!affected || !paused) return null;
   return (
-    <Notice tone="warn" icon={WarningIcon} title="Scheduled checks are paused">
+    <Notice
+      tone="warn"
+      icon={WarningIcon}
+      title={t("Scheduled checks are paused", "定时检查已暂停")}
+    >
       while our rankings data provider recovers from an outage. They catch up on
       their own once it's back.
     </Notice>
@@ -43,18 +49,22 @@ export function ScheduledChecksPausedNotice({
 }
 
 export function FreePlanNotice() {
+  const { t } = useLocale();
   return (
     <Notice
       tone="warn"
       icon={LockIcon}
-      title="Positions aren't checked on the free plan."
+      title={t(
+        "Positions aren't checked on the free plan.",
+        "免费套餐不提供排名检查。",
+      )}
       action={
         <Link
           className="o-btn o-btn-secondary o-sm"
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
         >
-          Upgrade plan
+          {t("Upgrade plan", "升级套餐")}
         </Link>
       }
     />
@@ -67,6 +77,7 @@ export function RunNotice({
 }: {
   run: ReturnType<typeof useRankRunPolling>;
 }) {
+  const { t } = useLocale();
   if (!run) return null;
 
   if (run.maybeStale) {
@@ -74,15 +85,22 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="This check stopped responding."
+        title={t("This check stopped responding.", "此次检查已停止响应。")}
       >
-        You can start a new one to replace it.
+        {t(
+          "You can start a new one to replace it.",
+          "你可以启动新检查来替换它。",
+        )}
       </Notice>
     );
   }
   if (run.isDelayed) {
     return (
-      <Notice tone="warn" icon={ClockIcon} title="This check is delayed">
+      <Notice
+        tone="warn"
+        icon={ClockIcon}
+        title={t("This check is delayed", "此次检查延迟")}
+      >
         because our search data provider is slow. We keep waiting for up to 6
         hours, and you can leave this page.
       </Notice>
@@ -90,11 +108,14 @@ export function RunNotice({
   }
   if (run.status === "pending" || run.status === "running") {
     return (
-      <Notice icon={ClockIcon} title="This check takes about an hour">
+      <Notice
+        icon={ClockIcon}
+        title={t("This check takes about an hour", "此次检查大约需要一小时")}
+      >
         because Google's results have been unreliable lately. You can leave this
         page while it runs.{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed", "查看变更说明")}
         </ExternalTextLink>
       </Notice>
     );
@@ -104,10 +125,10 @@ export function RunNotice({
       <Notice
         tone="bad"
         icon={CreditCardIcon}
-        title="Your last rank check didn't run."
+        title={t("Your last rank check didn't run.", "上次排名检查未运行。")}
         action={<GetCreditsButton />}
       >
-        There weren't enough credits for it.
+        {t("There weren't enough credits for it.", "积分不足。")}
       </Notice>
     );
   }
@@ -119,7 +140,7 @@ export function RunNotice({
       <Notice
         tone="bad"
         icon={WarningIcon}
-        title="Your last rank check didn't run."
+        title={t("Your last rank check didn't run.", "上次排名检查未运行。")}
       >
         {run.errorMessage}
       </Notice>
@@ -133,10 +154,12 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="We couldn't finish your last check."
+        title={t("We couldn't finish your last check.", "上次检查未能完成。")}
       >
-        Our search data provider didn't return Google's results within 6 hours.
-        Please try again later.
+        {t(
+          "Our search data provider didn't return Google's results within 6 hours. Please try again later.",
+          "搜索数据提供商未在 6 小时内返回 Google 结果。请稍后重试。",
+        )}
       </Notice>
     );
   }
@@ -145,12 +168,14 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="We couldn't finish your last check."
+        title={t("We couldn't finish your last check.", "上次检查未能完成。")}
       >
-        Google's results have been unreliable for all rank trackers lately.
-        Please try again later.{" "}
+        {t(
+          "Google's results have been unreliable for all rank trackers lately. Please try again later.",
+          "近期所有排名跟踪器收到的 Google 结果均不稳定。请稍后重试。",
+        )}{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed", "查看变更说明")}
         </ExternalTextLink>
       </Notice>
     );
@@ -161,12 +186,14 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="Some keywords couldn't be checked."
+        title={t("Some keywords couldn't be checked.", "部分关键词未能检查。")}
       >
-        Google's results have been unreliable for all rank trackers lately, so
-        these show their last known position.{" "}
+        {t(
+          "Google's results have been unreliable for all rank trackers lately, so these show their last known position.",
+          "近期所有排名跟踪器收到的 Google 结果均不稳定，此处显示最后一次已知排名。",
+        )}{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed", "查看变更说明")}
         </ExternalTextLink>
       </Notice>
     );

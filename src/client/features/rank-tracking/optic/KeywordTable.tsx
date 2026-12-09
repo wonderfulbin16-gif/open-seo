@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { sort as sortArray } from "remeda";
 import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
 import {
@@ -97,6 +98,7 @@ export function KeywordTable({
   onOpen: (row: RankTrackingRow) => void;
   onSetPinned: (vars: { trackingKeywordId: string; pinned: boolean }) => void;
 }) {
+  const { t } = useLocale();
   const depth = config.serpDepth;
   // An empty column adds nothing: show SERP features only when some row has one.
   const anyFeatures = rows.some((row) =>
@@ -107,7 +109,7 @@ export function KeywordTable({
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword", "关键词"),
       width: "minmax(220px, 1.3fr)",
       sortable: true,
       cell: (row) => (
@@ -118,7 +120,10 @@ export function KeywordTable({
           {row.matchCase ? (
             <span
               className="rt-case"
-              title="Tracked exactly as typed, not lowercased"
+              title={t(
+                "Tracked exactly as typed, not lowercased",
+                "按输入的原始大小写跟踪",
+              )}
             >
               Aa
             </span>
@@ -134,8 +139,8 @@ export function KeywordTable({
             }
             title={
               row.pinned
-                ? "Pinned to the top. Click to unpin"
-                : "Pin to the top"
+                ? t("Pinned to the top. Click to unpin", "已置顶，点击取消置顶")
+                : t("Pin to the top", "置顶")
             }
             onClick={(event) => {
               event.stopPropagation();
@@ -152,7 +157,7 @@ export function KeywordTable({
     },
     {
       id: "position",
-      header: "Position",
+      header: t("Position", "排名"),
       width: "128px",
       align: "end",
       sortable: true,
@@ -161,7 +166,7 @@ export function KeywordTable({
     },
     {
       id: "change",
-      header: "Change",
+      header: t("Change", "变化"),
       width: "84px",
       align: "end",
       help: `Places gained or lost since ${since}`,
@@ -169,7 +174,7 @@ export function KeywordTable({
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("Ranking page", "获得排名的页面"),
       width: "minmax(160px, 1fr)",
       hideBelow: 760,
       cell: (row) => (
@@ -195,22 +200,28 @@ export function KeywordTable({
     },
     {
       id: "kd",
-      header: "Difficulty",
+      header: t("Difficulty", "难度"),
       width: "104px",
       align: "end",
       sortable: true,
       hideBelow: 900,
-      help: "Organic ranking difficulty, 0–100.",
+      help: t(
+        "Organic ranking difficulty, 0–100.",
+        "自然搜索排名难度，范围为 0 至 100。",
+      ),
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC", "每次点击费用"),
       width: "76px",
       align: "end",
       sortable: true,
       hideBelow: 1000,
-      help: "Average cost per click in Google Ads, USD",
+      help: t(
+        "Average cost per click in Google Ads, USD",
+        "Google Ads 平均每次点击费用（美元）",
+      ),
       cell: (row) =>
         row.cpc == null ? <span className="o-nil">–</span> : fmtMoney(row.cpc),
     },
@@ -218,10 +229,13 @@ export function KeywordTable({
       ? [
           {
             id: "serp",
-            header: "SERP features",
+            header: t("SERP features", "搜索结果特性"),
             width: "minmax(112px, 0.7fr)",
             hideBelow: 1180,
-            help: "Special results on the page, like an AI Overview or People Also Ask",
+            help: t(
+              "Special results on the page, like an AI Overview or People Also Ask",
+              "结果页面中的特殊结果，例如 AI 概览和「其他用户还问了」",
+            ),
             cell: (row: RankTrackingRow) => (
               <SerpTags features={row[device].serpFeatures} />
             ),
@@ -232,7 +246,7 @@ export function KeywordTable({
 
   return (
     <DataGrid
-      label="Tracked keywords"
+      label={t("Tracked keywords", "已跟踪的关键词")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.trackingKeywordId}
@@ -254,7 +268,10 @@ export function KeywordTable({
           rel="noopener noreferrer"
           tabIndex={-1}
           aria-label={`Search ${row.keyword} on Google`}
-          title="Search on Google with this tracker's country, city and language"
+          title={t(
+            "Search on Google with this tracker's country, city and language",
+            "使用此跟踪项的国家或地区、城市和语言在 Google 中搜索",
+          )}
         >
           <ArrowSquareOutIcon aria-hidden />
         </a>

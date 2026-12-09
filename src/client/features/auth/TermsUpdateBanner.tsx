@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Btn } from "@/client/components/optic";
@@ -14,13 +15,17 @@ import {
 // Asks existing users to affirmatively accept updated Terms. It never blocks
 // the app: a user who doesn't accept stays on their prior agreement.
 export function TermsUpdateBanner() {
+  const { t } = useLocale();
   const { data: session, refetch } = useSession();
   const acceptMutation = useMutation({
     mutationFn: () => acceptTermsUpdate(),
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the new acceptance and hide the banner.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't record your acceptance."),
+    onError: () =>
+      toast.error(
+        t("We couldn't record your acceptance.", "无法记录你的确认。"),
+      ),
   });
 
   if (!session || session.user.termsAcceptedVersion === CURRENT_TERMS_VERSION) {
@@ -31,15 +36,17 @@ export function TermsUpdateBanner() {
     <AppBanner variant="info">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          We&rsquo;ve updated our{" "}
+          {t("We’ve updated our", "我们已更新")}{" "}
           <a href={TERMS_URL} target="_blank" rel="noreferrer">
-            Terms
+            {t("Terms", "服务条款")}
           </a>{" "}
-          and{" "}
+          {t("and", "和")}{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-            Privacy Policy
+            {t("Privacy Policy", "隐私政策")}
           </a>{" "}
-          (effective {CURRENT_TERMS_EFFECTIVE_DATE}). Please review and accept.
+          {t("(effective ", "（生效： ")}
+          {CURRENT_TERMS_EFFECTIVE_DATE}
+          {t("). Please review and accept.", "）。请阅读并接受。")}
         </span>
         <Btn
           variant="primary"
@@ -47,7 +54,7 @@ export function TermsUpdateBanner() {
           pending={acceptMutation.isPending}
           onClick={() => acceptMutation.mutate()}
         >
-          Accept
+          {t("Accept", "接受")}
         </Btn>
       </div>
     </AppBanner>

@@ -22,15 +22,21 @@ const ALPHA2 = new Map(
     .map((pair): [string, string] => [pair.slice(0, 3), pair.slice(4)]),
 );
 
-const regionNames =
+const englishRegionNames =
   typeof Intl.DisplayNames === "function"
     ? new Intl.DisplayNames(["en"], { type: "region" })
     : null;
+const chineseRegionNames =
+  typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(["zh-CN"], { type: "region" })
+    : null;
 
 /** "United States" for "usa"; the code in capitals when it isn't known. */
-export function countryName(alpha3: string): string {
+export function countryName(alpha3: string, locale = "en"): string {
   const code = alpha3.toLowerCase();
-  if (code === "zzz") return "Unknown region";
+  if (code === "zzz") return locale === "zh-CN" ? "未知地区" : "Unknown region";
+  const regionNames =
+    locale === "zh-CN" ? chineseRegionNames : englishRegionNames;
   const alpha2 = ALPHA2.get(code);
   if (!alpha2 || !regionNames) return code.toUpperCase();
   try {

@@ -117,7 +117,7 @@ export function LocalKeywordsDialog({
           <span>
             {getStandardErrorMessage(
               save.error,
-              "Could not save these keywords.",
+              t("Could not save these keywords.", "无法保存这些关键词。"),
             )}
           </span>
         </p>

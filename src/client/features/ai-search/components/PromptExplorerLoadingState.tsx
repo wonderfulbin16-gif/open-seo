@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { formatModelLabel } from "@/shared/prompt-explorer-labels";
 import type { PromptExplorerModel } from "@/types/schemas/ai-search";
 import { ModelIcon } from "./marks";
@@ -14,23 +15,30 @@ export function PromptExplorerLoadingState({
 }: {
   models: PromptExplorerModel[];
 }) {
+  const { t } = useLocale();
   return (
     <>
       <p className="o-sr" role="status">
-        Asking{" "}
         {models.length === 1
-          ? formatModelLabel(models[0])
-          : `${models.length} models`}
+          ? t(
+              `Asking ${formatModelLabel(models[0])}`,
+              `正在向 ${formatModelLabel(models[0])} 提问`,
+            )
+          : t(
+              `Asking ${models.length} models`,
+              `正在向 ${models.length} 个模型提问`,
+            )}
       </p>
       {models.length > 1 ? (
         <section
           className="o-panel pe-compare o-thick o-cast"
           aria-busy
-          aria-label="Answers"
+          aria-label={t("Answers", "回答")}
         >
           <header className="o-res-head">
             <h2 className="o-panel-title">
-              Answers<span className="o-count">{models.length}</span>
+              {t("Answers", "回答")}
+              <span className="o-count">{models.length}</span>
             </h2>
           </header>
           <div className="o-tbl o-skeleton pe-ghost-grid" aria-hidden>
@@ -62,7 +70,7 @@ export function PromptExplorerLoadingState({
       <section
         className="o-panel pe-reader o-thick o-cast"
         aria-busy
-        aria-label="Answer"
+        aria-label={t("Answer", "回答")}
       >
         <div className="pe-reader-main">
           {models.length > 1 ? (

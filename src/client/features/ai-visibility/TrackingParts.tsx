@@ -101,7 +101,7 @@ export function StatusLine({
   run: AiRun | null;
   tracker: AiTrackerState["tracker"];
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   // While a run collects, the head's meter shows its progress; this line
   // only says when the answers should be in.
   if (run && isRunPending(run)) {
@@ -136,7 +136,7 @@ export function StatusLine({
         <>
           <Sep />
           <span className="av-status-dim">
-            {t("Next run", "下次运行")} {aiDate(tracker.nextCheckAt)}
+            {t("Next run", "下次运行")} {aiDate(tracker.nextCheckAt, locale)}
           </span>
         </>
       ) : null}
@@ -144,7 +144,8 @@ export function StatusLine({
         <>
           <Sep />
           <span className="av-status-dim">
-            {t("Updated", "已更新")} {aiDate(run.completedAt ?? run.createdAt)}
+            {t("Updated", "已更新")}{" "}
+            {aiDate(run.completedAt ?? run.createdAt, locale)}
           </span>
         </>
       ) : null}
@@ -154,7 +155,10 @@ export function StatusLine({
           <span className="av-status-warn">
             {run.status === "failed"
               ? t("The last run failed", "上次运行失败")
-              : `${run.failed} ${run.failed === 1 ? "answer" : "answers"} failed in the last run`}
+              : t(
+                  `${run.failed} ${run.failed === 1 ? "answer" : "answers"} failed in the last run`,
+                  `上次运行有 ${run.failed} 条回答收集失败`,
+                )}
           </span>
         </>
       ) : null}

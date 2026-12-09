@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Seg } from "@/client/components/optic";
 import { BillingInvoices } from "@/client/features/billing/BillingInvoices";
 import { BillingUsage } from "@/client/features/billing/BillingUsage";
@@ -18,15 +19,16 @@ export function BillingTabs({
   /** Null hides the Invoices tab. */
   invoiceEmailsEnabled: boolean | null;
 }) {
+  const { t } = useLocale();
   const showInvoices = invoiceEmailsEnabled !== null && tab === "invoices";
 
   return (
     <Section
-      title={showInvoices ? "Invoices" : "Usage"}
+      title={showInvoices ? t("Invoices", "发票") : t("Usage", "使用情况")}
       actions={
         invoiceEmailsEnabled !== null ? (
           <Seg
-            label="Billing history"
+            label={t("Billing history", "账单记录")}
             size="sm"
             value={tab}
             onChange={onTabChange}

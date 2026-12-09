@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/client/components/ui/button";
@@ -53,6 +54,7 @@ export function TablePagination<TSize extends number>({
   onPageSizeChange,
   renderPageButton = PageButton,
 }: Props<TSize>) {
+  const { t } = useLocale();
   const totalPages =
     pageRange?.pageCount ??
     (totalCount != null ? Math.max(1, Math.ceil(totalCount / pageSize)) : null);
@@ -72,7 +74,7 @@ export function TablePagination<TSize extends number>({
     <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
         <span className="whitespace-nowrap">
-          {formatRange(currentPage, pageSize, totalCount, pageRange)}
+          {formatRange(currentPage, pageSize, totalCount, pageRange, t)}
         </span>
         {isLoading ? <Spinner className="size-3.5" /> : null}
       </div>
@@ -80,7 +82,9 @@ export function TablePagination<TSize extends number>({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {pageSizes && onPageSizeChange ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="whitespace-nowrap">Rows per page</span>
+            <span className="whitespace-nowrap">
+              {t("Rows per page", "每页行数")}
+            </span>
             <Select
               value={pageSize}
               onValueChange={(value) => {
@@ -91,7 +95,7 @@ export function TablePagination<TSize extends number>({
               <SelectTrigger
                 size="sm"
                 className="w-20"
-                aria-label="Rows per page"
+                aria-label={t("Rows per page", "每页行数")}
               >
                 <SelectValue />
               </SelectTrigger>
@@ -108,14 +112,22 @@ export function TablePagination<TSize extends number>({
 
         <div className="flex items-center gap-2">
           <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-            Page {currentPage.toLocaleString()}
-            {totalPages != null ? ` of ${totalPages.toLocaleString()}` : ""}
+            {t(
+              `Page ${currentPage.toLocaleString()}`,
+              `第 ${currentPage.toLocaleString()} 页`,
+            )}
+            {totalPages != null
+              ? t(
+                  ` of ${totalPages.toLocaleString()}`,
+                  `，共 ${totalPages.toLocaleString()} 页`,
+                )
+              : ""}
           </span>
           <div className="flex items-center gap-1">
             {renderPageButton({
               page: currentPage - 1,
               disabled: !canGoPrev || isLoading,
-              label: "Previous page",
+              label: t("Previous page", "上一页"),
               children: <CaretLeftIcon />,
               onPageChange,
             })}
@@ -133,7 +145,7 @@ export function TablePagination<TSize extends number>({
               renderPageButton({
                 page: currentPage + 1,
                 disabled: !canGoNext || isLoading,
-                label: "Next page",
+                label: t("Next page", "下一页"),
                 children: <CaretRightIcon />,
                 onPageChange,
               })
@@ -170,6 +182,7 @@ function formatRange(
   pageSize: number,
   totalCount: number | null,
   pageRange: Props<number>["pageRange"],
+  t: (english: string, chinese: string) => string,
 ) {
   if (totalCount === 0) return "0";
   const start = pageRange?.start ?? (page - 1) * pageSize + 1;
@@ -178,5 +191,8 @@ function formatRange(
     return `${start.toLocaleString()}–${pageEnd.toLocaleString()}`;
   }
   const end = Math.min(totalCount, pageEnd);
-  return `${start.toLocaleString()}–${end.toLocaleString()} of ${totalCount.toLocaleString()}`;
+  return t(
+    `${start.toLocaleString()}–${end.toLocaleString()} of ${totalCount.toLocaleString()}`,
+    `第 ${start.toLocaleString()}–${end.toLocaleString()} 条，共 ${totalCount.toLocaleString()} 条`,
+  );
 }

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn } from "@/client/components/optic";
@@ -22,20 +23,31 @@ const BUDGET_RAISE_STEP_USD = 50;
 
 // Why a reload did not go through, in the customer's terms, for the reasons
 // in AUTO_RELOAD_CARD_FAILURE_REASONS. Anything else is ours and gets support.
-const CARD_FAILURES: Record<string, string> = {
-  charge_failed: "your card was declined",
-  suspended_after_failures: "your card kept declining",
-  missing_payment_method: "there is no card on file",
-  payment_method_not_supported:
+const CARD_FAILURES: Record<string, [string, string]> = {
+  charge_failed: ["your card was declined", "付款卡交易被拒绝"],
+  suspended_after_failures: [
+    "your card kept declining",
+    "付款卡连续多次被拒绝",
+  ],
+  missing_payment_method: ["there is no card on file", "没有已绑定的付款卡"],
+  payment_method_not_supported: [
     "your payment method can't be charged automatically",
-  payment_method_delayed: "your payment method settles too slowly",
+    "当前付款方式不支持自动扣款",
+  ],
+  payment_method_delayed: [
+    "your payment method settles too slowly",
+    "当前付款方式结算时间过长",
+  ],
 };
 
-function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
+function formatDate(epochMs: number, locale: string) {
+  return new Date(epochMs).toLocaleDateString(
+    locale === "zh-CN" ? locale : undefined,
+    {
+      month: "short",
+      day: "numeric",
+    },
+  );
 }
 
 /** The last failed reload, or the cycle's budget being spent. */
@@ -56,25 +68,38 @@ export function AutoReloadNotice({
   onRaise: ((monthlyLimitUsd: number) => void) | undefined;
   pending: boolean;
 }) {
+  const { locale, t } = useLocale();
   // A failure is news while reloads are expected; off, it is history.
   if (saved.enabled && saved.failure) {
     const isCardFailure = AUTO_RELOAD_CARD_FAILURE_REASONS.has(
       saved.failure.reason,
     );
+    const reason = CARD_FAILURES[saved.failure.reason];
     return (
       <Note tone="bad" action={isCardFailure ? <UpdateCardButton /> : null}>
         {isCardFailure ? (
           <>
-            Auto-reload failed on {formatDate(saved.failure.at)}:{" "}
-            {CARD_FAILURES[saved.failure.reason] ?? "the charge failed"}.{" "}
+            {t("Auto-reload failed on ", "自动充值失败时间： ")}
+            {formatDate(saved.failure.at, locale)}
+            {t(": ", "，原因：")}
+            {reason
+              ? t(reason[0], reason[1])
+              : t("the charge failed", "付款失败")}
+            {t(". ", "。")}
             {canRetry
-              ? "Update your card, then retry."
-              : "Update your card so it works the next time you run low."}
+              ? t("Update your card, then retry.", "请更新付款卡后重试。")
+              : t(
+                  "Update your card so it works the next time you run low.",
+                  "请更新付款卡，以便积分不足时能够充值。",
+                )}
           </>
         ) : (
           <>
-            Auto-reload isn&rsquo;t working right now. Buy credits above and
-            email {SUPPORT_EMAIL}.
+            {t(
+              "Auto-reload isn’t working right now. Buy credits above and email ",
+              "自动充值暂时无法使用。请在上方购买积分并发送邮件至 ",
+            )}
+            {SUPPORT_EMAIL}.
           </>
         )}
       </Note>
@@ -93,14 +118,20 @@ export function AutoReloadNotice({
         action={
           onRaise && canRaise ? (
             <Btn size="sm" pending={pending} onClick={() => onRaise(raised)}>
-              Raise budget to ${raised}
+              {t("Raise budget to $", "将预算提高到 $")}
+              {raised}
             </Btn>
           ) : null
         }
       >
-        You&rsquo;ve hit your ${saved.monthlyLimitUsd} monthly budget, so top-up
-        credits are paused{resetDate ? ` until ${resetDate}` : ""}.
-        {canRaise ? " Raise it to keep going." : ""}
+        {t("You’ve hit your $", "你已达到 $")}
+        {saved.monthlyLimitUsd}
+        {t(
+          " monthly budget, so top-up credits are paused",
+          " 每月预算，积分充值已暂停",
+        )}
+        {resetDate ? t(` until ${resetDate}`, `至 ${resetDate}`) : ""}.
+        {canRaise ? t(" Raise it to keep going.", "请提高预算后继续。") : ""}
       </Note>
     );
   }
@@ -109,6 +140,7 @@ export function AutoReloadNotice({
 
 /** Opens the Stripe billing portal, where the card on file is changed. */
 export function UpdateCardButton() {
+  const { t } = useLocale();
   const [isOpening, setIsOpening] = useState(false);
 
   async function openPortal() {
@@ -122,7 +154,10 @@ export function UpdateCardButton() {
       toast.error(
         getStandardErrorMessage(
           error,
-          "We couldn't open the billing portal. Please try again.",
+          t(
+            "We couldn't open the billing portal. Please try again.",
+            "无法打开账单门户，请重试。",
+          ),
         ),
       );
     }
@@ -130,7 +165,9 @@ export function UpdateCardButton() {
 
   return (
     <Btn size="sm" pending={isOpening} onClick={() => void openPortal()}>
-      {isOpening ? "Opening Stripe..." : "Update card"}
+      {isOpening
+        ? t("Opening Stripe...", "正在打开 Stripe…")
+        : t("Update card", "更新付款卡")}
     </Btn>
   );
 }

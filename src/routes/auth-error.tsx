@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { cn } from "cn";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/auth-error")({
  * attributed to a specific flow return to the connect surface instead.
  */
 function AuthErrorPage() {
+  const { t } = useLocale();
   const { error } = Route.useSearch();
   const copy = googleAuthErrorCopy(error ?? "unknown");
 
@@ -33,11 +35,16 @@ function AuthErrorPage() {
         title={copy.title}
         helperText={copy.description}
         footer={
-          error ? <p className="o-auth-code">Code: {error}</p> : undefined
+          error ? (
+            <p className="o-auth-code">
+              {t("Code: ", "代码： ")}
+              {error}
+            </p>
+          ) : undefined
         }
       >
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Back to OpenSEO
+          {t("Back to OpenSEO", "返回 OpenSEO")}
         </Link>
       </AuthPageCard>
     </AuthPageShell>

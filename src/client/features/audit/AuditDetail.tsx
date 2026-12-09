@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -51,6 +52,7 @@ export function AuditDetail({
   onTabChange: (tab: AuditTab) => void;
   onIssueChange: (issue: string | undefined) => void;
 }) {
+  const { t } = useLocale();
   const statusQuery = useQuery({
     queryKey: ["audit-status", projectId, auditId],
     queryFn: () => getAuditStatus({ data: { projectId, auditId } }),
@@ -83,7 +85,7 @@ export function AuditDetail({
           to="/p/$projectId/audit"
           params={{ projectId }}
         >
-          Site Audit
+          {t("Site Audit", "网站审计")}
         </Link>
       }
       title={
@@ -171,22 +173,24 @@ function Body({
   isFailed: boolean;
   isRunning: boolean;
 }) {
+  const { t } = useLocale();
   if (statusQuery.isError) {
     return (
       <LoadError
-        title="Couldn't open this audit"
+        title={t("Couldn't open this audit", "无法打开此审计")}
         message={errorText(statusQuery.error, "It may have been deleted.")}
         retrying={statusQuery.isFetching}
         onRetry={() => void statusQuery.refetch()}
       />
     );
   }
-  if (!status) return <OpeningPanel label="Opening the audit" />;
+  if (!status)
+    return <OpeningPanel label={t("Opening the audit", "正在打开审计")} />;
   if (isRunning) return <RunningView projectId={projectId} status={status} />;
   if (resultsQuery.isError) {
     return (
       <LoadError
-        title="Couldn't load the results"
+        title={t("Couldn't load the results", "无法加载结果")}
         message={errorText(
           resultsQuery.error,
           "Something went wrong. Try again in a moment.",
@@ -197,7 +201,8 @@ function Body({
     );
   }
   const data = resultsQuery.data;
-  if (!data) return <OpeningPanel label="Loading the results" />;
+  if (!data)
+    return <OpeningPanel label={t("Loading the results", "正在加载结果")} />;
 
   // A failed audit keeps the pages it crawled before it stopped.
   if (isFailed && data.pageCount === 0) {
@@ -232,6 +237,7 @@ function AuditPromptButton({
   data: AuditResultsData;
   stoppedEarly: boolean;
 }) {
+  const { t } = useLocale();
   const groups = useMemo(
     () => toIssueGroups(data.issueGroups),
     [data.issueGroups],
@@ -256,7 +262,10 @@ function AuditPromptButton({
   return (
     <CopyPromptButton
       build={build}
-      title="Copy a prompt for your AI coding agent to fix this audit's issues"
+      title={t(
+        "Copy a prompt for your AI coding agent to fix this audit's issues",
+        "复制提示词，让 AI 编程助手修复此次审计发现的问题",
+      )}
     />
   );
 }
@@ -268,6 +277,7 @@ function RerunButton({
   projectId: string;
   data: AuditResultsData;
 }) {
+  const { t } = useLocale();
   const rerun = useRerunAudit({
     projectId,
     audit: data.audit,
@@ -278,7 +288,10 @@ function RerunButton({
       type="button"
       className="o-btn o-btn-secondary o-sm"
       disabled={rerun.isPending}
-      title="Start a new audit with the same settings"
+      title={t(
+        "Start a new audit with the same settings",
+        "使用相同设置启动新的审计",
+      )}
       onClick={() => rerun.mutate()}
     >
       {rerun.isPending ? (
@@ -286,7 +299,7 @@ function RerunButton({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      <span className="o-t">Run again</span>
+      <span className="o-t">{t("Run again", "重新运行")}</span>
     </button>
   );
 }
@@ -313,6 +326,7 @@ function LoadError({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <section className="o-panel o-thick o-cast">
       <SectionMessage
@@ -331,7 +345,7 @@ function LoadError({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again", "重试")}
           </button>
         }
       >
@@ -350,12 +364,16 @@ function FailedEmpty({
   data: AuditResultsData;
   status: StatusData;
 }) {
+  const { t } = useLocale();
   return (
     <section className="o-panel o-thick o-cast">
       <SectionMessage
         icon={WarningIcon}
         tone="bad"
-        title="This audit stopped before it crawled any pages"
+        title={t(
+          "This audit stopped before it crawled any pages",
+          "此次审计在抓取页面前已停止",
+        )}
         actions={<RerunButton projectId={projectId} data={data} />}
       >
         Run it again, or email{" "}
@@ -364,7 +382,10 @@ function FailedEmpty({
         </a>{" "}
         if this keeps happening.
         {status.errorCode ? (
-          <span className="o-err-code">Code: {status.errorCode}</span>
+          <span className="o-err-code">
+            {t("Code: ", "代码： ")}
+            {status.errorCode}
+          </span>
         ) : null}
       </SectionMessage>
     </section>

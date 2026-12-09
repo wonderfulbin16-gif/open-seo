@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -17,6 +18,7 @@ import { PlanChangeAction } from "@/client/features/billing/PlanChange";
 import { UpgradePlanDialog } from "@/client/features/billing/UpgradePlanDialog";
 import { PlanPageAccountMenu } from "@/client/features/billing/PlanPageAccountMenu";
 import { PlanOfferCard } from "@/client/features/billing/PlanOfferCard";
+import { SubscribeFooter } from "@/client/features/billing/SubscribeFooter";
 import {
   TIERS,
   isTier,
@@ -88,6 +90,7 @@ function checkoutPlanId(tier: Tier, yearly: boolean) {
 }
 
 function SubscribePage() {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const {
     upgrade: isUpgradeFlow,
@@ -210,17 +213,18 @@ function SubscribePage() {
       <StatusScreen
         logo
         size="sm"
-        title="Finalizing your subscription…"
+        title={t("Finalizing your subscription…", "正在确认订阅…")}
         pending
-        description="This usually takes a few seconds."
+        description={t("This usually takes a few seconds.", "通常需要几秒钟。")}
         footer={
           <>
-            Taking longer?{" "}
+            {t("Taking longer?", "等待时间较长？")}{" "}
             <a
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
             >
-              Email {SUPPORT_EMAIL}
+              {t("Email ", "邮箱 ")}
+              {SUPPORT_EMAIL}
             </a>
             .
           </>
@@ -231,9 +235,16 @@ function SubscribePage() {
 
   if (subscribeRouteState === "error") {
     return (
-      <StatusScreen logo title="Billing unavailable" size="sm">
+      <StatusScreen
+        logo
+        title={t("Billing unavailable", "暂时无法查看账单")}
+        size="sm"
+      >
         <LoadError
-          fallback="We couldn't verify your billing status right now. Please try again."
+          fallback={t(
+            "We couldn't verify your billing status right now. Please try again.",
+            "暂时无法验证账单状态，请重试。",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -251,7 +262,10 @@ function SubscribePage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't start the checkout. Please try again.",
+          t(
+            "We couldn't start the checkout. Please try again.",
+            "无法打开结账页面，请重试。",
+          ),
         ),
       );
       setAttachingPlan(null);
@@ -278,7 +292,7 @@ function SubscribePage() {
             icon={<CaretLeftIcon aria-hidden />}
             onClick={() => void navigate({ to: "/", replace: true })}
           >
-            Back to app
+            {t("Back to app", "返回应用")}
           </Btn>
         </div>
       ) : null}
@@ -293,31 +307,37 @@ function SubscribePage() {
           />
           <h1>
             {isChangingPlan
-              ? "Change your plan"
+              ? t("Change your plan", "更改套餐")
               : isUpgradeFlow
-                ? "Upgrade your plan"
+                ? t("Upgrade your plan", "升级套餐")
                 : firstName
-                  ? `Welcome to OpenSEO, ${firstName}!`
-                  : "Welcome to OpenSEO!"}
+                  ? t(
+                      `Welcome to OpenSEO, ${firstName}!`,
+                      `${firstName}，欢迎使用 OpenSEO！`,
+                    )
+                  : t("Welcome to OpenSEO!", "欢迎使用 OpenSEO！")}
           </h1>
           <p>
-            SEO on your terms. All your SEO tools in one place at a fair price.
+            {t(
+              "SEO on your terms. All your SEO tools in one place at a fair price.",
+              "按你的方式做 SEO。以合理价格集中使用各项 SEO 工具。",
+            )}
           </p>
         </div>
 
         <Seg
-          label="Billing period"
+          label={t("Billing period", "计费周期")}
           value={yearly ? "yearly" : "monthly"}
           onChange={(period) => setYearly(period === "yearly")}
           options={[
-            { value: "monthly", label: "Monthly" },
+            { value: "monthly", label: t("Monthly", "按月") },
             {
               value: "yearly",
               label: (
                 <span className="o-plan-period">
-                  Yearly
+                  {t("Yearly", "按年")}
                   <span className="o-ws-tag o-ws-tag-accent">
-                    2 months free
+                    {t("2 months free", "免付两个月费用")}
                   </span>
                 </span>
               ),
@@ -335,10 +355,12 @@ function SubscribePage() {
               <PlanOfferCard
                 key={tier}
                 offer={offer}
-                description={description}
+                description={t(...description)}
                 priceUsd={yearly ? annual.priceUsd : offer.priceUsd}
                 period={yearly ? "year" : "month"}
-                features={features}
+                features={features.map(([english, chinese]) =>
+                  t(english, chinese),
+                )}
                 highlighted={tier === highlightedPlan}
               >
                 {!canManageBilling ? null : isChangingPlan ? (
@@ -360,7 +382,9 @@ function SubscribePage() {
                     disabled={attachingPlan !== null}
                     onClick={() => void handleSubscribe(tier)}
                   >
-                    {attachingPlan === tier ? "Redirecting..." : "Subscribe"}
+                    {attachingPlan === tier
+                      ? t("Redirecting...", "正在跳转…")
+                      : t("Subscribe", "订阅")}
                   </Btn>
                 )}
               </PlanOfferCard>
@@ -378,31 +402,20 @@ function SubscribePage() {
           {canManageBilling ? null : (
             <p className="o-auth-text">
               {isChangingPlan
-                ? "Only the organization owner can change the plan. Ask them if you need a bigger one."
-                : "Only the organization owner can subscribe. Ask them to upgrade this organization."}
+                ? t(
+                    "Only the organization owner can change the plan. Ask them if you need a bigger one.",
+                    "只有组织所有者可以更改套餐。如需升级，请联系所有者。",
+                  )
+                : t(
+                    "Only the organization owner can subscribe. Ask them to upgrade this organization.",
+                    "只有组织所有者可以订阅。请联系所有者为此组织升级。",
+                  )}
             </p>
           )}
         </div>
       ) : null}
 
-      <p className="o-plan-foot flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-        <a
-          href="https://openseo.so/pricing"
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => captureClientEvent("billing:pricing_estimator_click")}
-        >
-          How far do usage credits go? <span aria-hidden="true">&#8599;</span>
-        </a>
-        <span aria-hidden="true">&middot;</span>
-        <span>30-day money-back guarantee</span>
-        <span aria-hidden="true">&middot;</span>
-        <span>Cancel anytime</span>
-        <span aria-hidden="true">&middot;</span>
-        <span>
-          Questions? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-        </span>
-      </p>
+      <SubscribeFooter />
 
       {annualPlan ? (
         <AnnualPlanDialog

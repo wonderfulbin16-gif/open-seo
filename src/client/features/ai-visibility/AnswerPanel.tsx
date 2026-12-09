@@ -41,7 +41,7 @@ export function AnswerGrid({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const find = (runId: string, engine: AiEngine) =>
     executions.find(
       ({ run, observation }) =>
@@ -76,9 +76,9 @@ export function AnswerGrid({
               key={run.id}
               role="columnheader"
               data-on={picked?.run.id === run.id ? "" : undefined}
-              title={`${aiDate(run.createdAt)}${run.trigger === "manual" ? " · Run now" : run.trigger === "baseline" ? " · First run" : ""}`}
+              title={`${aiDate(run.createdAt, locale)}${run.trigger === "manual" ? t(" · Run now", " · 立即运行") : run.trigger === "baseline" ? t(" · First run", " · 首次运行") : ""}`}
             >
-              {aiDay(run.createdAt)}
+              {aiDay(run.createdAt, locale)}
             </span>
           ))}
         </div>
@@ -99,7 +99,7 @@ export function AnswerGrid({
                   </span>
                 );
               const result = answerResult(observation);
-              const label = `${AI_ENGINE_LABELS[engine]}, ${aiDate(observation.collectedAt ?? run.createdAt)}: ${answerResultLabel(engine, result)}`;
+              const label = `${AI_ENGINE_LABELS[engine]}, ${aiDate(observation.collectedAt ?? run.createdAt, locale)}: ${answerResultLabel(engine, result, t)}`;
               return (
                 <span key={run.id} role="gridcell" className="av-agrid-cell">
                   <button
@@ -133,7 +133,7 @@ export function AnswerView({
   prompt: AiPrompt | undefined;
   selected: Execution;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const { observation, run } = selected;
   const result = answerResult(observation);
   const own = observation.brands.find((brand) => brand.own);
@@ -143,7 +143,7 @@ export function AnswerView({
         <h3 className="av-answer-title">
           <EngineName engine={observation.engine} />
           <span className="av-answer-date">
-            {aiDate(observation.collectedAt ?? run.createdAt)}
+            {aiDate(observation.collectedAt ?? run.createdAt, locale)}
           </span>
         </h3>
         {answered(selected) ? (

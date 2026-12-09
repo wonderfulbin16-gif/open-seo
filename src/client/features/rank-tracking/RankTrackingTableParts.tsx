@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { SparkleIcon } from "@phosphor-icons/react";
 import { Badge } from "@/client/components/ui/badge";
 import {
@@ -121,6 +122,7 @@ export function DeviceUrlCell({
   result: RankTrackingDeviceResult;
   domain: string;
 }) {
+  const { t } = useLocale();
   if (!result.rankingUrl) {
     return <span className="text-xs text-muted-foreground">-</span>;
   }
@@ -139,9 +141,11 @@ export function DeviceUrlCell({
             />
           }
         >
-          View page
+          {t("View page", "查看页面")}
         </TooltipTrigger>
-        <TooltipContent>Google hid this page's address.</TooltipContent>
+        <TooltipContent>
+          {t("Google hid this page's address.", "Google 隐藏了此页面的网址。")}
+        </TooltipContent>
       </Tooltip>
     );
   }

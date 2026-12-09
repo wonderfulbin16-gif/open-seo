@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { GearSixIcon, UserIcon } from "@phosphor-icons/react";
 import { ThemePreferenceDropdownItems } from "@/client/components/ThemePreferenceMenuItems";
@@ -16,6 +17,7 @@ import { signOutAndRedirect } from "@/lib/auth-client";
 
 // Shared account menu for onboarding and standalone plan pages.
 export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
+  const { t } = useLocale();
   if (!email) return null;
 
   return (
@@ -23,7 +25,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(btnClass("quiet"), "o-icon-btn")}
-          aria-label="Open account menu"
+          aria-label={t("Open account menu", "打开账号菜单")}
         >
           <UserIcon aria-hidden />
         </DropdownMenuTrigger>
@@ -34,7 +36,8 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuItem render={<Link to="/settings" />}>
-            <GearSixIcon /> Settings
+            <GearSixIcon />
+            {t(" Settings", " 设置")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <ThemePreferenceDropdownItems />
@@ -43,7 +46,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             variant="destructive"
             onClick={() => signOutAndRedirect()}
           >
-            Sign out
+            {t("Sign out", "退出登录")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

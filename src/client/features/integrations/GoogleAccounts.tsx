@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -26,22 +27,31 @@ type AccountsProps = {
   onRemove: (account: GooglePickerAccount) => void;
 };
 
-export function accountLabel(account: GooglePickerAccount) {
-  return account.email ?? `Google account · ${account.accountId.slice(-6)}`;
+export function accountLabel(
+  account: GooglePickerAccount,
+  t: ReturnType<typeof useLocale>["t"] = (english) => english,
+) {
+  const suffix = account.accountId.slice(-6);
+  return (
+    account.email ?? t(`Google account · ${suffix}`, `Google 账号 · ${suffix}`)
+  );
 }
 
 export function accountStatus(
   account: GooglePickerAccount,
   provider: "gsc" | "ga4",
+  t: ReturnType<typeof useLocale>["t"] = (english) => english,
 ) {
-  if (account.requiresReconnect) return "Connection expired";
+  if (account.requiresReconnect) return t("Connection expired", "连接已过期");
   if (account.unavailable) {
     return account.apiDisabled
-      ? "Search Console API isn't enabled"
-      : "Couldn't load properties";
+      ? t("Search Console API isn't enabled", "尚未启用 Search Console API")
+      : t("Couldn't load properties", "无法加载属性");
   }
   if (account.properties.length === 0) {
-    return provider === "gsc" ? "No websites found" : "No properties found";
+    return provider === "gsc"
+      ? t("No websites found", "未找到网站")
+      : t("No properties found", "未找到属性");
   }
   return null;
 }
@@ -60,6 +70,7 @@ export function GoogleAccounts({
   inline,
   ...props
 }: AccountsProps & { inline: boolean }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   if (inline) return <AccountList {...props} />;
   if (props.accounts.length === 0) return <AddAccountButton {...props} />;
@@ -88,16 +99,19 @@ export function GoogleAccounts({
         >
           <span className="truncate">
             {props.accounts.length === 1
-              ? accountLabel(props.accounts[0])
-              : `${props.accounts.length} Google accounts`}
+              ? accountLabel(props.accounts[0], t)
+              : t(
+                  `${props.accounts.length} Google accounts`,
+                  `${props.accounts.length} 个 Google 账号`,
+                )}
           </span>
           <CaretDownIcon className="size-3.5 shrink-0" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <PopoverHeader>
-            <PopoverTitle>Google accounts</PopoverTitle>
+            <PopoverTitle>{t("Google accounts", "Google 账号")}</PopoverTitle>
             <PopoverDescription>
-              Properties come from these accounts.
+              {t("Properties come from these accounts.", "属性来自以下账号。")}
             </PopoverDescription>
           </PopoverHeader>
           <AccountList
@@ -140,6 +154,7 @@ function AddAccountButton({
   AccountsProps,
   "linking" | "saving" | "manageAccountsUrl" | "onReconnect"
 >) {
+  const { t } = useLocale();
   if (manageAccountsUrl) {
     return (
       <div>
@@ -149,7 +164,7 @@ function AddAccountButton({
           rel="noopener noreferrer"
           className={cn(btnClass("quiet", "sm"), "-ml-2.5")}
         >
-          Change Google account ↗
+          {t("Change Google account ↗", "更换 Google 账号 ↗")}
         </a>
       </div>
     );
@@ -165,7 +180,9 @@ function AddAccountButton({
         pending={linking}
         icon={<PlusIcon aria-hidden />}
       >
-        {linking ? "Opening Google…" : "Add Google account"}
+        {linking
+          ? t("Opening Google…", "正在打开 Google…")
+          : t("Add Google account", "添加 Google 账号")}
       </Btn>
     </div>
   );
@@ -184,8 +201,9 @@ function AccountRow({
   account: GooglePickerAccount;
   onRemove?: () => void;
 }) {
-  const label = accountLabel(account);
-  const status = loading ? null : accountStatus(account, provider);
+  const { t } = useLocale();
+  const label = accountLabel(account, t);
+  const status = loading ? null : accountStatus(account, provider, t);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
       <span className="min-w-0 break-all">
@@ -202,7 +220,7 @@ function AccountRow({
               rel="noopener noreferrer"
               className="o-ws-link"
             >
-              How to enable it ↗
+              {t("How to enable it ↗", "查看启用方法 ↗")}
             </a>
           </>
         ) : null}
@@ -213,20 +231,22 @@ function AccountRow({
             variant="quiet"
             size="sm"
             onClick={onReconnect}
-            aria-label={`Reconnect ${label}`}
+            aria-label={t(`Reconnect ${label}`, `重新连接 ${label}`)}
             disabled={linking}
             aria-busy={linking}
           >
-            {linking ? "Opening Google…" : "Reconnect"}
+            {linking
+              ? t("Opening Google…", "正在打开 Google…")
+              : t("Reconnect", "重新连接")}
           </Btn>
         ) : account.unavailable ? (
           <Btn
             variant="quiet"
             size="sm"
             onClick={onRetry}
-            aria-label={`Retry ${label}`}
+            aria-label={t(`Retry ${label}`, `重试 ${label}`)}
           >
-            Try again
+            {t("Try again", "重试")}
           </Btn>
         ) : null}
         {onRemove ? (
@@ -235,9 +255,9 @@ function AccountRow({
             size="sm"
             disabled={saving}
             onClick={onRemove}
-            aria-label={`Remove ${label}`}
+            aria-label={t(`Remove ${label}`, `移除 ${label}`)}
           >
-            Remove
+            {t("Remove", "移除")}
           </Btn>
         ) : null}
       </span>

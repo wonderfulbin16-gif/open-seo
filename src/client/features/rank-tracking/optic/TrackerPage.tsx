@@ -281,7 +281,10 @@ export function TrackerPage({
             >
               {getStandardErrorMessage(
                 resultsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t(
+                  "Something went wrong. Try again in a moment.",
+                  "出现问题，请稍后重试。",
+                ),
               )}
             </SectionMessage>
           </section>
@@ -339,7 +342,7 @@ export function TrackerPage({
               refetchError={
                 resultsQuery.isError && resultsQuery.data ? (
                   <RefetchErrorStrip
-                    message={`${getStandardErrorMessage(resultsQuery.error, "Couldn't refresh the rankings.")} Showing the last loaded results.`}
+                    message={`${getStandardErrorMessage(resultsQuery.error, t("Couldn't refresh the rankings.", "无法刷新排名。"))} Showing the last loaded results.`}
                     retrying={resultsQuery.isFetching}
                     onRetry={() => void resultsQuery.refetch()}
                   />

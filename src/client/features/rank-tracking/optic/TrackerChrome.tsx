@@ -27,11 +27,14 @@ import type { useRankRunPolling } from "../useRankRunPolling";
 import { type Device } from "./positions";
 import { LocationSwitcher } from "./LocationSwitcher";
 
-const COMPARE_OPTIONS: { value: ComparePeriod; label: string }[] = [
-  { value: "1d", label: "1 day" },
-  { value: "7d", label: "7 days" },
-  { value: "30d", label: "30 days" },
-  { value: "90d", label: "90 days" },
+const COMPARE_OPTIONS: {
+  value: ComparePeriod;
+  label: readonly [string, string];
+}[] = [
+  { value: "1d", label: ["1 day", "1 天"] },
+  { value: "7d", label: ["7 days", "7 天"] },
+  { value: "30d", label: ["30 days", "30 天"] },
+  { value: "90d", label: ["90 days", "90 天"] },
 ];
 
 export function TrackerHead({
@@ -162,7 +165,7 @@ export function ControlBar({
   onCheck: () => void;
   hasKeywords: boolean;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   return (
     <div className="o-search o-lens o-thick o-cast rt-bar" data-glass="search">
       {config.devices === "both" ? (
@@ -212,7 +215,10 @@ export function ControlBar({
         label="Change over"
         value={comparePeriod}
         onChange={onCompare}
-        options={COMPARE_OPTIONS}
+        options={COMPARE_OPTIONS.map((item) => ({
+          ...item,
+          label: t(...item.label),
+        }))}
       />
       <span className="rt-bar-busy" aria-live="polite">
         {comparing ? (
@@ -243,7 +249,8 @@ export function ControlBar({
             </span>
             {config.scheduleInterval !== "manual" && config.nextCheckAt ? (
               <span className="rt-run-next">
-                · next {formatNextCheck(config.nextCheckAt)}
+                {t("· next ", "· 下次检查 ")}
+                {formatNextCheck(config.nextCheckAt, locale)}
               </span>
             ) : null}
           </>

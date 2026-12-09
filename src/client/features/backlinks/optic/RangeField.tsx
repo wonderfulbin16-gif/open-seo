@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Slider } from "@base-ui/react/slider";
 import { rangeText } from "@/client/components/optic";
 
@@ -36,6 +37,7 @@ export function RangeField({
   presets: { label: string; min: string; max: string }[];
   step?: string;
 }) {
+  const { t } = useLocale();
   const last = stops.length - 1;
   const lo = min.trim() === "" ? 0 : nearestStop(stops, Number(min));
   const hi = max.trim() === "" ? last : nearestStop(stops, Number(max));
@@ -52,11 +54,11 @@ export function RangeField({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, format) : "Any"}
+          {active ? rangeText(min, max, format) : t("Any", "不限")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear", "清除")}
           </button>
         ) : null}
       </div>
@@ -101,7 +103,7 @@ export function RangeField({
             inputMode="decimal"
             value={min}
             step={step}
-            placeholder="Min"
+            placeholder={t("Min", "最小值")}
             aria-label={`Minimum ${name}`}
             onChange={(event) =>
               onChange(event.target.value.replace(/[^\d.]/g, ""), max)
@@ -114,7 +116,7 @@ export function RangeField({
             inputMode="decimal"
             value={max}
             step={step}
-            placeholder="Max"
+            placeholder={t("Max", "最大值")}
             aria-label={`Maximum ${name}`}
             onChange={(event) =>
               onChange(min, event.target.value.replace(/[^\d.]/g, ""))

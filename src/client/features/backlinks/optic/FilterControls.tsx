@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState, type ReactNode } from "react";
 import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -45,6 +46,7 @@ export function FilterControls<T extends Record<string, string>>({
   /** Lays out the Filter button and the applied filters' chips. */
   children: (parts: { button: ReactNode; chips: ReactNode }) => ReactNode;
 }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T>(values);
   const [draftSpam, setDraftSpam] = useState(spamHidden ?? false);
@@ -85,8 +87,11 @@ export function FilterControls<T extends Record<string, string>>({
       className="o-area-backlinks bl-filter-pop"
     >
       <div className="o-pop-h">
-        <b>Filter {noun}</b>
-        <span>Applies when you close</span>
+        <b>
+          {t("Filter ", "筛选 ")}
+          {noun}
+        </b>
+        <span>{t("Applies when you close", "关闭后生效")}</span>
       </div>
       <div className="o-filter-body">
         {groups.map((group) => (
@@ -113,7 +118,7 @@ export function FilterControls<T extends Record<string, string>>({
             setDraftSpam(false);
           }}
         >
-          Clear all
+          {t("Clear all", "清除全部")}
         </button>
         <BudgetNote used={used} max={max} />
         <button
@@ -122,7 +127,7 @@ export function FilterControls<T extends Record<string, string>>({
           disabled={over > 0}
           onClick={close}
         >
-          {changed ? "Apply filters" : "Done"}
+          {changed ? t("Apply filters", "应用筛选") : t("Done", "完成")}
         </button>
       </div>
     </FilterSheet>
@@ -166,6 +171,7 @@ export function FilterControls<T extends Record<string, string>>({
  * each word and each range is one. Quiet until it matters.
  */
 function BudgetNote({ used, max }: { used: number; max: number }) {
+  const { t } = useLocale();
   const over = used - max;
   if (over > 0) {
     return (
@@ -179,8 +185,8 @@ function BudgetNote({ used, max }: { used: number; max: number }) {
     return (
       <span className="bl-budget" role="status">
         {max - used === 0
-          ? "No filter conditions left"
-          : "1 filter condition left"}
+          ? t("No filter conditions left", "已达到筛选条件上限")
+          : t("1 filter condition left", "还可添加 1 项筛选条件")}
       </span>
     );
   }
@@ -198,6 +204,7 @@ function Group<T extends Record<string, string>>({
   patch: (next: Record<string, string>) => void;
   spam?: { hidden: boolean; onChange: (hidden: boolean) => void };
 }) {
+  const { t } = useLocale();
   const id = useId();
   if (group.kind === "terms") {
     const set =
@@ -206,7 +213,9 @@ function Group<T extends Record<string, string>>({
       <div className="o-fgroup">
         <div className="o-fgroup-h">
           <b>{group.what}</b>
-          <span className="o-hint">Separate words with commas</span>
+          <span className="o-hint">
+            {t("Separate words with commas", "用逗号分隔词语")}
+          </span>
           {set ? (
             <button
               type="button"
@@ -214,13 +223,13 @@ function Group<T extends Record<string, string>>({
                 patch({ [group.include]: "", [group.exclude]: "" })
               }
             >
-              Clear
+              {t("Clear", "清除")}
             </button>
           ) : null}
         </div>
         <div className="o-terms">
           <label>
-            <span>Contains any of</span>
+            <span>{t("Contains any of", "包含任意一项")}</span>
             <span className="o-field">
               <MagnifyingGlassIcon aria-hidden />
               <input
@@ -233,7 +242,7 @@ function Group<T extends Record<string, string>>({
             </span>
           </label>
           <label>
-            <span>Contains none of</span>
+            <span>{t("Contains none of", "以下均不包含")}</span>
             <span className="o-field">
               <MinusIcon aria-hidden />
               <input
@@ -265,7 +274,7 @@ function Group<T extends Record<string, string>>({
   return (
     <div className="o-fgroup">
       <div className="o-fgroup-h">
-        <b>Which links</b>
+        <b>{t("Which links", "外链类型")}</b>
       </div>
       <Seg
         block
@@ -277,7 +286,7 @@ function Group<T extends Record<string, string>>({
           })
         }
         options={[
-          { value: "all", label: "Any" },
+          { value: "all", label: t("Any", "不限") },
           { value: "dofollow", label: "Follow" },
           { value: "nofollow", label: "Nofollow" },
         ]}
@@ -286,7 +295,7 @@ function Group<T extends Record<string, string>>({
         {spam ? (
           <ToggleRow
             id={`${id}-spam`}
-            label="Hide likely spam"
+            label={t("Hide likely spam", "隐藏疑似垃圾链接")}
             help={`Spam score ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or higher`}
             checked={spam.hidden}
             onChange={spam.onChange}
@@ -294,8 +303,11 @@ function Group<T extends Record<string, string>>({
         ) : null}
         <ToggleRow
           id={`${id}-lost`}
-          label="Hide lost links"
-          help="Links the crawler no longer finds"
+          label={t("Hide lost links", "隐藏已丢失的链接")}
+          help={t(
+            "Links the crawler no longer finds",
+            "抓取程序已无法找到的链接",
+          )}
           checked={draft[group.hideLost] === "true"}
           onChange={(checked) =>
             patch({ [group.hideLost]: checked ? "true" : "" })
@@ -303,8 +315,11 @@ function Group<T extends Record<string, string>>({
         />
         <ToggleRow
           id={`${id}-broken`}
-          label="Hide broken links"
-          help="Links that point to a page that no longer loads"
+          label={t("Hide broken links", "隐藏失效链接")}
+          help={t(
+            "Links that point to a page that no longer loads",
+            "指向已无法加载页面的链接",
+          )}
           checked={draft[group.hideBroken] === "true"}
           onChange={(checked) =>
             patch({ [group.hideBroken]: checked ? "true" : "" })

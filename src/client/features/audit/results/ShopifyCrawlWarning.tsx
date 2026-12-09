@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -42,6 +43,7 @@ export function ShopifyCrawlWarning({
   projectId: string;
   audit: AuditResultsData["audit"];
 }) {
+  const { t } = useLocale();
   const host = extractHostname(audit.startUrl);
   const usedCredentialId = audit.config.crawlerCredentialId;
 
@@ -92,7 +94,7 @@ export function ShopifyCrawlWarning({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Run again
+      {t("Run again", "重新运行")}
     </button>
   );
 
@@ -105,7 +107,10 @@ export function ShopifyCrawlWarning({
     return signedAndStillLimited ? (
       <Notice
         icon={<ShieldWarningIcon />}
-        title="Shopify limited this crawl despite your signature"
+        title={t(
+          "Shopify limited this crawl despite your signature",
+          "Shopify 已限制此次抓取，尽管使用了签名",
+        )}
         actions={rerunButton}
       >
         To check that it was created for <code>{host}</code>, paste it again in{" "}
@@ -114,7 +119,7 @@ export function ShopifyCrawlWarning({
           to="/p/$projectId/settings/integrations"
           params={{ projectId }}
         >
-          Project settings
+          {t("Project settings", "项目设置")}
         </Link>
         . If it was, Shopify is still throttling this store: run the audit again
         later or with fewer pages.
@@ -130,14 +135,20 @@ export function ShopifyCrawlWarning({
         }
         actions={rerunButton}
       >
-        Run the audit again to crawl with it.
+        {t(
+          "Run the audit again to crawl with it.",
+          "重新运行审计以使用此签名抓取。",
+        )}
       </Notice>
     );
   }
 
   const setupHint = canStoreCrawlerAccess ? null : (
     <p>
-      A signature can't be saved here until crawler access is set up.{" "}
+      {t(
+        "A signature can't be saved here until crawler access is set up.",
+        "请先设置抓取授权，再在这里保存签名。",
+      )}{" "}
       <CrawlerAccessSetupHint />
     </p>
   );
@@ -147,8 +158,11 @@ export function ShopifyCrawlWarning({
       icon={<ShieldWarningIcon />}
       title={
         expiredCredential?.expiresAt
-          ? "Your Shopify signature for this store has expired"
-          : "Shopify limited this crawl"
+          ? t(
+              "Your Shopify signature for this store has expired",
+              "此商店的 Shopify 签名已过期",
+            )
+          : t("Shopify limited this crawl", "Shopify 限制了此次抓取")
       }
       actions={
         <>
@@ -159,7 +173,7 @@ export function ShopifyCrawlWarning({
             target="_blank"
             rel="noreferrer"
           >
-            Shopify's crawler access guide
+            {t("Shopify's crawler access guide", "Shopify 抓取授权指南")}
           </a>
         </>
       }
@@ -175,8 +189,10 @@ export function ShopifyCrawlWarning({
         </p>
       ) : (
         <p>
-          Shopify rate-limits crawlers it hasn't authorized, so parts of this
-          report are missing.
+          {t(
+            "Shopify rate-limits crawlers it hasn't authorized, so parts of this report are missing.",
+            "Shopify 会限制未授权抓取程序的请求速率，所以此报告缺少部分内容。",
+          )}
           {canStoreCrawlerAccess
             ? " If you own this store, authorizing OpenSEO takes about a minute."
             : null}
@@ -187,14 +203,16 @@ export function ShopifyCrawlWarning({
         <>
           <ol className="o-steps-list">
             <li>
-              In Shopify admin, go to Online Store → Preferences → Crawler
-              access and click Create signature.
+              {t(
+                "In Shopify admin, go to Online Store → Preferences → Crawler access and click Create signature.",
+                "在 Shopify 管理后台，前往「在线商店 → 偏好设置 → 抓取授权」，点击「创建签名」。",
+              )}
             </li>
             <li>
-              Pick the domain <code>{host}</code> and an expiry (up to 3
-              months).
+              {t("Pick the domain ", "选择域名 ")}
+              <code>{host}</code> and an expiry (up to 3 months).
             </li>
-            <li>Paste the two values below.</li>
+            <li>{t("Paste the two values below.", "在下方粘贴这两个值。")}</li>
           </ol>
           <div className="o-crawler-form">
             {/* Keyed by host: the report stays mounted when the audit changes. */}

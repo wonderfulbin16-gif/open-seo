@@ -132,7 +132,9 @@ export function TrackerEditor({
         return;
       }
       if (adding && !parsed.data.prompts?.length) {
-        setValidationError(new Error("Add at least one prompt."));
+        setValidationError(
+          new Error(t("Add at least one prompt.", "请至少添加一条提示词。")),
+        );
         return;
       }
       prepare.mutate(parsed.data);
@@ -153,15 +155,18 @@ export function TrackerEditor({
     >
       {!adding && !review && (
         <p className="text-(--o-ink-2)">
-          Brand details and competitors come from{" "}
+          {t(
+            "Brand details and competitors come from ",
+            "品牌和竞争对手信息来自",
+          )}
           <Link
             to="/p/$projectId/context"
             params={{ projectId }}
             className="o-ws-link"
           >
-            project context
+            {t("project context", "背景资料")}
           </Link>
-          .
+          {t(".", "。")}
         </p>
       )}
       {!adding && !review && schedule}
@@ -223,7 +228,10 @@ export function TrackerEditor({
                         onGeneratingChange={setGenerating}
                       />
                       <p className="text-xs text-(--o-ink-2)">
-                        Manage the active AI engines and country in{" "}
+                        {t(
+                          "Manage the active AI engines and country in ",
+                          "可管理启用的 AI 模型和国家或地区，详见",
+                        )}
                         <button
                           type="button"
                           className="o-ws-link"
@@ -231,7 +239,7 @@ export function TrackerEditor({
                         >
                           {t("Tracking settings", "跟踪设置")}
                         </button>
-                        .
+                        {t(".", "。")}
                       </p>
                     </>
                   )}

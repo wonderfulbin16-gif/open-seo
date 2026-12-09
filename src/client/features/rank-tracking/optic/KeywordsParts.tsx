@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { ExportMenu, SelectionDock } from "@/client/components/optic";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
 import { useState } from "react";
@@ -27,6 +28,7 @@ export function MoreMenu({
   refreshing: boolean;
   keywordCount: number;
 }) {
+  const { t } = useLocale();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
@@ -36,8 +38,8 @@ export function MoreMenu({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label="More actions"
-              title="More actions"
+              aria-label={t("More actions", "更多操作")}
+              title={t("More actions", "更多操作")}
             />
           }
         >
@@ -61,10 +63,15 @@ export function MoreMenu({
             <span className="rt-menu-text">
               <span>
                 {refreshing
-                  ? "Updating keyword stats…"
-                  : "Update keyword stats"}
+                  ? t("Updating keyword stats…", "正在更新关键词数据…")
+                  : t("Update keyword stats", "更新关键词数据")}
               </span>
-              <small>Volume, difficulty and CPC. Not positions.</small>
+              <small>
+                {t(
+                  "Volume, difficulty and CPC. Not positions.",
+                  "搜索量、难度和每次点击费用，排名不包含在内。",
+                )}
+              </small>
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -129,6 +136,7 @@ export function RefetchErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
@@ -140,7 +148,7 @@ export function RefetchErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : null}
-        Try again
+        {t("Try again", "重试")}
       </button>
     </div>
   );
@@ -160,6 +168,7 @@ export function KeywordDock({
   onExport: (format: "csv" | "sheets") => void;
   onRemove: () => void;
 }) {
+  const { t } = useLocale();
   const count = selectedRows.length;
   return (
     <SelectionDock
@@ -185,7 +194,7 @@ export function KeywordDock({
         onClick={onRemove}
       >
         <TrashIcon aria-hidden />
-        <span className="o-t">Remove</span>
+        <span className="o-t">{t("Remove", "移除")}</span>
       </button>
     </SelectionDock>
   );

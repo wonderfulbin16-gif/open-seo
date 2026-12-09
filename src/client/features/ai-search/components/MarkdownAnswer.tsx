@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,12 +12,15 @@ import { MARKDOWN_COMPONENTS } from "@/client/components/Markdown";
  * MARKDOWN_COMPONENTS): LLMs can be coaxed into emitting either.
  */
 export function MarkdownAnswer({ text }: { text: string }) {
+  const { t } = useLocale();
   const { thinking, body } = extractThinkingBlocks(text);
   const normalized = normalizeLlmMarkdown(body);
 
   if (normalized.trim().length === 0 && thinking.length === 0) {
     return (
-      <p className="pe-empty-answer">The model returned an empty answer.</p>
+      <p className="pe-empty-answer">
+        {t("The model returned an empty answer.", "模型返回了空白回答。")}
+      </p>
     );
   }
 
@@ -26,7 +30,7 @@ export function MarkdownAnswer({ text }: { text: string }) {
         <details key={index} className="pe-think">
           <summary>
             <CaretRightIcon aria-hidden />
-            How it reasoned
+            {t("How it reasoned", "推理过程")}
           </summary>
           <pre>{block}</pre>
         </details>

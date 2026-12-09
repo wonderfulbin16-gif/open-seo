@@ -52,7 +52,10 @@ export function LocalTrackerList({
       head={
         <PageHead
           title={t("Local SEO", "本地 SEO")}
-          description={DESCRIPTION}
+          description={t(
+            DESCRIPTION,
+            "查看每个商家在 Google 地图上各个周边点位的展示情况。",
+          )}
           actions={
             firstVisit ? null : (
               <button
@@ -103,7 +106,10 @@ export function LocalTrackerList({
                 </button>
               }
             >
-              {getStandardErrorMessage(query.error, "Something went wrong.")}
+              {getStandardErrorMessage(
+                query.error,
+                t("Something went wrong.", "出现问题。"),
+              )}
             </SectionMessage>
           ) : (
             <ul className="o-ls-list">
@@ -316,7 +322,10 @@ function DeleteDialog({
     onSuccess: async ({ deleted }) => {
       if (!deleted) {
         toast.error(
-          "Wait for the current check to finish, then delete this business.",
+          t(
+            "Wait for the current check to finish, then delete this business.",
+            "请在当前检查完成后删除此商家。",
+          ),
         );
         return;
       }
@@ -329,7 +338,7 @@ function DeleteDialog({
         queryKey: ["localSeo", projectId, "trackers"],
       });
       onClose();
-      toast.success("Business deleted");
+      toast.success(t("Business deleted", "已删除商家"));
     },
   });
   return (

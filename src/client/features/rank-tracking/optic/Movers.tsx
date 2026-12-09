@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
@@ -23,6 +24,7 @@ export function MoversColumn({
   compared: boolean;
   onOpenKeyword: (row: RankTrackingRow) => void;
 }) {
+  const { t } = useLocale();
   const { gains, drops } = useMemo(
     () => biggestMoves(rows, device, depth, MOVER_LIMIT),
     [rows, device, depth],
@@ -33,18 +35,24 @@ export function MoversColumn({
     <div className="o-serp rt-movers">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Biggest moves
+          {t("Biggest moves", "排名变动最大")}
           <span className="o-hint">since {since}</span>
         </h3>
       </div>
       <div className="o-serp-body">
         {!hasChecks ? (
           <p className="rt-movers-empty">
-            Moves show here once the keywords have been checked twice.
+            {t(
+              "Moves show here once the keywords have been checked twice.",
+              "关键词完成两次检查后，此处将显示排名变化。",
+            )}
           </p>
         ) : !compared ? (
           <p className="rt-movers-empty">
-            Nothing to compare yet. Moves show after the next check.
+            {t(
+              "Nothing to compare yet. Moves show after the next check.",
+              "暂无对比数据，下次检查后将显示排名变化。",
+            )}
           </p>
         ) : none ? (
           <p className="rt-movers-empty">No keyword moved since {since}.</p>
@@ -52,7 +60,7 @@ export function MoversColumn({
           <>
             {gains.length > 0 ? (
               <MoverGroup
-                title="Up"
+                title={t("Up", "上升")}
                 movers={gains}
                 device={device}
                 depth={depth}
@@ -61,7 +69,7 @@ export function MoversColumn({
             ) : null}
             {drops.length > 0 ? (
               <MoverGroup
-                title="Down"
+                title={t("Down", "下降")}
                 movers={drops}
                 device={device}
                 depth={depth}

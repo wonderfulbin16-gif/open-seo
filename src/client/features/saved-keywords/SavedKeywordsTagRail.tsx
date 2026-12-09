@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { fmtInt } from "@/client/components/optic";
 import { resolveTagColor } from "@/shared/tag-colors";
@@ -22,6 +23,7 @@ export function SavedKeywordsTagRail({
   onChange: (tagIds: string[]) => void;
   onManage: () => void;
 }) {
+  const { t } = useLocale();
   const toggle = (tagId: string) =>
     onChange(
       selectedIds.includes(tagId)
@@ -30,14 +32,18 @@ export function SavedKeywordsTagRail({
     );
   return (
     <div className="o-sk-rail">
-      <div className="o-sk-rail-tags" role="group" aria-label="Show tags">
+      <div
+        className="o-sk-rail-tags"
+        role="group"
+        aria-label={t("Show tags", "显示标签")}
+      >
         <button
           type="button"
           className="o-sk-tag"
           aria-pressed={selectedIds.length === 0}
           onClick={() => onChange([])}
         >
-          All keywords
+          {t("All keywords", "所有关键词")}
           {total != null ? <span className="o-n">{fmtInt(total)}</span> : null}
         </button>
         {tags.map((tag) => (
@@ -62,7 +68,7 @@ export function SavedKeywordsTagRail({
         onClick={onManage}
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-t">Manage tags</span>
+        <span className="o-t">{t("Manage tags", "管理标签")}</span>
       </button>
     </div>
   );

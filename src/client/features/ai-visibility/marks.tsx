@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -37,24 +38,31 @@ export function answerResult(
   return "absent";
 }
 
-export function answerResultLabel(engine: AiEngine, result: AnswerResult) {
+export function answerResultLabel(
+  engine: AiEngine,
+  result: AnswerResult,
+  t: ReturnType<typeof useLocale>["t"],
+) {
   switch (result) {
     case "mentioned-cited":
-      return "Mentioned and cited";
+      return t("Mentioned and cited", "已提及并引用");
     case "mentioned":
-      return "Mentioned, not cited";
+      return t("Mentioned, not cited", "已提及，未引用");
     case "cited":
-      return "Cited, not mentioned";
+      return t("Cited, not mentioned", "已引用，未提及");
     case "absent":
-      return "Not mentioned";
+      return t("Not mentioned", "未提及");
     case "no-answer":
-      return aiNoAnswerLabel(engine);
+      return t(
+        aiNoAnswerLabel(engine),
+        engine === "google_ai_overview" ? "未显示 AI 概览" : "没有有效回答",
+      );
     case "failed":
-      return "Collection failed";
+      return t("Collection failed", "收集失败");
     case "pending":
-      return "Collecting";
+      return t("Collecting", "正在收集");
     case "none":
-      return "Not collected";
+      return t("Not collected", "尚未收集");
   }
 }
 
@@ -77,11 +85,12 @@ export function ResultMark({ result }: { result: AnswerResult }) {
 
 /** The marks' key, for a table footer. */
 export function ResultLegend() {
+  const { t } = useLocale();
   const items: [AnswerResult, string][] = [
-    ["mentioned-cited", "Mentioned and cited"],
-    ["mentioned", "Mentioned"],
-    ["absent", "Not mentioned"],
-    ["no-answer", "No answer"],
+    ["mentioned-cited", t("Mentioned and cited", "已提及并引用")],
+    ["mentioned", t("Mentioned", "已提及")],
+    ["absent", t("Not mentioned", "未提及")],
+    ["no-answer", t("No answer", "没有回答")],
   ];
   return (
     <span className="av-legend">
@@ -150,6 +159,7 @@ export function Delta({
   /** Leave off the unit where a heading already names it. */
   short?: boolean;
 }) {
+  const { t } = useLocale();
   if (change == null) return null;
   const rounded = Math.round(change * 10) / 10;
   const dir = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
@@ -157,11 +167,14 @@ export function Delta({
     <span
       className="av-delta"
       data-dir={dir}
-      title={`${dir === "down" ? "Down" : dir === "up" ? "Up" : "No change"} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`}
+      title={t(
+        `${dir === "down" ? "Down" : dir === "up" ? "Up" : "No change"} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`,
+        `较上一周期${dir === "down" ? "下降" : dir === "up" ? "上升" : "持平"} ${Math.abs(rounded).toFixed(1)} 个百分点`,
+      )}
     >
       {dir === "up" ? "+" : dir === "down" ? "−" : "±"}
       {Math.abs(rounded).toFixed(1)}
-      {short ? null : <small> pts</small>}
+      {short ? null : <small>{t(" pts", " 个百分点")}</small>}
     </span>
   );
 }

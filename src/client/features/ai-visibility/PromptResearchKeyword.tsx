@@ -115,7 +115,10 @@ export function PromptResearchKeyword({
     body = (
       <>
         <p className="o-sr o-load-sr" role="status">
-          Finding the questions people ask about “{keyword}”
+          {t(
+            `Finding the questions people ask about “${keyword}”`,
+            `正在查找与「${keyword}」有关的常见问题`,
+          )}
         </p>
         <div
           className="o-tbl o-skeleton av-rtbl"
@@ -260,7 +263,7 @@ export function PromptResearchKeyword({
         <Panel className="o-results" labelledBy="av-research-title">
           <header className="o-res-head">
             <h2 className="o-panel-title" id="av-research-title">
-              Questions about “{keyword}”
+              {t(`Questions about “${keyword}”`, `关于「${keyword}」的问题`)}
               {research.data ? (
                 <span className="o-count">{prompts.length}</span>
               ) : null}
@@ -268,14 +271,17 @@ export function PromptResearchKeyword({
             {research.data && prompts.length ? (
               <span className="av-research-sum">
                 <span>
-                  <b>{named}</b> named
+                  <b>{named}</b>
+                  {t(" named", " 条被提及")}
                 </span>
                 <span>
-                  <b>{cited}</b> cited
+                  <b>{cited}</b>
+                  {t(" cited", " 条被引用")}
                 </span>
                 {trackedCount ? (
                   <span>
-                    <b>{trackedCount}</b> tracked
+                    <b>{trackedCount}</b>
+                    {t(" tracked", " 条已跟踪")}
                   </span>
                 ) : null}
               </span>

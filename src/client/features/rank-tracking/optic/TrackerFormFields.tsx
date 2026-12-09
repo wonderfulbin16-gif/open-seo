@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
 import { pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
@@ -18,6 +19,7 @@ import {
   browserTimeZoneLabel,
   describeSchedule,
   WEEKDAYS,
+  weekdayLabel,
   type LocalScheduleTime,
 } from "../scheduleTime";
 import { type SaveConfigInput } from "../useSaveConfigMutations";
@@ -53,11 +55,6 @@ export type FormValues = Omit<SaveConfigInput, "scheduleTime"> & {
 };
 
 type Schedule = RankTrackingConfig["scheduleInterval"];
-
-const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
-  value: index,
-  label: day,
-}));
 
 export function FieldRow({
   label,
@@ -115,11 +112,12 @@ export function TargetingField({
   countryCode: string;
   error?: string;
 }) {
+  const { t } = useLocale();
   // Warm the city list the moment local targeting is in play.
   usePrewarmSerpLocations(countryCode, mode === "local");
   return (
     <FieldRow
-      label="Where to search from"
+      label={t("Where to search from", "搜索位置")}
       error={error}
       hint={
         mode === "local"
@@ -129,12 +127,12 @@ export function TargetingField({
     >
       <div className="rt-targeting">
         <Seg
-          label="Where to search from"
+          label={t("Where to search from", "搜索位置")}
           value={mode}
           onChange={onMode}
           options={[
-            { value: "national", label: "Whole country" },
-            { value: "local", label: "A city or region" },
+            { value: "national", label: t("Whole country", "整个国家或地区") },
+            { value: "local", label: t("A city or region", "城市或地区") },
           ]}
         />
         {mode === "local" ? (
@@ -143,7 +141,7 @@ export function TargetingField({
               value={locationName}
               onChange={onLocationName}
               countryCode={countryCode}
-              label="City or region"
+              label={t("City or region", "城市或地区")}
               trigger={
                 <button
                   type="button"
@@ -169,11 +167,11 @@ export function TargetingField({
   );
 }
 
-const SCHEDULES: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "manual", label: "By hand" },
+const SCHEDULES: { value: Schedule; label: readonly [string, string] }[] = [
+  { value: "daily", label: ["Daily", "每天"] },
+  { value: "weekly", label: ["Weekly", "每周"] },
+  { value: "monthly", label: ["Monthly", "每月"] },
+  { value: "manual", label: ["By hand", "手动"] },
 ];
 
 export function ScheduleRow({
@@ -191,30 +189,41 @@ export function ScheduleRow({
   showTime: boolean;
   onShowTime: () => void;
 }) {
+  const { locale, t } = useLocale();
+  const weekdayItems = WEEKDAYS.map((_, index) => ({
+    value: index,
+    label: weekdayLabel(index, locale),
+  }));
   const id = useId();
   return (
     <div className="rt-field">
-      <span className="rt-label">Schedule</span>
+      <span className="rt-label">{t("Schedule", "检查计划")}</span>
       <Seg
         block
-        label="Schedule"
+        label={t("Schedule", "检查计划")}
         value={schedule}
         onChange={onSchedule}
-        options={SCHEDULES}
+        options={SCHEDULES.map((item) => ({
+          ...item,
+          label: t(...item.label),
+        }))}
       />
       {schedule === "manual" ? (
         <p className="rt-hint">
-          Positions are only checked when you press Check now.
+          {t(
+            "Positions are only checked when you press Check now.",
+            "点击「立即检查」时才会检查排名。",
+          )}
         </p>
       ) : (
         <>
           <p className="rt-hint">
-            {describeSchedule(schedule, time)}
+            {describeSchedule(schedule, time, locale)}
             {showTime ? null : (
               <>
                 {" · "}
                 <button type="button" className="rt-link" onClick={onShowTime}>
-                  Change time
+                  {t("Change time", "更改时间")}
                 </button>
               </>
             )}
@@ -223,20 +232,20 @@ export function ScheduleRow({
             <div className="rt-time">
               {schedule === "weekly" ? (
                 <Select
-                  items={WEEKDAY_ITEMS}
+                  items={weekdayItems}
                   value={time.weekday}
                   onValueChange={(weekday) => {
                     if (weekday !== null) onTime({ ...time, weekday });
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Day of the week"
+                    aria-label={t("Day of the week", "星期几")}
                     className="rt-select"
                   >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {WEEKDAY_ITEMS.map((item) => (
+                    {weekdayItems.map((item) => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -248,7 +257,7 @@ export function ScheduleRow({
                 <input
                   id={`${id}-time`}
                   type="time"
-                  aria-label="Time of day"
+                  aria-label={t("Time of day", "检查时间")}
                   value={`${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`}
                   onChange={(event) => {
                     const [hour, minute] = event.target.value
@@ -265,7 +274,10 @@ export function ScheduleRow({
           ) : null}
           {schedule === "daily" ? (
             <p className="rt-hint" data-tone="warn">
-              Daily checks use 7× the credits of weekly ones.
+              {t(
+                "Daily checks use 7× the credits of weekly ones.",
+                "每日检查消耗的积分是每周检查的 7 倍。",
+              )}
             </p>
           ) : null}
         </>
@@ -289,9 +301,10 @@ export function DomainInputRow({
   onChange: (value: string) => void;
   onBlur: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <FieldRow
-      label="Domain"
+      label={t("Domain", "域名")}
       htmlFor={id}
       error={error}
       hint="Subdomains count separately."

@@ -86,7 +86,10 @@ function RankTrackingConfigRoute() {
             >
               {getStandardErrorMessage(
                 configsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t(
+                  "Something went wrong. Try again in a moment.",
+                  "出现问题，请稍后重试。",
+                ),
               )}
             </SectionMessage>
           ) : (

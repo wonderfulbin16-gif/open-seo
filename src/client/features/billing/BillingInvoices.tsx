@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { DownloadSimpleIcon, ReceiptIcon } from "@phosphor-icons/react";
@@ -27,8 +28,8 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
-function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, dateFormat);
+function formatDate(epochMs: number, locale?: string) {
+  return new Date(epochMs).toLocaleDateString(locale, dateFormat);
 }
 
 function formatAmount(total: number, currency: string) {
@@ -47,63 +48,80 @@ type Invoice = Awaited<
   ReturnType<typeof listBillingInvoices>
 >["invoices"][number];
 
-const COLUMNS: GridColumn<Invoice>[] = [
-  {
-    id: "number",
-    header: "Invoice",
-    width: "minmax(130px, 1fr)",
-    cell: (invoice) => (
-      <span className="o-ws-strong">{invoice.number ?? "—"}</span>
-    ),
-  },
-  {
-    id: "date",
-    header: "Date",
-    width: "120px",
-    cell: (invoice) => (
-      <span className="o-ws-muted">{formatDate(invoice.createdAt)}</span>
-    ),
-  },
-  {
-    id: "period",
-    header: "Billing period",
-    width: "minmax(200px, 1.2fr)",
-    hideBelow: 700,
-    cell: (invoice) => (
-      <span className="o-ws-muted">
-        {invoice.periodStart !== null && invoice.periodEnd !== null
-          ? `${formatDate(invoice.periodStart)} – ${formatDate(invoice.periodEnd)}`
-          : "—"}
-      </span>
-    ),
-  },
-  {
-    id: "amount",
-    header: "Amount",
-    width: "110px",
-    align: "end",
-    cell: (invoice) => formatAmount(invoice.total, invoice.currency),
-  },
-  {
-    id: "status",
-    header: "Status",
-    width: "100px",
-    cell: (invoice) => (
-      <span
-        className="o-ws-status o-ws-cap"
-        data-tone={
-          invoice.status === "paid"
-            ? "ok"
-            : invoice.status === "open"
-              ? "warn"
-              : undefined
-        }
-      >
-        {invoice.status}
-      </span>
-    ),
-  },
-];
+const INVOICE_STATUS_ZH = new Map([
+  ["open", "待付款"],
+  ["paid", "已付款"],
+  ["uncollectible", "无法收款"],
+  ["void", "已作废"],
+]);
+
+function columns(
+  t: ReturnType<typeof useLocale>["t"],
+  dateLocale?: string,
+): GridColumn<Invoice>[] {
+  return [
+    {
+      id: "number",
+      header: t("Invoice", "发票"),
+      width: "minmax(130px, 1fr)",
+      cell: (invoice) => (
+        <span className="o-ws-strong">{invoice.number ?? "—"}</span>
+      ),
+    },
+    {
+      id: "date",
+      header: t("Date", "日期"),
+      width: "120px",
+      cell: (invoice) => (
+        <span className="o-ws-muted">
+          {formatDate(invoice.createdAt, dateLocale)}
+        </span>
+      ),
+    },
+    {
+      id: "period",
+      header: t("Billing period", "计费周期"),
+      width: "minmax(200px, 1.2fr)",
+      hideBelow: 700,
+      cell: (invoice) => (
+        <span className="o-ws-muted">
+          {invoice.periodStart !== null && invoice.periodEnd !== null
+            ? `${formatDate(invoice.periodStart, dateLocale)} – ${formatDate(invoice.periodEnd, dateLocale)}`
+            : "—"}
+        </span>
+      ),
+    },
+    {
+      id: "amount",
+      header: t("Amount", "金额"),
+      width: "110px",
+      align: "end",
+      cell: (invoice) => formatAmount(invoice.total, invoice.currency),
+    },
+    {
+      id: "status",
+      header: t("Status", "状态"),
+      width: "100px",
+      cell: (invoice) => (
+        <span
+          className="o-ws-status o-ws-cap"
+          data-tone={
+            invoice.status === "paid"
+              ? "ok"
+              : invoice.status === "open"
+                ? "warn"
+                : undefined
+          }
+        >
+          {t(
+            invoice.status,
+            INVOICE_STATUS_ZH.get(invoice.status) ?? invoice.status,
+          )}
+        </span>
+      ),
+    },
+  ];
+}
 
 /** Invoice emails and the newest invoices, the billing Invoices tab.
  *  Owner-only at the call site, as the server enforces: invoices show the
@@ -126,6 +144,7 @@ function InvoiceEmailsToggle({
 }: {
   invoiceEmailsEnabled: boolean;
 }) {
+  const { t } = useLocale();
   const switchId = useId();
   const mutation = useMutation({
     mutationFn: (enabled: boolean) => setInvoiceEmails({ data: { enabled } }),
@@ -145,14 +164,23 @@ function InvoiceEmailsToggle({
   return (
     <div className="o-ws-invoice-emails">
       <Row
-        label="Email me a receipt for each invoice"
+        label={t(
+          "Email me a receipt for each invoice",
+          "将每张发票的收据发到我的邮箱",
+        )}
         htmlFor={switchId}
-        description="Stripe sends the receipt to the billing email on your account after each payment."
+        description={t(
+          "Stripe sends the receipt to the billing email on your account after each payment.",
+          "每次付款后，Stripe 会将收据发送到账号的账单邮箱。",
+        )}
         error={
           mutation.isError
             ? getStandardErrorMessage(
                 mutation.error,
-                "We couldn't save this setting. Please try again.",
+                t(
+                  "We couldn't save this setting. Please try again.",
+                  "无法保存此设置，请重试。",
+                ),
               )
             : undefined
         }
@@ -169,17 +197,21 @@ function InvoiceEmailsToggle({
 }
 
 function InvoiceTable() {
+  const { locale, t } = useLocale();
   const invoicesQuery = useQuery(invoicesQueryOptions);
 
   if (invoicesQuery.isPending) {
-    return <GhostRows rows={3} label="Loading invoices" />;
+    return <GhostRows rows={3} label={t("Loading invoices", "正在加载发票")} />;
   }
 
   if (invoicesQuery.isError) {
     return (
       <LoadError
         error={invoicesQuery.error}
-        fallback="We couldn't load your invoices. Please try again."
+        fallback={t(
+          "We couldn't load your invoices. Please try again.",
+          "无法加载发票，请重试。",
+        )}
         onRetry={() => void invoicesQuery.refetch()}
         retrying={invoicesQuery.isFetching}
       />
@@ -190,8 +222,15 @@ function InvoiceTable() {
 
   if (invoices.length === 0) {
     return (
-      <SectionMessage compact icon={ReceiptIcon} title="No invoices yet">
-        Invoices for your plan and credit purchases show up here.
+      <SectionMessage
+        compact
+        icon={ReceiptIcon}
+        title={t("No invoices yet", "暂无发票")}
+      >
+        {t(
+          "Invoices for your plan and credit purchases show up here.",
+          "套餐和积分购买的发票会显示在这里。",
+        )}
       </SectionMessage>
     );
   }
@@ -199,8 +238,8 @@ function InvoiceTable() {
   return (
     <>
       <DataGrid
-        label="Invoices"
-        columns={COLUMNS}
+        label={t("Invoices", "发票")}
+        columns={columns(t, locale === "zh-CN" ? locale : undefined)}
         rows={invoices}
         getRowId={(invoice) => invoice.id}
         actionsWidth="84px"
@@ -212,7 +251,10 @@ function InvoiceTable() {
               target="_blank"
               rel="noreferrer"
               className={btnClass("quiet", "sm")}
-              aria-label={`Download ${invoice.number ?? "invoice"} PDF`}
+              aria-label={t(
+                `Download ${invoice.number ?? "invoice"} PDF`,
+                `下载${invoice.number ? ` ${invoice.number} ` : ""}发票 PDF`,
+              )}
             >
               <DownloadSimpleIcon aria-hidden />
               PDF
@@ -222,8 +264,10 @@ function InvoiceTable() {
       />
       {hasMore ? (
         <p className="o-ws-table-foot">
-          Showing your newest invoices. Find older invoices under Manage
-          subscription.
+          {t(
+            "Showing your newest invoices. Find older invoices under Manage subscription.",
+            "当前显示最新发票。可在「管理订阅」中查看更早的发票。",
+          )}
         </p>
       ) : null}
     </>

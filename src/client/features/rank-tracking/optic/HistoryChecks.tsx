@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Fragment, useMemo } from "react";
 import { CopyIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { reverse } from "remeda";
@@ -77,6 +78,7 @@ export function CheckList({
   depth: number;
   keyword: string;
 }) {
+  const { t } = useLocale();
   // One line per check, with each device side by side.
   const checks = useMemo(() => {
     const byDate = new Map<
@@ -92,7 +94,7 @@ export function CheckList({
   }, [historyRows]);
   const copy = () => {
     void copyText(buildCsv(HISTORY_HEADERS, historyRows.map(exportRow)));
-    toast.success("Copied to clipboard");
+    toast.success(t("Copied to clipboard", "已复制到剪贴板"));
     captureClientEvent("rank_tracking:keyword_trend_copy");
   };
   const download = () => {
@@ -112,7 +114,8 @@ export function CheckList({
     <section className="rt-history-list">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Every check<span className="o-hint">{checks.length}</span>
+          {t("Every check", "每次检查")}
+          <span className="o-hint">{checks.length}</span>
         </h3>
         <div className="rt-history-actions">
           <button
@@ -121,7 +124,7 @@ export function CheckList({
             onClick={copy}
           >
             <CopyIcon aria-hidden />
-            Copy
+            {t("Copy", "复制")}
           </button>
           <button
             type="button"
@@ -129,7 +132,7 @@ export function CheckList({
             onClick={download}
           >
             <DownloadSimpleIcon aria-hidden />
-            Download CSV
+            {t("Download CSV", "下载 CSV")}
           </button>
         </div>
       </div>
@@ -141,13 +144,15 @@ export function CheckList({
         <table>
           <thead>
             <tr>
-              <th>Date</th>
+              <th>{t("Date", "日期")}</th>
               {devices.map((device) => (
                 <Fragment key={device}>
                   <th className="rt-num">
-                    {devices.length > 1 ? deviceLabel(device) : "Position"}
+                    {devices.length > 1
+                      ? deviceLabel(device)
+                      : t("Position", "排名")}
                   </th>
-                  <th className="rt-num rt-chg">Change</th>
+                  <th className="rt-num rt-chg">{t("Change", "变化")}</th>
                 </Fragment>
               ))}
             </tr>
@@ -166,7 +171,10 @@ export function CheckList({
                         ) : r.position === null ? (
                           <span
                             className="rt-pos-note"
-                            title="Not ranking, or incomplete results"
+                            title={t(
+                              "Not ranking, or incomplete results",
+                              "未获得排名，或结果不完整",
+                            )}
                           >
                             Not in top {depth}
                           </span>

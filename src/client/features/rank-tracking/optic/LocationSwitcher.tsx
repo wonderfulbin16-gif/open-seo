@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useNavigate } from "@tanstack/react-router";
 import { CaretDownIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -32,6 +33,7 @@ export function LocationSwitcher({
   search: RankTrackingDetailSearch;
   onAddLocation: () => void;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const domainLocations = activeConfigs.filter(
     (other) => other.domain === config.domain,
@@ -110,7 +112,7 @@ export function LocationSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuItem className="rt-loc-add" onClick={onAddLocation}>
           <PlusIcon aria-hidden />
-          Add location
+          {t("Add location", "添加位置")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

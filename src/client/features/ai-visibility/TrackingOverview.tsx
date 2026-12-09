@@ -19,12 +19,18 @@ type Days = 7 | 28 | 90;
 export type ShareOfVoice = { share: number; rank: number; brands: number };
 
 /** What the numbers can't show; an empty period is said by the chart. */
-function notice(trend: AiTrend) {
+function notice(trend: AiTrend, t: ReturnType<typeof useLocale>["t"]) {
   switch (trend.comparison) {
     case "incomplete":
-      return "Fewer than 90% of planned answers were collected in one period, so no change is shown.";
+      return t(
+        "Fewer than 90% of planned answers were collected in one period, so no change is shown.",
+        "有一个周期的实际回答数低于计划数的 90%，因此不显示变化。",
+      );
     case "scope_changed":
-      return "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.";
+      return t(
+        "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.",
+        "两个周期没有在同一市场、同一品牌下重复采集到相同提示词和模型的回答。跟踪范围已变更，无法比较。",
+      );
     default:
       return null;
   }
@@ -53,14 +59,14 @@ export function TrackingOverview({
   /** Notices about the latest run, shown under the numbers. */
   notices?: ReactNode;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [days, setDays] = useState<Days>(DEFAULT_AI_TREND_DAYS);
   const query = useQuery(aiTrendQueryOptions(projectId, days));
   const trend = query.data;
-  const message = trend ? notice(trend) : null;
+  const message = trend ? notice(trend, t) : null;
   const warning =
     trend?.comparison === "incomplete" || trend?.comparison === "scope_changed";
-  const points = trend ? trendPoints(trend) : [];
+  const points = trend ? trendPoints(trend, locale) : [];
   const byModel = trend && trend.engines.length > 1 ? trend.engines : null;
   const compared = trend?.comparison === "comparable";
 
@@ -183,7 +189,8 @@ export function TrackingOverview({
               {t("Visibility over time", "可见性趋势")}
               {trend ? (
                 <span className="o-hint">
-                  {aiDay(trend.current.start)} – {aiDay(trend.current.end)}
+                  {aiDay(trend.current.start, locale)} –{" "}
+                  {aiDay(trend.current.end, locale)}
                 </span>
               ) : null}
             </h3>
@@ -191,7 +198,7 @@ export function TrackingOverview({
               {SERIES.map((series) => (
                 <span key={series.key} className={series.className}>
                   <i aria-hidden />
-                  {series.label}
+                  {t(series.label, series.labelZh)}
                 </span>
               ))}
             </span>

@@ -376,7 +376,7 @@ function ReportMeta({
   onShare?: () => void;
 }) {
   const { locale, t } = useLocale();
-  const kind = reportKind(report);
+  const kind = reportKind(report, locale);
   return (
     <dl className="o-rd-meta">
       <div>

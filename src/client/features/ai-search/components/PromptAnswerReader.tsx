@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import {
   WarningIcon,
@@ -39,6 +40,7 @@ export function Reader({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const { t } = useLocale();
   const label = formatModelLabel(entry.model);
   const head = (
     <header className="pe-reader-head">
@@ -48,15 +50,19 @@ export function Reader({
         <span className="pe-model-id">{entry.modelName}</span>
       ) : null}
       <span className="o-grow" />
-      {answered ? <span className="pe-when">Answered {answered}</span> : null}
+      {answered ? (
+        <span className="pe-when">
+          {t(`Answered ${answered}`, `${answered}回答`)}
+        </span>
+      ) : null}
       {entry.status === "success" && entry.text.trim() ? (
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm"
-          onClick={() => void copyAnswer(label, entry.text)}
+          onClick={() => void copyAnswer(label, entry.text, t)}
         >
           <CopyIcon aria-hidden />
-          Copy answer
+          {t("Copy answer", "复制回答")}
         </button>
       ) : null}
     </header>
@@ -73,7 +79,11 @@ export function Reader({
         <SectionMessage
           icon={skipped ? SkipForwardIcon : WarningIcon}
           tone={skipped ? "neutral" : "bad"}
-          title={skipped ? `${label} was skipped` : `${label} didn't answer`}
+          title={
+            skipped
+              ? t(`${label} was skipped`, `已跳过 ${label}`)
+              : t(`${label} didn't answer`, `${label} 未回答`)
+          }
           divider
           actions={
             skipped ? null : (
@@ -88,7 +98,7 @@ export function Reader({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Ask again
+                {t("Ask again", "再次提问")}
               </button>
             )
           }
@@ -114,23 +124,32 @@ export function Reader({
           <MarkdownAnswer text={entry.text} />
         </div>
       </div>
-      <aside className="pe-reader-side" aria-label={`${label}'s sources`}>
+      <aside
+        className="pe-reader-side"
+        aria-label={t(`${label}'s sources`, `${label} 的引用来源`)}
+      >
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Sources
+            {t("Sources", "引用来源")}
             <span className="o-hint o-tnum">{entry.citations.length}</span>
           </h3>
           {matches > 0 ? (
             <span className="pe-match-count">
-              {matches} match {brand}
+              {t(`${matches} match ${brand}`, `${matches} 条来源匹配 ${brand}`)}
             </span>
           ) : null}
         </div>
         {entry.citations.length === 0 ? (
           <p className="pe-side-empty">
             {entry.webSearch
-              ? `${label} searched the web but cited no sources.`
-              : `${label} answered from what it already knew, so it cites no sources.`}
+              ? t(
+                  `${label} searched the web but cited no sources.`,
+                  `${label} 搜索了网页，但没有引用来源。`,
+                )
+              : t(
+                  `${label} answered from what it already knew, so it cites no sources.`,
+                  `${label} 根据已有知识回答，未列出引用来源。`,
+                )}
           </p>
         ) : (
           <ol className="o-serp-list pe-sources">
@@ -148,7 +167,7 @@ export function Reader({
           <>
             <div className="o-sub-head pe-side-gap">
               <h3 className="o-sub-title">
-                Searched for
+                {t("Searched for", "搜索过的词")}
                 <span className="o-hint o-tnum">
                   {entry.fanOutQueries.length}
                 </span>
@@ -162,7 +181,10 @@ export function Reader({
                     to="/p/$projectId/keywords"
                     params={{ projectId }}
                     search={{ q: query }}
-                    title={`Research “${query}” in Keyword Research`}
+                    title={t(
+                      `Research “${query}” in Keyword Research`,
+                      `在关键词研究中查看「${query}」`,
+                    )}
                   >
                     <MagnifyingGlassIcon aria-hidden />
                     <span className="o-url">{query}</span>
@@ -225,11 +247,15 @@ function SourceRow({
   );
 }
 
-async function copyAnswer(model: string, text: string) {
+async function copyAnswer(
+  model: string,
+  text: string,
+  t: ReturnType<typeof useLocale>["t"],
+) {
   try {
     await copyText(text);
-    toast.success(`Copied ${model}'s answer`);
+    toast.success(t(`Copied ${model}'s answer`, `已复制 ${model} 的回答`));
   } catch {
-    toast.error("Couldn't copy to the clipboard");
+    toast.error(t("Couldn't copy to the clipboard", "无法复制到剪贴板"));
   }
 }

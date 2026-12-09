@@ -154,7 +154,7 @@ export function RankingsPanel({
   const device = config.devices === "mobile" ? "mobile" : "desktop";
   const data = resultsQuery.data;
   const summary = data ? summarise(data.rows, device, config.serpDepth) : null;
-  const vs = "vs a week earlier";
+  const vs = t("vs a week earlier", "与一周前相比");
 
   return (
     <DashPanel
@@ -165,16 +165,19 @@ export function RankingsPanel({
         <MetaParts
           parts={[
             config.domain,
-            config.devices === "both" && "desktop",
+            config.devices === "both" && t("desktop", "桌面端"),
             config.lastRunCompletedAt &&
-              `checked ${formatDay(config.lastRunCompletedAt)}`,
+              t(
+                `checked ${formatDay(config.lastRunCompletedAt)}`,
+                `${formatDay(config.lastRunCompletedAt)}检查`,
+              ),
           ]}
         />
       }
       action={
         configs.length > 1 ? (
           <PanelLink to="/p/$projectId/rank-tracking" params={{ projectId }}>
-            {t("All", "全部")} {configs.length} sites
+            {t(`All ${configs.length} sites`, `全部 ${configs.length} 个网站`)}
           </PanelLink>
         ) : (
           <PanelLink
@@ -221,8 +224,10 @@ export function RankingsPanel({
           </span>
           <h3>{t("Waiting for the first check", "等待首次检查")}</h3>
           <p>
-            Positions for {fmtInt(config.keywordCount)} keywords appear here
-            once {config.domain} has been checked.
+            {t(
+              `Positions for ${fmtInt(config.keywordCount)} keywords appear here once ${config.domain} has been checked.`,
+              `首次检查 ${config.domain} 后，这里将显示 ${fmtInt(config.keywordCount)} 个关键词的排名。`,
+            )}
           </p>
         </div>
       ) : (
@@ -259,14 +264,19 @@ export function RankingsPanel({
             </h3>
             {summary.hasPrevious ? (
               <span className="o-hint o-tnum">
-                {fmtInt(summary.up)} up · {fmtInt(summary.down)} down of{" "}
-                {fmtInt(data?.rows.length ?? 0)}
+                {t(
+                  `${fmtInt(summary.up)} up · ${fmtInt(summary.down)} down of ${fmtInt(data?.rows.length ?? 0)}`,
+                  `升 ${fmtInt(summary.up)} · 降 ${fmtInt(summary.down)} · 共 ${fmtInt(data?.rows.length ?? 0)} 项`,
+                )}
               </span>
             ) : null}
           </div>
           {!summary.hasPrevious ? (
             <p className="o-dash-quiet">
-              Moves show after the next check, compared with this one.
+              {t(
+                "Moves show after the next check, compared with this one.",
+                "下次检查后将显示相对于本次的排名变动。",
+              )}
             </p>
           ) : summary.moves.length === 0 ? (
             <p className="o-dash-quiet">

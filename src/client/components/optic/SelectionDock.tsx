@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { fmtInt } from "./format";
@@ -24,6 +25,7 @@ export function SelectionDock({
   onClear: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const selecting = count > 0;
   return (
     <div className="o-dock" data-selecting={selecting ? "" : undefined}>
@@ -32,15 +34,16 @@ export function SelectionDock({
         data-glass="bar"
         data-off={selecting ? undefined : ""}
         role="toolbar"
-        aria-label="Selection"
+        aria-label={t("Selection", "选择项")}
         aria-hidden={selecting ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
-          <b>{fmtInt(count)}</b> {count === 1 ? noun.one : noun.many}
+          <b>{fmtInt(count)}</b>{" "}
+          {t(count === 1 ? noun.one : noun.many, "项已选中")}
         </span>
         {onSelectAll && count < total ? (
           <button type="button" className="o-link" onClick={onSelectAll}>
-            Select all {fmtInt(total)}
+            {t(`Select all ${fmtInt(total)}`, `全选 ${fmtInt(total)} 项`)}
           </button>
         ) : null}
         <span className="o-bar-sep" aria-hidden />
@@ -49,7 +52,7 @@ export function SelectionDock({
         <button
           type="button"
           className="o-btn o-btn-quiet o-icon-btn"
-          aria-label="Clear selection"
+          aria-label={t("Clear selection", "清除选择")}
           onClick={onClear}
         >
           <XIcon aria-hidden />

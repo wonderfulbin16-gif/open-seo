@@ -100,7 +100,10 @@ export function OverviewPanel({
             </Metric>
             <Metric
               label={t("Link spam score", "外链垃圾评分")}
-              help="How spammy the links pointing here look, 0–100. Lower is better."
+              help={t(
+                "How spammy the links pointing here look, 0–100. Lower is better.",
+                "指向此网站的链接疑似垃圾的程度，范围为 0 至 100。数值越低越好。",
+              )}
             >
               <Score value={summary.backlinksSpamScore} />
             </Metric>
@@ -173,7 +176,7 @@ export function OverviewPanel({
               {data.trends.length > 0 ? (
                 <Seg
                   size="sm"
-                  label="Growth of"
+                  label={t("Growth of", "增长指标")}
                   value={metric}
                   onChange={setMetric}
                   options={(

@@ -1,11 +1,7 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ChartBarIcon,
-  ClockCounterClockwiseIcon,
-  QuotesIcon,
-  TrendUpIcon,
-} from "@phosphor-icons/react";
+import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import {
   PageFrame,
   PageHead,
@@ -36,7 +32,7 @@ import {
   type BrandLookupError,
 } from "./components/BrandSearchBar";
 import { BrandStartPanels } from "./components/BrandStartPanels";
-import { PlanGate } from "@/client/features/billing/PlanGate";
+import { BrandLookupGate } from "./components/BrandLookupGate";
 import { SearchError } from "./components/SearchError";
 import { useSearchLifecycle } from "./useSearchLifecycle";
 
@@ -52,26 +48,6 @@ type Props = {
   ) => void;
 };
 
-const KEYWORD_SCOPE_REASON = "Scopes apply to domain lookups";
-
-const GATE_FEATURES = [
-  {
-    icon: TrendUpIcon,
-    title: "Track AI visibility",
-    body: "See estimated counts for ChatGPT and Google AI Overview answers that cite your brand, and the search demand behind them.",
-  },
-  {
-    icon: QuotesIcon,
-    title: "See the prompts",
-    body: "View sample user questions where LLMs reference your brand or domain.",
-  },
-  {
-    icon: ChartBarIcon,
-    title: "Map the competition",
-    body: "Spot the pages LLMs cite alongside you so you know who's competing for attention in AI answers.",
-  },
-];
-
 /**
  * Brand Lookup in the Optic finish: the search bar sits under the title, and
  * a lookup reads summary first (mentions, demand, share of voice), then the
@@ -79,14 +55,9 @@ const GATE_FEATURES = [
  */
 export function BrandLookupPage(props: Props) {
   return (
-    <PlanGate
-      projectId={props.projectId}
-      feature="Brand Lookup"
-      description="See how ChatGPT and Google AI Overview cite any brand or domain: total mentions, sample prompts where it appears, and the pages cited alongside it."
-      features={GATE_FEATURES}
-    >
+    <BrandLookupGate projectId={props.projectId}>
       <BrandLookup {...props} />
-    </PlanGate>
+    </BrandLookupGate>
   );
 }
 
@@ -97,6 +68,7 @@ function BrandLookup({
   initialScope,
   onSearchChange,
 }: Props) {
+  const { t } = useLocale();
   const planStatus = useHostedPlanGate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -129,7 +101,9 @@ function BrandLookup({
   // Only grey the control once the input is clearly a brand keyword — an
   // empty box shouldn't look disabled before the user has typed anything.
   const scopeDisabledReason =
-    query.trim() !== "" && !scopeTarget ? KEYWORD_SCOPE_REASON : undefined;
+    query.trim() !== "" && !scopeTarget
+      ? t("Scopes apply to domain lookups", "查询范围仅适用于域名查询")
+      : undefined;
 
   const lookupQuery = useQuery({
     queryKey: [
@@ -179,14 +153,23 @@ function BrandLookup({
       : null;
   const suggestions = [
     ...(ownDomain
-      ? [{ query: ownDomain, competitors: [], note: "Your website" }]
+      ? [
+          {
+            query: ownDomain,
+            competitors: [],
+            note: t("Your website", "你的网站"),
+          },
+        ]
       : []),
     ...(ownDomain && trackedCompetitors.length > 0
       ? [
           {
             query: ownDomain,
             competitors: trackedCompetitors.slice(0, MAX_COMPETITORS),
-            note: "Against the competitors you track",
+            note: t(
+              "Against the competitors you track",
+              "与你跟踪的竞争对手比较",
+            ),
           },
         ]
       : []),
@@ -195,7 +178,10 @@ function BrandLookup({
           {
             query: ownName,
             competitors: [],
-            note: "Your brand name, as people write it",
+            note: t(
+              "Your brand name, as people write it",
+              "用户常用的品牌名称",
+            ),
           },
         ]
       : []),
@@ -239,7 +225,7 @@ function BrandLookup({
     if (trimmed.length === 0) {
       setValidationError({
         field: "query",
-        message: "Enter a brand name or domain.",
+        message: t("Enter a brand name or domain.", "请输入品牌名称或域名。"),
       });
       inputRef.current?.focus();
       return;
@@ -247,7 +233,10 @@ function BrandLookup({
     if (trimmed.length > BRAND_LOOKUP_MAX_INPUT_LENGTH) {
       setValidationError({
         field: "query",
-        message: `Keep it under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+        message: t(
+          `Keep it under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+          `请将长度控制在 ${BRAND_LOOKUP_MAX_INPUT_LENGTH} 个字符以内。`,
+        ),
       });
       return;
     }
@@ -262,7 +251,10 @@ function BrandLookup({
     if (tooLong) {
       setValidationError({
         field: "competitors",
-        message: `Keep each competitor under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+        message: t(
+          `Keep each competitor under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+          `每个竞争对手的名称请控制在 ${BRAND_LOOKUP_MAX_INPUT_LENGTH} 个字符以内。`,
+        ),
       });
       return;
     }
@@ -274,7 +266,10 @@ function BrandLookup({
     if (matchesTarget) {
       setValidationError({
         field: "competitors",
-        message: `“${matchesTarget}” is the brand you're looking up. Remove it from competitors.`,
+        message: t(
+          `“${matchesTarget}” is the brand you're looking up. Remove it from competitors.`,
+          `「${matchesTarget}」是当前查询对象，请从竞争对手列表中移除。`,
+        ),
       });
       return;
     }
@@ -285,7 +280,10 @@ function BrandLookup({
     ) {
       setValidationError({
         field: "query",
-        message: "Add a path to use Subfolder, like example.com/blog.",
+        message: t(
+          "Add a path to use Subfolder, like example.com/blog.",
+          "选择子目录时请输入带路径的网址，例如 example.com/blog。",
+        ),
       });
       return;
     }
@@ -302,7 +300,7 @@ function BrandLookup({
     hasActiveQuery && lookupQuery.isError
       ? getStandardErrorMessage(
           lookupQuery.error,
-          "The lookup didn't go through.",
+          t("The lookup didn't go through.", "查询未成功。"),
         )
       : null;
   const result = hasActiveQuery ? lookupQuery.data : undefined;
@@ -313,7 +311,7 @@ function BrandLookup({
       head={
         hasActiveQuery ? (
           <header className="o-head">
-            <h1>Brand Lookup</h1>
+            <h1>{t("Brand Lookup", "品牌查询")}</h1>
             <span className="bl-grow" />
             <button
               type="button"
@@ -321,13 +319,16 @@ function BrandLookup({
               onClick={() => onSearchChange("", [], undefined)}
             >
               <ClockCounterClockwiseIcon aria-hidden />
-              Recent lookups
+              {t("Recent lookups", "最近查询")}
             </button>
           </header>
         ) : (
           <PageHead
-            title="Brand Lookup"
-            description="See how often AI answers cite a brand or domain, for which prompts, and next to whom."
+            title={t("Brand Lookup", "品牌查询")}
+            description={t(
+              "See how often AI answers cite a brand or domain, for which prompts, and next to whom.",
+              "查看 AI 回答引用品牌或域名的次数、对应的提示词，以及同时获得引用的对象。",
+            )}
           />
         )
       }
@@ -369,9 +370,12 @@ function BrandLookup({
         <>
           {errorMessage ? (
             <SearchError
-              title="This lookup didn't go through"
+              title={t("This lookup didn't go through", "查询未成功")}
               error={lookupQuery.error}
-              message={`${errorMessage} Showing the earlier results.`}
+              message={t(
+                `${errorMessage} Showing the earlier results.`,
+                `${errorMessage} 下方显示之前取得的结果。`,
+              )}
               onRetry={retry}
               retrying={lookupQuery.isFetching}
               inline
@@ -391,7 +395,7 @@ function BrandLookup({
         </>
       ) : errorMessage ? (
         <SearchError
-          title="This lookup didn't go through"
+          title={t("This lookup didn't go through", "查询未成功")}
           error={lookupQuery.error}
           message={errorMessage}
           onRetry={retry}

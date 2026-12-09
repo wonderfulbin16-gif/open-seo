@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -49,6 +50,7 @@ export function PromptStartPanels({
   settings: Omit<PromptExplorerSearch, "prompt" | "highlightBrand">;
   ownBrand: string | null;
 }) {
+  const { locale, t } = useLocale();
   const trackerQuery = useQuery(aiTrackerQueryOptions(projectId));
   const asked = new Set(
     history.map((item) => item.prompt.trim().toLowerCase()),
@@ -62,9 +64,17 @@ export function PromptStartPanels({
   const firstVisit = historyLoaded && history.length === 0;
   const brand = ownBrand ?? "";
   const examples = [
-    "What are the best tools to check backlinks?",
-    "Which project management app is best for a small agency?",
-    ...(ownBrand ? [`Is ${ownBrand} worth it?`] : []),
+    t(
+      "What are the best tools to check backlinks?",
+      "有哪些好用的反向链接查询工具？",
+    ),
+    t(
+      "Which project management app is best for a small agency?",
+      "哪个项目管理工具适合小型代理商？",
+    ),
+    ...(ownBrand
+      ? [t(`Is ${ownBrand} worth it?`, `${ownBrand} 值得使用吗？`)]
+      : []),
   ];
 
   return (
@@ -81,7 +91,9 @@ export function PromptStartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "Try a prompt" : "Recent searches"}
+            {firstVisit
+              ? t("Try a prompt", "试用提示词")
+              : t("Recent searches", "最近搜索")}
           </h2>
         </div>
         {firstVisit ? (
@@ -141,12 +153,17 @@ export function PromptStartPanels({
                       ) : null}
                     </small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </Link>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove “${item.prompt}” from recent searches`}
+                  aria-label={t(
+                    `Remove “${item.prompt}” from recent searches`,
+                    `从最近搜索中移除「${item.prompt}」`,
+                  )}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -167,29 +184,34 @@ export function PromptStartPanels({
               className="o-sub-title flex items-center gap-2"
               id="tracked-title"
             >
-              Prompts you track
+              {t("Prompts you track", "你正在跟踪的提示词")}
             </h2>
             <Link
               className="o-btn o-btn-quiet o-sm pe-head-link"
               to="/p/$projectId/ai-visibility"
               params={{ projectId }}
             >
-              Prompt Tracking
+              {t("Prompt Tracking", "提示词跟踪")}
               <CaretRightIcon aria-hidden />
             </Link>
           </div>
           {trackerQuery.isPending ? (
             <div className="o-serp-wait">
               <Spinner />
-              <p>Loading your tracked prompts</p>
+              <p>{t("Loading your tracked prompts", "正在加载跟踪的提示词")}</p>
             </div>
           ) : trackerQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load your tracked prompts</h3>
+              <h3>
+                {t(
+                  "Couldn't load your tracked prompts",
+                  "无法加载跟踪的提示词",
+                )}
+              </h3>
               <p>
                 {getStandardErrorMessage(
                   trackerQuery.error,
-                  "Something went wrong.",
+                  t("Something went wrong.", "出了点问题。"),
                 )}
               </p>
               <div className="o-actions">
@@ -199,7 +221,7 @@ export function PromptStartPanels({
                   onClick={() => void trackerQuery.refetch()}
                   disabled={trackerQuery.isFetching}
                 >
-                  Try again
+                  {t("Try again", "重试")}
                 </button>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -184,16 +185,23 @@ export function DistributionChart({
 }
 
 export function BucketLegend() {
+  const { t } = useLocale();
   return (
-    <ul className="rt-legend" aria-label="Position bands">
+    <ul className="rt-legend" aria-label={t("Position bands", "排名区间")}>
       {BUCKETS.map((bucket) => (
         <li
           key={bucket.key}
           title={
             bucket.key === "notChecked"
-              ? "No result from Google on this check"
+              ? t(
+                  "No result from Google on this check",
+                  "此次检查没有收到 Google 的结果",
+                )
               : bucket.key === "notRanking"
-                ? "Ranking below 20, or not in the results"
+                ? t(
+                    "Ranking below 20, or not in the results",
+                    "排名在 20 名以后，或未出现在结果中",
+                  )
                 : undefined
           }
         >

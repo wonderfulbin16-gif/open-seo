@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Link } from "@tanstack/react-router";
@@ -35,6 +36,7 @@ export function WebsiteSetupReview({
   /** Omit when there is no earlier step to return to. */
   onBack?: () => void;
 }) {
+  const { t } = useLocale();
   const [brandName, setBrandName] = useState(research.name);
   const [competitors, setCompetitors] = useState<WebsiteCompetitor[]>(
     research.competitors.map(({ name, domain, notes }) => ({
@@ -68,20 +70,22 @@ export function WebsiteSetupReview({
         <div>
           <h1 className="o-setup-title">
             {research.preserveCompetitors
-              ? "Complete project setup"
-              : "Edit your brand and competitors"}
+              ? t("Complete project setup", "完成项目设置")
+              : t("Edit your brand and competitors", "编辑品牌和竞争对手")}
           </h1>
           <p className="o-setup-lede">
-            You can edit your{" "}
+            {t("You can edit your", "你可以编辑")}{" "}
             <Link to="/p/$projectId/context" params={{ projectId }}>
-              project context
+              {t("project context", "背景资料")}
             </Link>{" "}
-            at any time.
+            {t("at any time.", "。")}
           </p>
         </div>
         <fieldset disabled={saving} className="min-w-0 space-y-5">
           <Field>
-            <FieldLabel htmlFor="setup-brand-name">Brand name</FieldLabel>
+            <FieldLabel htmlFor="setup-brand-name">
+              {t("Brand name", "品牌名称")}
+            </FieldLabel>
             <Input
               id="setup-brand-name"
               value={brandName}
@@ -90,22 +94,28 @@ export function WebsiteSetupReview({
               required
             />
             <FieldDescription>
-              We look for this name in AI answers.
+              {t(
+                "We look for this name in AI answers.",
+                "系统会在 AI 回答中查找此名称。",
+              )}
             </FieldDescription>
           </Field>
           {research.preserveCompetitors ? (
             <p className="o-setup-lede">
-              We’ll use the competitors already saved in your project context.
+              {t(
+                "We’ll use the competitors already saved in your project context.",
+                "系统会使用背景资料中已保存的竞争对手。",
+              )}
             </p>
           ) : (
             <div className="o-setup-table">
               <table>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Website</th>
+                    <th>{t("Name", "名称")}</th>
+                    <th>{t("Website", "网站")}</th>
                     <th>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("Actions", "操作")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -151,7 +161,7 @@ export function WebsiteSetupReview({
                           setEditing(id);
                         }}
                       >
-                        Add competitor
+                        {t("Add competitor", "添加竞争对手")}
                       </Btn>
                     </td>
                   </tr>
@@ -161,12 +171,18 @@ export function WebsiteSetupReview({
           )}
           {error && (
             <Note tone="bad">
-              We couldn’t save your project. Check the competitor names and
-              websites, then try again.
+              {t(
+                "We couldn’t save your project. Check the competitor names and websites, then try again.",
+                "无法保存项目。请检查竞争对手的名称和网站后重试。",
+              )}
             </Note>
           )}
           <div className="flex items-center justify-between gap-3">
-            {onBack ? <Btn onClick={onBack}>Back</Btn> : <span />}
+            {onBack ? (
+              <Btn onClick={onBack}>{t("Back", "返回")}</Btn>
+            ) : (
+              <span />
+            )}
             <Btn
               type="submit"
               variant="primary"
@@ -178,7 +194,7 @@ export function WebsiteSetupReview({
                 )
               }
             >
-              Continue
+              {t("Continue", "继续")}
             </Btn>
           </div>
         </fieldset>

@@ -151,7 +151,10 @@ export function LocalKeywordMap({
               <span>
                 {getStandardErrorMessage(
                   query.error,
-                  "Couldn't load this check's results.",
+                  t(
+                    "Couldn't load this check's results.",
+                    "无法加载此次检查结果。",
+                  ),
                 )}
               </span>
               <button

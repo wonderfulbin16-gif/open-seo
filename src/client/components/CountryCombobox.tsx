@@ -15,6 +15,15 @@ const CHINESE_COUNTRY_NAMES = new Intl.DisplayNames("zh-CN", {
 
 type LocationOption = (typeof LOCATION_OPTIONS)[number];
 
+export function countryOptionLabel(
+  option: LocationOption,
+  locale: "en" | "zh-CN",
+) {
+  if (locale === "en") return option.label;
+  const code = option.shortLabel === "UK" ? "GB" : option.shortLabel;
+  return CHINESE_COUNTRY_NAMES.of(code) ?? option.label;
+}
+
 // Matches the start of the name or of any word in it, so "uni" finds United
 // States, not Tunisia, and "united states" still finds United States.
 function matchesCountry(option: LocationOption, query: string) {
@@ -43,11 +52,7 @@ export function CountryCombobox({
   const { locale, t } = useLocale();
   const country = options.find((option) => option.code === value) ?? null;
   const labelFor = (option: LocationOption) =>
-    locale === "zh-CN"
-      ? (CHINESE_COUNTRY_NAMES.of(
-          option.shortLabel === "UK" ? "GB" : option.shortLabel,
-        ) ?? option.label)
-      : option.label;
+    countryOptionLabel(option, locale);
 
   return (
     <Combobox

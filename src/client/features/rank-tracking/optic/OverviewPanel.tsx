@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { formatNextCheck } from "../scheduleTime";
 import { scheduleLabel } from "@/shared/rank-tracking";
 import { useMemo, useState, type ReactNode } from "react";
@@ -58,6 +59,7 @@ export function OverviewPanel({
   hasHistory: boolean;
   onOpenKeyword: (row: RankTrackingRow) => void;
 }) {
+  const { t } = useLocale();
   const summary = useMemo(() => summarize(rows, device), [rows, device]);
   const depth = config.serpDepth;
   // With one check there is nothing to compare: the previous position is the
@@ -81,7 +83,10 @@ export function OverviewPanel({
             <p className="rt-first-check">
               <ClockIcon aria-hidden />
               <span>
-                No positions yet. They show here after the first check
+                {t(
+                  "No positions yet. They show here after the first check",
+                  "暂无排名，首次检查后会在这里显示",
+                )}
                 {config.scheduleInterval !== "manual" && config.nextCheckAt
                   ? `, due ${formatNextCheck(config.nextCheckAt)}.`
                   : "."}
@@ -90,13 +95,13 @@ export function OverviewPanel({
           ) : (
             <dl className="o-metrics rt-metrics">
               <Metric
-                label="Top 3"
+                label={t("Top 3", "前 3 名")}
                 value={summary.top3}
                 change={compared ? summary.top3 - summary.prevTop3 : null}
                 since={since}
               />
               <Metric
-                label="Top 10"
+                label={t("Top 10", "前 10 名")}
                 value={summary.top10}
                 change={compared ? summary.top10 - summary.prevTop10 : null}
                 since={since}
@@ -109,7 +114,10 @@ export function OverviewPanel({
                 since={since}
               />
               <div className="o-metric">
-                <dt>Moved since {since}</dt>
+                <dt>
+                  {t("Moved since ", "相较以下时间的变化 ")}
+                  {since}
+                </dt>
                 <dd>
                   {compared ? (
                     <span className="rt-moved">
@@ -160,6 +168,7 @@ function TrackerMeta({
   config: RankTrackingConfig;
   costUsd: number | undefined;
 }) {
+  const { t } = useLocale();
   const market = marketLabel(config);
   const language =
     SERP_LANGUAGE_OPTIONS.find((option) => option.code === config.languageCode)
@@ -179,17 +188,23 @@ function TrackerMeta({
       title={
         config.devices === "desktop"
           ? undefined
-          : "Mobile results often differ from desktop. Search Console averages both, so its positions may not match."
+          : t(
+              "Mobile results often differ from desktop. Search Console averages both, so its positions may not match.",
+              "移动端结果往往与桌面端不同。Search Console 会计算两者的平均值，因此排名可能不一致。",
+            )
       }
     >
       {devicesLabel(config.devices)}
     </span>,
     <span key="schedule">
       {config.scheduleInterval === "manual"
-        ? "Checked by hand"
+        ? t("Checked by hand", "手动检查")
         : `${scheduleLabel(config.scheduleInterval)} checks`}
     </span>,
-    <span key="depth">Top {config.serpDepth} results</span>,
+    <span key="depth">
+      {t("Top ", "前 ")}
+      {config.serpDepth} results
+    </span>,
   ];
   if (costUsd != null && costUsd > 0) {
     items.push(<span key="cost">Up to ${costUsd.toFixed(2)} a check</span>);
@@ -243,6 +258,7 @@ function TrendSection({
   configId: string;
   device: Device;
 }) {
+  const { t } = useLocale();
   const [sinceDays, setSinceDays] = useState(730);
   const trendQuery = useQuery({
     queryKey: ["rankConfigTrend", projectId, configId, device, sinceDays],
@@ -268,7 +284,7 @@ function TrendSection({
     <div className="o-trend-wrap">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Positions over time
+          {t("Positions over time", "排名趋势")}
           {points.length > 1 && first && last ? (
             <span className="o-hint">
               {plural(points.length, "check")} ·{" "}
@@ -286,7 +302,7 @@ function TrendSection({
         </h3>
         <Seg
           size="sm"
-          label="Time range"
+          label={t("Time range", "时间范围")}
           value={sinceDays}
           onChange={setSinceDays}
           options={RANGES}
@@ -310,13 +326,16 @@ function TrendSection({
         <div className="o-chart-empty rt-chart-msg" role="alert">
           <span>
             <WarningIcon aria-hidden />
-            Couldn't load the position history.{" "}
+            {t(
+              "Couldn't load the position history.",
+              "无法加载排名历史。",
+            )}{" "}
             <button
               type="button"
               className="rt-link"
               onClick={() => void trendQuery.refetch()}
             >
-              Try again
+              {t("Try again", "重试")}
             </button>
           </span>
         </div>
@@ -326,15 +345,24 @@ function TrendSection({
             <TrendUpIcon aria-hidden />
             {points.length === 0
               ? sinceDays < 730
-                ? "No checks in this range."
-                : "The chart starts after the first check."
-              : "One check so far. The trend fills in after the next one."}
+                ? t("No checks in this range.", "此范围内没有检查记录。")
+                : t(
+                    "The chart starts after the first check.",
+                    "首次检查后会显示图表。",
+                  )
+              : t(
+                  "One check so far. The trend fills in after the next one.",
+                  "目前仅检查一次，下次检查后将显示趋势。",
+                )}
           </span>
         </div>
       ) : (
         <DistributionChart
           points={points}
-          label="Keywords in each band of positions, per check"
+          label={t(
+            "Keywords in each band of positions, per check",
+            "每次检查中，各排名区间的关键词数量",
+          )}
         />
       )}
     </div>

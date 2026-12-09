@@ -9,6 +9,9 @@ export const AGENT_SETUP_DOCS_URL = "https://openseo.so/docs/agent-setup";
 export const AGENT_SETUP_DESCRIPTION =
   "Paste this prompt into your agent to automatically configure OpenSEO for you.";
 
+export const AGENT_SETUP_DESCRIPTION_ZH =
+  "将此提示词粘贴到 AI 助手中，它会自动为你配置 OpenSEO。";
+
 export function AgentSetupPanel({
   prompt,
   onCopy,
@@ -33,7 +36,9 @@ export function AgentSetupPanel({
             <PackageIcon aria-hidden />
           </span>
           <div>
-            <p className="o-ob-plugin-name">OpenSEO plugin</p>
+            <p className="o-ob-plugin-name">
+              {t("OpenSEO plugin", "OpenSEO 插件")}
+            </p>
             <p className="o-ob-plugin-meta">
               {t("MCP connection + SEO skills", "MCP 连接与 SEO 技能")}
             </p>

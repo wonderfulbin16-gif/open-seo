@@ -1,13 +1,11 @@
-import { useId, useState } from "react";
+import { useLocale } from "@/client/lib/locale";
+import { useId } from "react";
 import { sortBy } from "remeda";
 import {
-  AtIcon,
   CheckIcon,
   CaretDownIcon,
   SlidersHorizontalIcon,
-  XIcon,
 } from "@phosphor-icons/react";
-import { cn } from "cn";
 import {
   Popover,
   PopoverContent,
@@ -57,15 +55,30 @@ const COUNTRY_ITEMS: Array<{
   ),
 ];
 
+type Translate = ReturnType<typeof useLocale>["t"];
+
+const chineseCountries = new Intl.DisplayNames("zh-CN", { type: "region" });
+
+function countryLabel(code: WebSearchCountrySelection, t: Translate) {
+  if (code === "default") return t("No country", "不限国家或地区");
+  const english = formatCountryLabel(code);
+  return t(english, chineseCountries.of(code) ?? english);
+}
+
 function countryNote(
   model: PromptExplorerModel,
   form: Form,
   blocked: PromptExplorerModel[],
+  t: Translate,
 ) {
   if (!form.webSearch || form.webSearchCountryCode === "default") return null;
   if (blocked.includes(model))
-    return `Can't search from ${formatCountryLabel(form.webSearchCountryCode)}`;
-  if (ignoresWebSearchCountry(model)) return "Answers without the country";
+    return t(
+      `Can't search from ${formatCountryLabel(form.webSearchCountryCode)}`,
+      `无法从${countryLabel(form.webSearchCountryCode, t)}搜索`,
+    );
+  if (ignoresWebSearchCountry(model))
+    return t("Answers without the country", "回答时不使用所选国家或地区");
   return null;
 }
 
@@ -80,14 +93,15 @@ export function ModelsMenu({
   blocked: PromptExplorerModel[];
   runnable: PromptExplorerModel[];
 }) {
+  const { t } = useLocale();
   const label =
     runnable.length === 0
-      ? "No model"
+      ? t("No model", "无模型")
       : runnable.length === 1
         ? formatModelLabel(runnable[0])
         : runnable.length === PROMPT_EXPLORER_MODELS.length
-          ? "All models"
-          : `${runnable.length} models`;
+          ? t("All models", "所有模型")
+          : t(`${runnable.length} models`, `${runnable.length} 个模型`);
   const toggle = (model: PromptExplorerModel) =>
     update(
       "models",
@@ -103,7 +117,10 @@ export function ModelsMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet pe-chip"
-            aria-label={`Models: ${runnable.map(formatModelLabel).join(", ") || "none"}`}
+            aria-label={t(
+              `Models: ${runnable.map(formatModelLabel).join(", ") || "none"}`,
+              `模型：${runnable.map(formatModelLabel).join("、") || "无"}`,
+            )}
           />
         }
       >
@@ -121,15 +138,19 @@ export function ModelsMenu({
         className="o-pop pe-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Models</b>
+          <b>{t("Models", "模型")}</b>
         </div>
-        <div className="o-radio-list" role="group" aria-label="Models">
+        <div
+          className="o-radio-list"
+          role="group"
+          aria-label={t("Models", "模型")}
+        >
           {PROMPT_EXPLORER_MODELS.map((model) => {
             const unavailable = blocked.includes(model);
             const on = form.models.includes(model) && !unavailable;
             // At least one model stays chosen.
             const last = on && runnable.length === 1;
-            const note = countryNote(model, form, blocked);
+            const note = countryNote(model, form, blocked, t);
             return (
               <button
                 key={model}
@@ -139,7 +160,11 @@ export function ModelsMenu({
                 aria-checked={on}
                 aria-disabled={last || undefined}
                 disabled={unavailable}
-                title={last ? "Keep at least one model" : undefined}
+                title={
+                  last
+                    ? t("Keep at least one model", "请保留至少一个模型")
+                    : undefined
+                }
                 onClick={() => {
                   if (!last) toggle(model);
                 }}
@@ -161,113 +186,6 @@ export function ModelsMenu({
   );
 }
 
-/**
- * Optional brand to look for in each answer. Empty reads "Brand"; once set, the
- * name shows and a clear button takes the chevron's place.
- */
-export function BrandField({
-  value,
-  onChange,
-  suggestions,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  suggestions: string[];
-}) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const set = value.trim() !== "";
-  const picks = suggestions.filter(
-    (name) => name.toLowerCase() !== value.trim().toLowerCase(),
-  );
-  return (
-    <div className="o-market">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <button
-              type="button"
-              className={cn(
-                "o-btn o-btn-quiet pe-chip min-w-0",
-                set ? "pe-chip-set" : "pe-chip-empty",
-              )}
-              aria-label={
-                set ? `Highlighted brand: ${value}` : "Highlight a brand"
-              }
-            />
-          }
-        >
-          <AtIcon aria-hidden />
-          <span className="pe-chip-text">{set ? value : "Brand"}</span>
-          {set ? null : <CaretDownIcon aria-hidden />}
-        </PopoverTrigger>
-        <PopoverContent
-          align="end"
-          sideOffset={10}
-          className="o-pop pe-pop gap-0"
-        >
-          <div className="o-pop-h">
-            <b>Highlight a brand</b>
-            <span>Optional</span>
-          </div>
-          <div className="o-pop-field">
-            <label className="o-field" htmlFor={id}>
-              <AtIcon aria-hidden />
-              <input
-                id={id}
-                value={value}
-                placeholder="A brand name, like Ahrefs"
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(event) => onChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    setOpen(false);
-                  }
-                }}
-              />
-            </label>
-          </div>
-          {picks.length > 0 ? (
-            <div className="o-pop-field">
-              <span className="o-pop-label">Suggestions</span>
-              <div className="pe-picks">
-                {picks.map((name, index) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className="o-preset"
-                    onClick={() => {
-                      onChange(name);
-                      setOpen(false);
-                    }}
-                  >
-                    {name}
-                    {index === 0 && suggestions[0] === name ? (
-                      <span className="pe-pick-note">yours</span>
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </PopoverContent>
-      </Popover>
-      {set ? (
-        <button
-          type="button"
-          className="o-clear"
-          aria-label="Clear brand"
-          onClick={() => onChange("")}
-        >
-          <XIcon aria-hidden />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 /** Web search and its country. They apply to the next ask. */
 export function AskOptions({
   form,
@@ -278,6 +196,7 @@ export function AskOptions({
   update: Update;
   defaultCountry: WebSearchCountrySelection;
 }) {
+  const { t } = useLocale();
   const webId = useId();
   const countryId = useId();
   const changed = [
@@ -299,12 +218,16 @@ export function AskOptions({
           <button
             type="button"
             className="o-btn o-btn-quiet"
-            aria-label={changed > 0 ? `Options, ${changed} changed` : "Options"}
+            aria-label={
+              changed > 0
+                ? t(`Options, ${changed} changed`, `选项，已更改 ${changed} 项`)
+                : t("Options", "选项")
+            }
           />
         }
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-lbl">Options</span>
+        <span className="o-lbl">{t("Options", "选项")}</span>
         {changed > 0 ? <span className="o-badge">{changed}</span> : null}
       </PopoverTrigger>
       <PopoverContent
@@ -313,13 +236,16 @@ export function AskOptions({
         className="o-pop pe-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Options</b>
-          <span>Apply to your next ask</span>
+          <b>{t("Options", "选项")}</b>
+          <span>{t("Apply to your next ask", "应用于下一次提问")}</span>
         </div>
         <ToggleRow
           id={webId}
-          label="Let models search the web"
-          help="Answers can then cite their sources."
+          label={t("Let models search the web", "允许模型搜索网页")}
+          help={t(
+            "Answers can then cite their sources.",
+            "回答可以引用网页来源。",
+          )}
           checked={form.webSearch}
           onChange={(checked) => update("webSearch", checked)}
         />
@@ -329,7 +255,7 @@ export function AskOptions({
           data-disabled={form.webSearch ? undefined : ""}
         >
           <label className="o-pop-label" htmlFor={countryId}>
-            Search from a country
+            {t("Search from a country", "从指定国家或地区搜索")}
           </label>
           <Combobox
             items={items}
@@ -338,7 +264,7 @@ export function AskOptions({
                 (item) => item.value === form.webSearchCountryCode,
               ) ?? null
             }
-            itemToStringLabel={(item) => item.label}
+            itemToStringLabel={(item) => countryLabel(item.value, t)}
             autoHighlight
             onValueChange={(item) => {
               if (item) update("webSearchCountryCode", item.value);
@@ -347,15 +273,20 @@ export function AskOptions({
           >
             <ComboboxInput
               id={countryId}
-              placeholder="Search countries"
+              placeholder={t("Search countries", "搜索国家或地区")}
               className="w-full"
             />
             <ComboboxContent>
-              <ComboboxEmpty>No supported country matches.</ComboboxEmpty>
+              <ComboboxEmpty>
+                {t(
+                  "No supported country matches.",
+                  "没有匹配的受支持国家或地区。",
+                )}
+              </ComboboxEmpty>
               <ComboboxList>
                 {(item: (typeof COUNTRY_ITEMS)[number]) => (
                   <ComboboxItem key={item.value} value={item}>
-                    {item.label}
+                    {countryLabel(item.value, t)}
                   </ComboboxItem>
                 )}
               </ComboboxList>
@@ -363,7 +294,10 @@ export function AskOptions({
           </Combobox>
           {form.webSearch ? null : (
             <p className="pe-pop-hint">
-              Turn on web search to choose a country.
+              {t(
+                "Turn on web search to choose a country.",
+                "请先开启网页搜索，再选择国家或地区。",
+              )}
             </p>
           )}
         </div>

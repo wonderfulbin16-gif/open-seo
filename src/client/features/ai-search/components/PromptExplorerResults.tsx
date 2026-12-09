@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { CheckIcon } from "@phosphor-icons/react";
 import {
@@ -31,6 +32,7 @@ export function PromptExplorerResults({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const { locale } = useLocale();
   const first =
     result.results.find((entry) => entry.status === "success") ??
     result.results[0];
@@ -40,7 +42,7 @@ export function PromptExplorerResults({
   const current =
     result.results.find((entry) => entry.model === picked) ?? first;
   if (!current) return null;
-  const answered = ago(new Date(result.fetchedAt).getTime());
+  const answered = ago(new Date(result.fetchedAt).getTime(), locale);
 
   return (
     <>
@@ -75,11 +77,12 @@ function Comparison({
   onPick: (model: PromptExplorerModel) => void;
   answered: string;
 }) {
+  const { t } = useLocale();
   const brand = result.highlightBrand;
   const columns: GridColumn<PromptExplorerModelResult>[] = [
     {
       id: "model",
-      header: "Model",
+      header: t("Model", "模型"),
       width: "minmax(150px, 1fr)",
       cell: (entry) => (
         <span className="pe-model">
@@ -90,9 +93,11 @@ function Comparison({
               <span className="pe-model-id">{entry.modelName}</span>
             ) : null
           ) : entry.errorCode === "UNSUPPORTED_COUNTRY" ? (
-            <span className="pe-state">Skipped</span>
+            <span className="pe-state">{t("Skipped", "已跳过")}</span>
           ) : (
-            <span className="pe-state pe-bad">Didn't answer</span>
+            <span className="pe-state pe-bad">
+              {t("Didn't answer", "未回答")}
+            </span>
           )}
         </span>
       ),
@@ -101,40 +106,43 @@ function Comparison({
       ? [
           {
             id: "brand",
-            header: "Brand mentioned",
+            header: t("Brand mentioned", "提及品牌"),
             width: "minmax(100px, 200px)",
-            help: `Whether the answer's text mentions ${brand}`,
+            help: t(
+              `Whether the answer's text mentions ${brand}`,
+              `回答正文是否提及 ${brand}`,
+            ),
             cell: (entry: PromptExplorerModelResult) =>
               entry.status !== "success" || entry.brandMentioned == null ? (
                 <span className="o-nil">–</span>
               ) : entry.brandMentioned ? (
                 <span className="pe-yes">
                   <CheckIcon aria-hidden />
-                  Yes
+                  {t("Yes", "是")}
                 </span>
               ) : (
-                <span className="pe-no">No</span>
+                <span className="pe-no">{t("No", "否")}</span>
               ),
           },
         ]
       : []),
     {
       id: "web",
-      header: "Web search",
+      header: t("Web search", "网页搜索"),
       width: "132px",
       hideBelow: 560,
       cell: (entry) =>
         entry.status !== "success" ? (
           <span className="o-nil">–</span>
         ) : entry.webSearch ? (
-          "Searched"
+          t("Searched", "已搜索")
         ) : (
-          <span className="pe-no">Didn't search</span>
+          <span className="pe-no">{t("Didn't search", "未搜索")}</span>
         ),
     },
     {
       id: "sources",
-      header: "Sources",
+      header: t("Sources", "来源"),
       width: "80px",
       align: "end",
       cell: (entry) =>
@@ -155,12 +163,16 @@ function Comparison({
     >
       <PanelHead
         id="answers-title"
-        title="Answers"
+        title={t("Answers", "回答")}
         count={result.results.length}
-        actions={<span className="pe-when">Answered {answered}</span>}
+        actions={
+          <span className="pe-when">
+            {t(`Answered ${answered}`, `${answered}回答`)}
+          </span>
+        }
       />
       <DataGrid
-        label="Answers by model"
+        label={t("Answers by model", "按模型显示回答")}
         columns={columns}
         rows={result.results}
         getRowId={(entry) => entry.model}

@@ -118,7 +118,11 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
 
   if (setupQuery.isError) {
     return (
-      <Section id="indexnow" title="IndexNow" description={description}>
+      <Section
+        id="indexnow"
+        title={t("IndexNow", "IndexNow")}
+        description={description}
+      >
         <LoadError
           error={setupQuery.error}
           fallback={t("Couldn't load IndexNow.", "无法加载 IndexNow。")}
@@ -132,7 +136,11 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   const { domain, key } = setupQuery.data;
 
   return (
-    <Section id="indexnow" title="IndexNow" description={description}>
+    <Section
+      id="indexnow"
+      title={t("IndexNow", "IndexNow")}
+      description={description}
+    >
       {!domain ? (
         <Row label={t("Add your website first", "请先添加网站")}>
           <Link

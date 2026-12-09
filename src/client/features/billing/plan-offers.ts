@@ -36,6 +36,26 @@ export const MAX_PLAN_OFFER: PlanOffer = {
   monthlyCreditsUsd: 120,
 };
 
-export function monthlyCreditsFeature(offer: PlanOffer) {
-  return `Includes $${offer.monthlyCreditsUsd.toFixed(2)} of Usage Credits each month`;
+export function monthlyCreditsFeature(
+  offer: PlanOffer,
+  t: (english: string, chinese: string) => string = (english) => english,
+) {
+  const amount = offer.monthlyCreditsUsd.toFixed(2);
+  return t(
+    `Includes $${amount} of Usage Credits each month`,
+    `每月含 $${amount} 的使用积分`,
+  );
+}
+
+const PLAN_NAMES_ZH = new Map([
+  ["Base Plan", "基础套餐"],
+  ["Pro Plan", "专业套餐"],
+  ["Max Plan", "高级套餐"],
+]);
+
+export function planDisplayName(
+  name: string | null,
+  t: (english: string, chinese: string) => string,
+) {
+  return name ? t(name, PLAN_NAMES_ZH.get(name) ?? name) : name;
 }

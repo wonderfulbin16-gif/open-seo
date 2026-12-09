@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -14,10 +15,14 @@ export type TopPageRow = BrandLookupResult["topPages"][number];
 export type TopQueryRow = BrandLookupResult["topQueries"][number];
 type Platform = TopPageRow["platform"];
 
-function platformColumn<T extends { platform: Platform }>(): GridColumn<T> {
+type Translate = ReturnType<typeof useLocale>["t"];
+
+function platformColumn<T extends { platform: Platform }>(
+  t: Translate,
+): GridColumn<T> {
   return {
     id: "platform",
-    header: "Platform",
+    header: t("Platform", "平台"),
     width: "112px",
     hideBelow: 640,
     cell: (row) => (
@@ -66,6 +71,7 @@ function PageCell({
   row: TopPageRow;
   targetDomain: string | null;
 }) {
+  const { t } = useLocale();
   // Provider URLs are untrusted: only http(s) links become clickable.
   const href = safeHttpUrl(row.url);
   const domain = normalizeDomain(row.domain ?? "");
@@ -79,7 +85,7 @@ function PageCell({
       <span className="bl-page-top">
         <Favicon domain={domain} />
         <b>{domain || row.url}</b>
-        {own ? <span className="bl-you">You</span> : null}
+        {own ? <span className="bl-you">{t("You", "你的网站")}</span> : null}
         {href ? <ArrowSquareOutIcon className="bl-ext" aria-hidden /> : null}
       </span>
       {path ? <span className="bl-page-path">{path}</span> : null}
@@ -117,6 +123,7 @@ function CitedForCell({
   projectId: string;
   brand: string;
 }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   if (keywords.length === 0) return <span className="o-nil">–</span>;
   const shown = open ? keywords : keywords.slice(0, SHOWN_PROMPTS);
@@ -129,14 +136,20 @@ function CitedForCell({
             to="/p/$projectId/prompt-explorer"
             params={{ projectId }}
             search={{ q: keyword.question, hb: brand || undefined }}
-            title="Ask this prompt in Prompt Explorer"
+            title={t(
+              "Ask this prompt in Prompt Explorer",
+              "在提示词探索中提交此提示词",
+            )}
           >
             {keyword.question}
           </Link>
           {keyword.aiSearchVolume != null ? (
             <span
               className="bl-cited-vol"
-              title="AI search volume of this prompt"
+              title={t(
+                "AI search volume of this prompt",
+                "此提示词的 AI 搜索量",
+              )}
             >
               {fmtInt(keyword.aiSearchVolume)}
             </span>
@@ -151,7 +164,9 @@ function CitedForCell({
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? "Show fewer" : `${hidden} more`}
+            {open
+              ? t("Show fewer", "收起")
+              : t(`${hidden} more`, `另有 ${hidden} 条`)}
           </button>
         </li>
       ) : null}
@@ -164,26 +179,34 @@ export function pageColumns({
   targetDomain,
   projectId,
   brand,
+  t,
 }: {
   showPlatform: boolean;
   targetDomain: string | null;
   projectId: string;
   brand: string;
+  t: Translate;
 }): GridColumn<TopPageRow>[] {
   return [
     {
       id: "url",
-      header: "Cited page",
+      header: t("Cited page", "被引用页面"),
       width: "minmax(200px, 1.1fr)",
-      help: "A page cited as a source in AI answers where the searched brand or domain appears.",
+      help: t(
+        "A page cited as a source in AI answers where the searched brand or domain appears.",
+        "出现所查询品牌或域名的 AI 回答中引用的来源页面。",
+      ),
       cell: (row) => <PageCell row={row} targetDomain={targetDomain} />,
     },
-    ...(showPlatform ? [platformColumn<TopPageRow>()] : []),
+    ...(showPlatform ? [platformColumn<TopPageRow>(t)] : []),
     {
       id: "keywords",
-      header: "Cited for",
+      header: t("Cited for", "相关提示词"),
       width: "minmax(200px, 1fr)",
-      help: "Example prompts from the fetched sample where this page was cited.",
+      help: t(
+        "Example prompts from the fetched sample where this page was cited.",
+        "抽样数据中获得此页面引用的提示词示例。",
+      ),
       hideBelow: 720,
       cell: (row) => (
         <CitedForCell
@@ -195,21 +218,27 @@ export function pageColumns({
     },
     {
       id: "mentions",
-      header: "Mentions",
+      header: t("Mentions", "提及次数"),
       width: "100px",
       align: "end",
       sortable: true,
-      help: "How many AI answers cite this page, as the provider reports it.",
+      help: t(
+        "How many AI answers cite this page, as the provider reports it.",
+        "数据提供商统计的 AI 回答引用此页面的次数。",
+      ),
       hideBelow: 520,
       cell: (row) => count(row.mentions),
     },
     {
       id: "capturedVolume",
-      header: "AI search volume",
+      header: t("AI search volume", "AI 搜索量"),
       width: "144px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly prompt demand the provider reports for this cited page, across prompts where the searched brand or domain appears.",
+      help: t(
+        "Estimated monthly prompt demand the provider reports for this cited page, across prompts where the searched brand or domain appears.",
+        "在出现所查品牌或域名的提示词中，数据提供商估算与此引用页面相关的月度搜索需求。",
+      ),
       cell: (row) => count(row.capturedVolume),
     },
   ];
@@ -219,17 +248,22 @@ export function queryColumns({
   showPlatform,
   projectId,
   brand,
+  t,
 }: {
   showPlatform: boolean;
   projectId: string;
   brand: string;
+  t: Translate;
 }): GridColumn<TopQueryRow>[] {
   return [
     {
       id: "question",
-      header: "Prompt",
+      header: t("Prompt", "提示词"),
       width: "minmax(220px, 1fr)",
-      help: "A sampled prompt whose AI answer cited the searched brand or domain in its text or sources. The prompt itself may not name the brand.",
+      help: t(
+        "A sampled prompt whose AI answer cited the searched brand or domain in its text or sources. The prompt itself may not name the brand.",
+        "抽样提示词的 AI 回答在正文或来源中引用了所查品牌或域名，提示词本身可能没有出现该名称。",
+      ),
       cell: (row) => (
         <span className="bl-q">
           <Link
@@ -237,26 +271,35 @@ export function queryColumns({
             to="/p/$projectId/prompt-explorer"
             params={{ projectId }}
             search={{ q: row.question, hb: brand || undefined }}
-            title="Ask this prompt in Prompt Explorer"
+            title={t(
+              "Ask this prompt in Prompt Explorer",
+              "在提示词探索中提交此提示词",
+            )}
           >
             {row.question}
           </Link>
           {row.brandsMentioned.length > 0 ? (
             <span className="bl-q-sub">
-              Brands named: {row.brandsMentioned.slice(0, 5).join(", ")}
+              {t(
+                `Brands named: ${row.brandsMentioned.slice(0, 5).join(", ")}`,
+                `提及品牌：${row.brandsMentioned.slice(0, 5).join("、")}`,
+              )}
             </span>
           ) : null}
         </span>
       ),
     },
-    ...(showPlatform ? [platformColumn<TopQueryRow>()] : []),
+    ...(showPlatform ? [platformColumn<TopQueryRow>(t)] : []),
     {
       id: "aiSearchVolume",
-      header: "AI search volume",
+      header: t("AI search volume", "AI 搜索量"),
       width: "144px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly search demand for this prompt's topic. This is prompt demand, not the number of brand mentions.",
+      help: t(
+        "Estimated monthly search demand for this prompt's topic. This is prompt demand, not the number of brand mentions.",
+        "此提示词主题的估算月度搜索需求。品牌提及次数单独统计。",
+      ),
       cell: (row) => count(row.aiSearchVolume),
     },
   ];

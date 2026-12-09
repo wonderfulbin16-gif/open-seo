@@ -100,6 +100,7 @@ function ResultsExport({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const { t } = useLocale();
   const count = controller.filteredRows.length;
   return (
     <ExportMenu
@@ -109,7 +110,7 @@ function ResultsExport({
       onCopy={() =>
         void copyLines(controller.filteredRows.map((row) => row.keyword))
       }
-      copyLabel="Copy keywords"
+      copyLabel={t("Copy keywords", "复制关键词")}
     />
   );
 }

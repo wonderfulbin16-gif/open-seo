@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 import { fmtInt } from "@/client/components/optic";
 
@@ -22,9 +23,10 @@ export function Authority({
 
 /** Spam score, 0–100. Likely spam (the "hide spam" cut-off and above) shows in amber. */
 export function SpamScore({ value }: { value: number | null | undefined }) {
+  const { t } = useLocale();
   if (value == null)
     return (
-      <span className="o-nil" title="Spam score unknown">
+      <span className="o-nil" title={t("Spam score unknown", "未知垃圾评分")}>
         –
       </span>
     );
@@ -32,7 +34,7 @@ export function SpamScore({ value }: { value: number | null | undefined }) {
   return (
     <span
       className={likely ? "bl-spam o-tnum" : "o-tnum"}
-      title={likely ? "Likely spam" : undefined}
+      title={likely ? t("Likely spam", "疑似垃圾链接") : undefined}
     >
       {Math.round(value)}
     </span>

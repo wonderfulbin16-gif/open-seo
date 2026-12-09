@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { CheckIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { DomainFavicon } from "@/client/features/ai-visibility/DomainFavicon";
 import { Btn } from "@/client/components/optic";
@@ -25,6 +26,7 @@ export function WebsiteCompetitorRow({
   onEdit: () => void;
   onRemove: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <tr>
       <td>
@@ -34,7 +36,7 @@ export function WebsiteCompetitorRow({
             <Input
               autoFocus
               aria-label={`Competitor ${index + 1} name`}
-              placeholder="Competitor name"
+              placeholder={t("Competitor name", "竞争对手名称")}
               required
               maxLength={120}
               value={competitor.name}
@@ -70,7 +72,9 @@ export function WebsiteCompetitorRow({
             size="sm"
             className="o-icon-btn"
             aria-label={
-              editing ? "Done editing competitor" : `Edit ${competitor.name}`
+              editing
+                ? t("Done editing competitor", "完成编辑竞争对手")
+                : `Edit ${competitor.name}`
             }
             disabled={
               editing && (!competitor.name.trim() || !competitor.domain.trim())

@@ -62,6 +62,24 @@ export const METRICS: Metric[] = [
   },
 ];
 
+const chineseMetricLabels: Record<MetricKey, { label: string; short: string }> =
+  {
+    clicks: { label: "点击次数", short: "点击" },
+    impressions: { label: "展示次数", short: "展示" },
+    ctr: { label: "点击率", short: "点击率" },
+    position: { label: "平均排名", short: "排名" },
+  };
+
+export function metricLabel(
+  metric: Metric,
+  locale: string,
+  style: "label" | "short" = "label",
+) {
+  return locale === "zh-CN"
+    ? chineseMetricLabels[metric.key][style]
+    : metric[style];
+}
+
 /** Without impressions there is no rate or position to speak of. */
 export function hasValue(key: MetricKey, totals: Totals) {
   return (key !== "ctr" && key !== "position") || totals.impressions > 0;

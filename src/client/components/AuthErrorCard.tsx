@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, type ReactNode } from "react";
 import { ShieldWarningIcon } from "@phosphor-icons/react";
 import {
@@ -55,6 +56,7 @@ export function AuthErrorCard({
 function AuthConfigErrorCard({ message, onRetry }: CardProps) {
   // The hint names the settings of the mode the server actually runs; the
   // alert above already carries the server's exact message.
+  const { t } = useLocale();
   const clientAuthMode = getClientAuthMode();
 
   return (
@@ -63,14 +65,14 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
       title={
         <>
           <ShieldWarningIcon aria-hidden />
-          Authentication setup required
+          {t("Authentication setup required", "需要配置身份验证")}
         </>
       }
       actionsAlign="end"
       actions={
         <>
           <Btn variant="quiet" onClick={onRetry}>
-            Try Again
+            {t("Try Again", "重试")}
           </Btn>
           <a
             href={CLOUDFLARE_SETUP_GUIDE_URL}
@@ -78,7 +80,7 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
             rel="noreferrer"
             className={btnClass("primary")}
           >
-            Open Setup Guide
+            {t("Open Setup Guide", "打开配置指南")}
           </a>
         </>
       }
@@ -112,6 +114,7 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
 
 function UnauthenticatedErrorCard({ message, onRetry }: CardProps) {
   // A sign-in page exists wherever Better Auth accounts do.
+  const { t } = useLocale();
   const hasSignIn = usesBetterAuthClient();
   const signInHref =
     typeof window === "undefined"
@@ -132,18 +135,20 @@ function UnauthenticatedErrorCard({ message, onRetry }: CardProps) {
 
   return (
     <StatusCard
-      title="Authentication required"
+      title={t("Authentication required", "需要身份验证")}
       actionsAlign="end"
       actions={
         <Btn variant="primary" onClick={onRetry}>
-          Try Again
+          {t("Try Again", "重试")}
         </Btn>
       }
     >
       <p>{message}</p>
       <p>
-        This deployment uses external authentication. Refresh your access
-        session, then try again.
+        {t(
+          "This deployment uses external authentication. Refresh your access session, then try again.",
+          "此部署使用外部身份验证。请刷新访问会话后重试。",
+        )}
       </p>
     </StatusCard>
   );

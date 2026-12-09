@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MonthlySearch } from "@/types/keywords";
@@ -39,6 +40,7 @@ export function TrendChart({
   trend: MonthlySearch[];
   label: string;
 }) {
+  const { t } = useLocale();
   const points = useMemo(() => toPoints(trend), [trend]);
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
@@ -89,7 +91,10 @@ export function TrendChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty">
-        No monthly search data for this keyword.
+        {t(
+          "No monthly search data for this keyword.",
+          "此关键词暂无月搜索数据。",
+        )}
       </div>
     );
   }
@@ -164,7 +169,7 @@ export function TrendChart({
                   </span>
                   <span className="o-t-d">
                     {change == null
-                      ? "First month shown"
+                      ? t("First month shown", "显示的首个月份")
                       : change === 0
                         ? `Same as ${previousLabel}`
                         : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))}% vs ${previousLabel}`}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { FunnelSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -101,10 +102,11 @@ export function FilterControls<T>({
   rows: T[];
   filters: TableFilter<T>[];
   values: Values;
-  noun: { one: string; many: string };
+  noun: { one: string; many: string; chinese: string };
   disabled: boolean;
   onApply: (values: Values) => void;
 }) {
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft, so rows don't move under it while you adjust.
   const [draft, setDraft] = useState<Values>(values);
@@ -138,7 +140,7 @@ export function FilterControls<T>({
         render={<button type="button" className="o-btn o-btn-quiet o-sm" />}
       >
         <FunnelSimpleIcon aria-hidden />
-        {count > 0 ? "Edit filters" : "Filter"}
+        {count > 0 ? t("Edit filters", "编辑筛选条件") : t("Filter", "筛选")}
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -146,8 +148,8 @@ export function FilterControls<T>({
         className="o-filter-pop o-dash-filter-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Filter {noun.many}</b>
-          <span>Applies when you close</span>
+          <b>{t(`Filter ${noun.many}`, `筛选${noun.chinese}`)}</b>
+          <span>{t("Applies when you close", "关闭后应用筛选条件")}</span>
         </div>
         <div className="o-filter-body">
           {text.length ? (
@@ -156,13 +158,18 @@ export function FilterControls<T>({
                 {text.map((filter) =>
                   filter.kind === "text" ? (
                     <label key={filter.id}>
-                      <span>{filter.label} contains</span>
+                      <span>
+                        {t(`${filter.label} contains`, `${filter.label}包含`)}
+                      </span>
                       <span className="o-field">
                         <MagnifyingGlassIcon aria-hidden />
                         <input
                           value={draft[filter.id] ?? ""}
                           placeholder={filter.placeholder}
-                          aria-label={`${filter.label} contains`}
+                          aria-label={t(
+                            `${filter.label} contains`,
+                            `${filter.label}包含`,
+                          )}
                           onChange={(event) =>
                             set({ [filter.id]: event.target.value })
                           }
@@ -204,7 +211,10 @@ export function FilterControls<T>({
                   block
                   value={draft[filter.id] ?? ""}
                   onChange={(value) => set({ [filter.id]: value })}
-                  options={[{ value: "", label: "Any" }, ...filter.options]}
+                  options={[
+                    { value: "", label: t("Any", "不限") },
+                    ...filter.options,
+                  ]}
                 />
               </div>
             ) : null,
@@ -217,7 +227,7 @@ export function FilterControls<T>({
             disabled={!filters.some((filter) => isActive(filter, draft))}
             onClick={() => setDraft({})}
           >
-            Clear all
+            {t("Clear all", "全部清除")}
           </button>
           <button
             type="button"
@@ -226,10 +236,16 @@ export function FilterControls<T>({
             onClick={apply}
           >
             {shown === 0
-              ? `No ${noun.many} match`
+              ? t(`No ${noun.many} match`, `没有匹配的${noun.chinese}`)
               : shown === rows.length
-                ? `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`
-                : `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} ${noun.many}`}
+                ? t(
+                    `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`,
+                    `显示全部 ${fmtInt(shown)} 条${noun.chinese}`,
+                  )
+                : t(
+                    `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} ${noun.many}`,
+                    `显示 ${fmtInt(shown)} / ${fmtInt(rows.length)} 条${noun.chinese}`,
+                  )}
           </button>
         </div>
       </PopoverContent>

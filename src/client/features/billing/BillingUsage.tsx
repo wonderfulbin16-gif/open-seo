@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { ChartBarIcon } from "@phosphor-icons/react";
 import type { BillingUsage as BillingUsageData } from "@/server/billing/usage";
@@ -11,6 +12,7 @@ const PROJECT_USAGE_COMPLETE_AT = Date.parse("2026-12-02T00:00:00Z");
 
 /** The billing Usage tab: the last 30 days by day, feature and project. */
 export function BillingUsage() {
+  const { t } = useLocale();
   const usageQuery = useBillingUsage();
 
   if (usageQuery.isPending) return <UsageSkeleton />;
@@ -19,7 +21,7 @@ export function BillingUsage() {
       <div className="o-ws-usage">
         <LoadError
           error={usageQuery.error}
-          fallback="Failed to load usage."
+          fallback={t("Failed to load usage.", "无法加载使用情况。")}
           onRetry={() => void usageQuery.refetch()}
           retrying={usageQuery.isFetching}
         />
@@ -32,7 +34,7 @@ export function BillingUsage() {
         <div className="o-ws-usage-alert">
           <LoadError
             error={usageQuery.error}
-            fallback="Failed to refresh usage."
+            fallback={t("Failed to refresh usage.", "无法刷新使用情况。")}
             onRetry={() => void usageQuery.refetch()}
             retrying={usageQuery.isFetching}
           />
@@ -44,13 +46,21 @@ export function BillingUsage() {
 }
 
 function UsageReport({ usage }: { usage: BillingUsageData }) {
+  const { t } = useLocale();
   const totalUsd = usage.days.reduce((sum, day) => sum + day.usd, 0);
 
   // Every section would be empty, so one empty state stands for all three.
   if (totalUsd === 0) {
     return (
-      <SectionMessage compact icon={ChartBarIcon} title="No usage recorded yet">
-        Paid research shows up here by day, feature and project.
+      <SectionMessage
+        compact
+        icon={ChartBarIcon}
+        title={t("No usage recorded yet", "暂无使用记录")}
+      >
+        {t(
+          "Paid research shows up here by day, feature and project.",
+          "付费研究用量会按日期、功能和项目显示在这里。",
+        )}
       </SectionMessage>
     );
   }
@@ -59,7 +69,9 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
     <div className="o-ws-usage">
       <div className="o-ws-usage-top">
         <div>
-          <p className="o-ws-sum-label">Spent in the last 30 days</p>
+          <p className="o-ws-sum-label">
+            {t("Spent in the last 30 days", "最近 30 天花费")}
+          </p>
           <p className="o-ws-usage-total o-tnum">${totalUsd.toFixed(2)}</p>
         </div>
         <UsageChart days={usage.days} />
@@ -67,13 +79,16 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
 
       {Date.now() < PROJECT_USAGE_COMPLETE_AT ? (
         <Note>
-          Project tracking started Nov 1, so earlier usage shows as Workspace.
+          {t(
+            "Project tracking started Nov 1, so earlier usage shows as Workspace.",
+            "自 11 月 1 日起按项目统计，之前的用量归入「工作区」。",
+          )}
         </Note>
       ) : null}
 
       <div className="o-ws-breakdowns">
-        <Breakdown title="By feature" rows={usage.features} />
-        <Breakdown title="By project" rows={usage.projects} />
+        <Breakdown title={t("By feature", "按功能")} rows={usage.features} />
+        <Breakdown title={t("By project", "按项目")} rows={usage.projects} />
       </div>
     </div>
   );
@@ -81,6 +96,7 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
 
 /** Daily spend as bars; hovering or focusing a bar reads it out. */
 function UsageChart({ days }: { days: BillingUsageData["days"] }) {
+  const { locale, t } = useLocale();
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...days.map((day) => day.usd), 0.01);
   const shown = active === null ? null : days[active];
@@ -92,18 +108,23 @@ function UsageChart({ days }: { days: BillingUsageData["days"] }) {
         {shown ? (
           <>
             <b className="o-tnum">${shown.usd.toFixed(2)}</b>{" "}
-            {formatShortDate(shown.date)}
+            {formatShortDate(shown.date, locale)}
           </>
         ) : (
           <>
-            Peak <b className="o-tnum">${max.toFixed(2)}</b> a day
+            {t("Peak ", "峰值 ")}
+            <b className="o-tnum">${max.toFixed(2)}</b>
+            {t(" a day", " /天")}
           </>
         )}
       </p>
       <div
         className="o-ws-bars"
         role="img"
-        aria-label={`Daily spend over the last ${days.length} days, peaking at $${max.toFixed(2)}`}
+        aria-label={t(
+          `Daily spend over the last ${days.length} days, peaking at $${max.toFixed(2)}`,
+          `最近 ${days.length} 天的每日花费，峰值为 $${max.toFixed(2)}`,
+        )}
         onMouseLeave={() => setActive(null)}
       >
         {days.map((day, index) => (
@@ -123,8 +144,8 @@ function UsageChart({ days }: { days: BillingUsageData["days"] }) {
       </div>
       {first && last ? (
         <div className="o-ws-bars-axis">
-          <span>{formatShortDate(first.date)}</span>
-          <span>{formatShortDate(last.date)}</span>
+          <span>{formatShortDate(first.date, locale)}</span>
+          <span>{formatShortDate(last.date, locale)}</span>
         </div>
       ) : null}
     </div>
@@ -190,9 +211,12 @@ function UsageSkeleton() {
   );
 }
 
-function formatShortDate(timestamp: number) {
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+function formatShortDate(timestamp: number, locale: string) {
+  return new Date(timestamp).toLocaleDateString(
+    locale === "zh-CN" ? locale : "en-US",
+    {
+      month: "short",
+      day: "numeric",
+    },
+  );
 }

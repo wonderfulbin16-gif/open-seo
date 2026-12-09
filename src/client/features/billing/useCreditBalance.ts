@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import { billingAccountQueryOptions } from "@/client/features/billing/billingAccountQuery";
 import {
@@ -8,6 +9,7 @@ import {
 
 /** The signed-in organization's plan and remaining credits in USD. */
 export function useCreditBalance() {
+  const { locale } = useLocale();
   const accountQuery = useQuery(billingAccountQueryOptions());
   const account = accountQuery.data;
 
@@ -58,10 +60,13 @@ export function useCreditBalance() {
     autoReloadPrimesOnEnable: account?.autoReloadPrimesOnEnable ?? false,
     // When monthly credits refill, e.g. "Oct 12".
     refillDate: account?.monthlyRefillsAt
-      ? new Date(account.monthlyRefillsAt).toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-        })
+      ? new Date(account.monthlyRefillsAt).toLocaleDateString(
+          locale === "zh-CN" ? locale : undefined,
+          {
+            month: "short",
+            day: "numeric",
+          },
+        )
       : null,
   };
 }

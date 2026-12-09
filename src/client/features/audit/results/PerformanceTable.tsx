@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { sort as sortBy } from "remeda";
 import { useNavigate } from "@tanstack/react-router";
@@ -78,6 +79,7 @@ export function PerformanceTable({
   lighthouse: AuditLighthouseRow[];
   canonicalHost: string;
 }) {
+  const { t } = useLocale();
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY_PERFORMANCE_FILTERS);
   const [sort, setSort] = useState<GridSort>({
@@ -101,7 +103,7 @@ export function PerformanceTable({
   );
   const set = (patch: Partial<PerformanceFilters>) =>
     setFilters((current) => ({ ...current, ...patch }));
-  const chips = chipsFor(filters, set);
+  const chips = chipsFor(filters, set, t);
   const filtered = chips.length > 0 || filters.query.trim() !== "";
   const canOpen = (row: PerformanceRowData) =>
     Boolean(row.r2Key) && !isLighthouseFailure(row);
@@ -109,7 +111,7 @@ export function PerformanceTable({
   const columns: GridColumn<PerformanceRowData>[] = [
     {
       id: "pagePath",
-      header: "Page",
+      header: t("Page", "页面"),
       width: "minmax(160px, 1fr)",
       sortable: true,
       cell: (row) => (
@@ -120,7 +122,7 @@ export function PerformanceTable({
     },
     {
       id: "strategy",
-      header: "Device",
+      header: t("Device", "设备"),
       width: "104px",
       sortable: true,
       cell: (row) => (
@@ -130,13 +132,15 @@ export function PerformanceTable({
           ) : (
             <MonitorIcon aria-hidden />
           )}
-          {row.strategy === "mobile" ? "Mobile" : "Desktop"}
+          {row.strategy === "mobile"
+            ? t("Mobile", "移动端")
+            : t("Desktop", "桌面端")}
         </span>
       ),
     },
     {
       id: "performanceScore",
-      header: "Performance",
+      header: t("Performance", "性能"),
       width: "112px",
       align: "end",
       sortable: true,
@@ -145,9 +149,15 @@ export function PerformanceTable({
           <span
             className="o-code"
             data-tone="bad"
-            title={row.errorMessage ?? "Lighthouse returned no category scores"}
+            title={
+              row.errorMessage ??
+              t(
+                "Lighthouse returned no category scores",
+                "Lighthouse 未返回分类评分",
+              )
+            }
           >
-            Failed
+            {t("Failed", "失败")}
           </span>
         ) : (
           <Score score={row.performanceScore} />
@@ -155,7 +165,7 @@ export function PerformanceTable({
     },
     {
       id: "accessibilityScore",
-      header: "Accessibility",
+      header: t("Accessibility", "无障碍"),
       width: "112px",
       align: "end",
       sortable: true,
@@ -174,7 +184,10 @@ export function PerformanceTable({
     {
       id: "lcpMs",
       header: "LCP",
-      help: "Largest Contentful Paint: when the main content shows",
+      help: t(
+        "Largest Contentful Paint: when the main content shows",
+        "最大内容绘制：主要内容显示所需的时间",
+      ),
       width: "80px",
       align: "end",
       sortable: true,
@@ -189,7 +202,10 @@ export function PerformanceTable({
     {
       id: "cls",
       header: "CLS",
-      help: "Cumulative Layout Shift: how much the page jumps while loading",
+      help: t(
+        "Cumulative Layout Shift: how much the page jumps while loading",
+        "累积布局偏移：页面加载时布局移动的程度",
+      ),
       width: "72px",
       align: "end",
       sortable: true,
@@ -200,7 +216,10 @@ export function PerformanceTable({
     {
       id: "inpMs",
       header: "INP",
-      help: "Interaction to Next Paint: how fast the page answers a click",
+      help: t(
+        "Interaction to Next Paint: how fast the page answers a click",
+        "互动到下一次绘制：页面响应点击的速度",
+      ),
       width: "80px",
       align: "end",
       sortable: true,
@@ -211,7 +230,10 @@ export function PerformanceTable({
     {
       id: "ttfbMs",
       header: "TTFB",
-      help: "Time to First Byte: how long the server took to start answering",
+      help: t(
+        "Time to First Byte: how long the server took to start answering",
+        "首字节时间：服务器开始响应之前的时间",
+      ),
       width: "84px",
       align: "end",
       sortable: true,
@@ -237,15 +259,18 @@ export function PerformanceTable({
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={filters.query}
-            placeholder="Search pages"
-            aria-label="Search Lighthouse checks by page"
+            placeholder={t("Search pages", "搜索页面")}
+            aria-label={t(
+              "Search Lighthouse checks by page",
+              "按页面搜索 Lighthouse 检查",
+            )}
             onChange={(event) => set({ query: event.target.value })}
           />
           {filters.query ? (
             <button
               type="button"
               className="o-clear"
-              aria-label="Clear search"
+              aria-label={t("Clear search", "清除搜索")}
               onClick={() => set({ query: "" })}
             >
               <XIcon aria-hidden />
@@ -269,7 +294,7 @@ export function PerformanceTable({
       {visible.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title="No checks match"
+          title={t("No checks match", "没有匹配的检查记录")}
           divider
           actions={
             <button
@@ -277,14 +302,14 @@ export function PerformanceTable({
               className="o-btn o-btn-secondary o-sm"
               onClick={() => setFilters(EMPTY_PERFORMANCE_FILTERS)}
             >
-              Clear search and filters
+              {t("Clear search and filters", "清除搜索和筛选")}
             </button>
           }
         />
       ) : (
         <>
           <DataGrid
-            label="Lighthouse checks"
+            label={t("Lighthouse checks", "Lighthouse 检查")}
             columns={columns}
             rows={visible}
             getRowId={(row) => row.id}
@@ -311,7 +336,7 @@ export function PerformanceTable({
                   className="o-btn o-btn-quiet o-sm"
                   onClick={() => open(row)}
                 >
-                  Issues
+                  {t("Issues", "问题")}
                   <CaretRightIcon aria-hidden />
                 </button>
               ) : null
@@ -319,15 +344,15 @@ export function PerformanceTable({
           />
           <footer className="o-res-foot">
             <span>
-              Scores:{" "}
+              {t("Scores:", "评分：")}{" "}
               <span className="o-score-key" data-band="good">
-                90+ good
+                {t("90+ good", "90 分以上表现良好")}
               </span>
               <span className="o-score-key" data-band="fair">
-                50–89 needs work
+                {t("50–89 needs work", "50–89 需改进")}
               </span>
               <span className="o-score-key" data-band="poor">
-                under 50 poor
+                {t("under 50 poor", "低于 50 分，表现较差")}
               </span>
             </span>
           </footer>

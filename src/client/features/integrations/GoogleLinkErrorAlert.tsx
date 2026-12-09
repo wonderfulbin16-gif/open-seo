@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import * as React from "react";
 import { WarningIcon, XIcon } from "@phosphor-icons/react";
 import { Btn } from "@/client/components/optic";
@@ -27,6 +28,7 @@ export function GoogleLinkErrorAlert({
 }: {
   provider: GoogleLinkProvider;
 }) {
+  const { t } = useLocale();
   const [error] = React.useState(() => getGoogleLinkError(provider));
   const [dismissed, setDismissed] = React.useState(false);
 
@@ -50,7 +52,7 @@ export function GoogleLinkErrorAlert({
         variant="quiet"
         size="sm"
         className="o-icon-btn -my-1 flex-none"
-        aria-label="Dismiss"
+        aria-label={t("Dismiss", "关闭")}
         onClick={() => {
           setDismissed(true);
           clearGoogleLinkError();

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
@@ -28,6 +29,7 @@ export function TableFoot({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const { t } = useLocale();
   const pageCount =
     totalCount != null ? Math.max(1, Math.ceil(totalCount / pageSize)) : null;
   const outOfRange = pageCount != null && page > pageCount;
@@ -75,10 +77,10 @@ export function TableFoot({
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows", "行数")}</span>
             <Seg<number>
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page", "每页行数")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={DOMAIN_KEYWORDS_PAGE_SIZES.map((size) => ({
@@ -93,7 +95,7 @@ export function TableFoot({
             <PageLink
               page={current - 1}
               disabled={current <= 1 || loading}
-              label="Previous page"
+              label={t("Previous page", "上一页")}
               onPageChange={goTo}
             >
               <CaretLeftIcon aria-hidden />
@@ -105,7 +107,7 @@ export function TableFoot({
             <PageLink
               page={current + 1}
               disabled={!canNext || loading}
-              label="Next page"
+              label={t("Next page", "下一页")}
               onPageChange={goTo}
             >
               <CaretRightIcon aria-hidden />

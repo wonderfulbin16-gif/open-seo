@@ -269,7 +269,7 @@ function KeywordSearch({
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.trim()) {
-          setError("Enter a keyword.");
+          setError(t("Enter a keyword.", "请输入关键词。"));
           return;
         }
         void navigate({

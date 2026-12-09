@@ -10,10 +10,10 @@ import {
   type AiSourceRow,
 } from "@/shared/ai-visibility";
 
-const OWNER_LABEL: Record<AiSourceRow["ownership"], string> = {
-  own: "Yours",
-  competitor: "Competitor",
-  other: "Third party",
+const OWNER_LABEL: Record<AiSourceRow["ownership"], [string, string]> = {
+  own: ["Yours", "你的网站"],
+  competitor: ["Competitor", "竞争对手"],
+  other: ["Third party", "第三方"],
 };
 
 export function Th({
@@ -99,7 +99,7 @@ export function SourceRow({
                 target="_blank"
                 rel="noreferrer noopener"
                 className="o-btn o-btn-quiet o-sm o-icon-btn av-ext"
-                aria-label={`Open ${name}`}
+                aria-label={t(`Open ${name}`, `打开 ${name}`)}
                 onClick={(event) => event.stopPropagation()}
               >
                 <ArrowSquareOutIcon aria-hidden />
@@ -110,7 +110,7 @@ export function SourceRow({
         {owner ? (
           <span className="o-cell" role="cell">
             <span className="av-owner" data-owner={row.ownership}>
-              {OWNER_LABEL[row.ownership]}
+              {t(...OWNER_LABEL[row.ownership])}
             </span>
           </span>
         ) : null}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   fmtCompact,
@@ -24,7 +25,7 @@ export function BrandLookupFilterPanel({
   rangeData,
   placeholders,
 }: {
-  noun: { one: string; many: string; title: string };
+  noun: { one: string; many: string; title: string; zh: string };
   /** The draft being edited. */
   values: CitationDraft;
   onChange: (patch: Partial<CitationDraft>) => void;
@@ -38,24 +39,28 @@ export function BrandLookupFilterPanel({
   rangeData: (number | null)[];
   placeholders: { include: string; exclude: string };
 }) {
+  const { t } = useLocale();
   const hasAny = Object.values(values).some((value) => value.trim() !== "");
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter {noun.title}</b>
-        <span>Applies when you close</span>
+        <b>{t(`Filter ${noun.title}`, `筛选${noun.zh}`)}</b>
+        <span>{t("Applies when you close", "关闭时应用筛选")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <div className="o-terms">
             <label>
-              <span>Include words</span>
+              <span>{t("Include words", "包含词语")}</span>
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
                   placeholder={placeholders.include}
-                  aria-label="Include words, separated by commas"
+                  aria-label={t(
+                    "Include words, separated by commas",
+                    "包含词语，用英文逗号分隔",
+                  )}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
                   }
@@ -63,13 +68,16 @@ export function BrandLookupFilterPanel({
               </span>
             </label>
             <label>
-              <span>Exclude words</span>
+              <span>{t("Exclude words", "排除词语")}</span>
               <span className="o-field">
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
                   placeholder={placeholders.exclude}
-                  aria-label="Exclude words, separated by commas"
+                  aria-label={t(
+                    "Exclude words, separated by commas",
+                    "排除词语，用英文逗号分隔",
+                  )}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })
                   }
@@ -79,7 +87,7 @@ export function BrandLookupFilterPanel({
           </div>
         </div>
         <RangeFilter
-          title={range.title}
+          title={t(range.title, range.titleZh)}
           stops={range.stops}
           openEnded
           data={rangeData}
@@ -92,26 +100,29 @@ export function BrandLookupFilterPanel({
         {platforms.length > 1 ? (
           <div className="o-fgroup">
             <div className="o-fgroup-h">
-              <b>Platform</b>
+              <b>{t("Platform", "平台")}</b>
               <span className="o-hint">
                 {values.platform
                   ? formatPlatformLabel(
                       values.platform === "google" ? "google" : "chat_gpt",
                     )
-                  : "Any"}
+                  : t("Any", "不限")}
               </span>
             </div>
             <Seg
               block
-              label="Platform"
+              label={t("Platform", "平台")}
               value={values.platform || "all"}
               onChange={(value) =>
                 onChange({ platform: value === "all" ? "" : value })
               }
               options={[
-                { value: "all", label: "All" },
+                { value: "all", label: t("All", "全部") },
                 { value: "chat_gpt", label: "ChatGPT" },
-                { value: "google", label: "Google AI Overview" },
+                {
+                  value: "google",
+                  label: t("Google AI Overview", "Google AI 概览"),
+                },
               ]}
             />
           </div>
@@ -124,7 +135,7 @@ export function BrandLookupFilterPanel({
           disabled={!hasAny}
           onClick={() => onChange(EMPTY_DRAFT)}
         >
-          Clear all
+          {t("Clear all", "清除全部")}
         </button>
         <button
           type="button"
@@ -133,10 +144,16 @@ export function BrandLookupFilterPanel({
           onClick={onApply}
         >
           {shown === 0
-            ? `No ${noun.many} match`
+            ? t(`No ${noun.many} match`, `没有匹配的${noun.zh}`)
             : shown === total
-              ? `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`
-              : `Show ${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`}
+              ? t(
+                  `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`,
+                  `显示全部 ${fmtInt(shown)} 项${noun.zh}`,
+                )
+              : t(
+                  `Show ${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`,
+                  `显示 ${fmtInt(shown)} / ${fmtInt(total)} 项${noun.zh}`,
+                )}
         </button>
       </div>
     </>

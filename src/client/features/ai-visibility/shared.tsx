@@ -265,46 +265,53 @@ export function AiLoadFailed({
 }
 
 /** A small waiting line, for a dialog or a section that loads on its own. */
-export function AiLoading({ label = "Loading" }: { label?: string }) {
+export function AiLoading({ label }: { label?: string }) {
+  const { t } = useLocale();
   return (
     <div className="o-load-line av-loading" role="status">
       <OpticSpinner />
-      <span>{label}</span>
+      <span>{label ?? t("Loading", "正在加载")}</span>
     </div>
   );
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
+const dateTimeOptions = {
   month: "short",
   day: "numeric",
   hour: "numeric",
   minute: "2-digit",
-});
-const dateTimeYear = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-const day = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-});
+} as const;
+const dayOptions = { month: "short", day: "numeric" } as const;
+function dateFormats(language: string) {
+  return {
+    time: new Intl.DateTimeFormat(language, dateTimeOptions),
+    timeWithYear: new Intl.DateTimeFormat(language, {
+      ...dateTimeOptions,
+      year: "numeric",
+    }),
+    day: new Intl.DateTimeFormat(language, dayOptions),
+  };
+}
+const dates = {
+  en: dateFormats("en-US"),
+  "zh-CN": dateFormats("zh-CN"),
+};
 
 /** "Nov 29, 9:22 AM", with the year when it isn't this year. */
-export function aiDate(value: string | null) {
+export function aiDate(value: string | null, locale?: string) {
   if (!value) return "–";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unavailable";
+  if (Number.isNaN(date.getTime()))
+    return locale === "zh-CN" ? "不可用" : "Unavailable";
+  const format = dates[locale === "zh-CN" ? locale : "en"];
   return date.getFullYear() === new Date().getFullYear()
-    ? dateTime.format(date)
-    : dateTimeYear.format(date);
+    ? format.time.format(date)
+    : format.timeWithYear.format(date);
 }
 
 /** "Nov 29" */
-export function aiDay(value: string | number) {
-  return day.format(new Date(value));
+export function aiDay(value: string | number, locale?: string) {
+  return dates[locale === "zh-CN" ? locale : "en"].day.format(new Date(value));
 }
 
 export function aiMoney(value: number) {

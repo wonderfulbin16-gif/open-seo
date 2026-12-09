@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -32,17 +33,31 @@ export const Route = createFileRoute("/verify-email")({
   component: VerifyEmailPage,
 });
 
-function getVerificationErrorMessage(error: string | undefined) {
+type Translate = ReturnType<typeof useLocale>["t"];
+
+function getVerificationErrorMessage(error: string | undefined, t: Translate) {
   switch ((error ?? "").toLowerCase()) {
     case "invalid_token":
-      return "This link is no longer valid. Request a new email to keep going.";
+      return t(
+        "This link is no longer valid. Request a new email to keep going.",
+        "此链接已失效，请重新发送验证邮件。",
+      );
     case "token_expired":
-      return "This link has expired. Request a new email to keep going.";
+      return t(
+        "This link has expired. Request a new email to keep going.",
+        "此链接已过期，请重新发送验证邮件。",
+      );
     case "user_not_found":
-      return "We couldn't find this account anymore. Try creating it again.";
+      return t(
+        "We couldn't find this account anymore. Try creating it again.",
+        "找不到此账号，请尝试重新注册。",
+      );
     default:
       return error
-        ? "We couldn't confirm this email. Request a new email and try again."
+        ? t(
+            "We couldn't confirm this email. Request a new email and try again.",
+            "无法验证此邮箱，请重新发送验证邮件后重试。",
+          )
         : null;
   }
 }
@@ -53,38 +68,49 @@ function getVerifyEmailPageCopy({
   isPending,
   isRedirecting,
   email,
+  t,
 }: {
   isHostedMode: boolean;
   errorMessage: string | null;
   isPending: boolean;
   isRedirecting: boolean;
   email: string | undefined;
+  t: Translate;
 }) {
   if (!isHostedMode) {
     return {
-      title: "Verify email",
-      helperText: "Email confirmation isn't available right now.",
+      title: t("Verify email", "验证邮箱"),
+      helperText: t(
+        "Email confirmation isn't available right now.",
+        "暂时无法验证邮箱。",
+      ),
     };
   }
 
   if (errorMessage) {
     return {
-      title: "We couldn't confirm your email",
+      title: t("We couldn't confirm your email", "无法验证你的邮箱"),
       helperText: undefined,
     };
   }
 
   if (isRedirecting) {
     return {
-      title: "Email confirmed",
-      helperText: "You're all set. Taking you to your account now.",
+      title: t("Email confirmed", "邮箱已验证"),
+      helperText: t(
+        "You're all set. Taking you to your account now.",
+        "设置完成，正在前往你的账号。",
+      ),
     };
   }
 
   if (isPending) {
     return {
-      title: "Verify email",
-      helperText: "Checking your email confirmation.",
+      title: t("Verify email", "验证邮箱"),
+      helperText: t(
+        "Checking your email confirmation.",
+        "正在检查邮箱验证状态。",
+      ),
     };
   }
 
@@ -93,20 +119,27 @@ function getVerifyEmailPageCopy({
   // unverified hosted user would be bounced straight back by the verification
   // gate.
   return {
-    title: "Verify your email",
+    title: t("Verify your email", "验证你的邮箱"),
     helperText: email
-      ? `Click the link we sent to ${email} to verify your email.`
-      : "Check your inbox for the link to verify your email.",
+      ? t(
+          `Click the link we sent to ${email} to verify your email.`,
+          `请点击发送到 ${email} 的链接验证邮箱。`,
+        )
+      : t(
+          "Check your inbox for the link to verify your email.",
+          "请前往收件箱查看邮箱验证链接。",
+        ),
   };
 }
 
 function VerifyEmailPage() {
+  const { t } = useLocale();
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
   const { data: session, isPending } = useSession();
   const bypassEmailVerification = isEmailVerificationBypassed();
-  const errorMessage = getVerificationErrorMessage(search.error);
+  const errorMessage = getVerificationErrorMessage(search.error, t);
   const verificationIssueType = search.error
     ? verificationIssueSchema.parse(search.error)
     : null;
@@ -123,6 +156,7 @@ function VerifyEmailPage() {
     isPending,
     isRedirecting,
     email,
+    t,
   });
 
   useEffect(() => {
@@ -179,10 +213,13 @@ function VerifyEmailPage() {
         return;
       }
       captureClientEvent("auth:verification_resend");
-      toast.success("A new email is on the way.");
+      toast.success(t("A new email is on the way.", "已重新发送邮件。"));
     } catch {
       toast.error(
-        "We couldn't send another email right now. Please try again.",
+        t(
+          "We couldn't send another email right now. Please try again.",
+          "暂时无法重新发送邮件，请重试。",
+        ),
       );
     } finally {
       setIsResending(false);
@@ -201,7 +238,7 @@ function VerifyEmailPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("Back to sign in", "返回登录")}
             </Link>
           </p>
         }
@@ -210,7 +247,7 @@ function VerifyEmailPage() {
           <p className="o-auth-error">{errorMessage}</p>
         ) : isPending || isRedirecting ? (
           <div className="flex justify-center py-4">
-            <Spinner label="Loading" />
+            <Spinner label={t("Loading", "正在加载")} />
           </div>
         ) : email ? (
           <Btn
@@ -219,7 +256,9 @@ function VerifyEmailPage() {
             pending={isResending}
             onClick={() => void handleResend()}
           >
-            {isResending ? "Sending email..." : "Resend email"}
+            {isResending
+              ? t("Sending email...", "正在发送邮件…")
+              : t("Resend email", "重新发送邮件")}
           </Btn>
         ) : null}
       </AuthPageCard>

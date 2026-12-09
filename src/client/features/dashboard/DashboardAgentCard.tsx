@@ -39,7 +39,7 @@ export function DashboardAgentCard({ projectId }: { projectId: string }) {
           }
         >
           <Icon aria-hidden />
-          Add to {name}
+          {t(`Add to ${name}`, `添加到 ${name}`)}
         </a>
       ))}
     </AgentCard>
@@ -69,7 +69,10 @@ export function DashboardAgentPromptCard({
     ({ agent }) =>
       grants.length === 0 || grants.some((grant) => grant.webChat === agent),
   );
-  const prompt = `Use OpenSEO to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`;
+  const prompt = t(
+    `Use OpenSEO to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`,
+    `请用 OpenSEO 审计${domain ?? "我的网站"}，并告诉我接下来最重要的 3 项行动。`,
+  );
 
   return (
     <AgentCard
@@ -77,8 +80,11 @@ export function DashboardAgentPromptCard({
       icons={
         chats.length > 0 ? chats.map(({ Icon }) => Icon) : [TerminalWindowIcon]
       }
-      title={`Ask ${chats.length === 1 ? chats[0].name : "your agent"} about your site`}
-      description={`Try: “${prompt}”`}
+      title={t(
+        `Ask ${chats.length === 1 ? chats[0].name : "your agent"} about your site`,
+        `向 ${chats.length === 1 ? chats[0].name : "AI 助手"}咨询你的网站`,
+      )}
+      description={t(`Try: “${prompt}”`, `试试：“${prompt}”`)}
     >
       {chats.map(({ agent, name, newChatUrl, Icon }) => (
         <a
@@ -92,12 +98,12 @@ export function DashboardAgentPromptCard({
           }
         >
           <Icon aria-hidden />
-          Open in {name}
+          {t(`Open in ${name}`, `在 ${name} 中打开`)}
         </a>
       ))}
       <CopyButton
         value={prompt}
-        successMessage="Prompt copied"
+        successMessage={t("Prompt copied", "已复制提示词")}
         label={t("Copy prompt", "复制提示词")}
         onCopy={() => captureClientEvent("dashboard:agent_prompt_copy")}
       />

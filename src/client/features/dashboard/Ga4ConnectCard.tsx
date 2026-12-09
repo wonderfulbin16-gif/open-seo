@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -17,6 +18,7 @@ export function Ga4ConnectCard({
   projectId: string;
   connected: boolean;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   // Back from Google's consent screen, the person already said yes: open
   // the property picker instead of asking again.
@@ -26,11 +28,16 @@ export function Ga4ConnectCard({
   const dismissMutation = useMutation({
     mutationFn: () => dismissDashboardGa4Card({ data: { projectId } }),
     onSuccess: () => {
-      toast.success("Use another analytics provider?", {
-        description:
-          "Connect its MCP server to your AI agent to work with your analytics data.",
-        duration: 10000,
-      });
+      toast.success(
+        t("Use another analytics provider?", "使用其他分析工具？"),
+        {
+          description: t(
+            "Connect its MCP server to your AI agent to work with your analytics data.",
+            "将分析工具的 MCP 服务器连接到 AI 助手，即可使用其中的分析数据。",
+          ),
+          duration: 10000,
+        },
+      );
       void queryClient.invalidateQueries({
         queryKey: ["dashboardActivation", projectId],
       });
@@ -45,22 +52,32 @@ export function Ga4ConnectCard({
     return (
       <DashPanel
         id="traffic"
-        title="Organic traffic"
+        title={t("Organic traffic", "自然搜索流量")}
         icon={<GoogleAnalyticsLogo className="size-4" />}
       >
         <div className="o-msg o-dash-fill">
           <span className="o-ic">
             <ChartLineIcon aria-hidden />
           </span>
-          <h3>Do you use Google Analytics 4?</h3>
-          <p>Bring your organic traffic and conversions into your dashboard.</p>
+          <h3>
+            {t(
+              "Do you use Google Analytics 4?",
+              "你在使用 Google Analytics 4 吗？",
+            )}
+          </h3>
+          <p>
+            {t(
+              "Bring your organic traffic and conversions into your dashboard.",
+              "在项目概览中查看自然搜索流量和转化数据。",
+            )}
+          </p>
           <div className="o-actions">
             <button
               type="button"
               className="o-btn o-btn-primary o-sm"
               onClick={() => setUsesGa4(true)}
             >
-              Yes, connect GA4
+              {t("Yes, connect GA4", "是，连接 GA4")}
             </button>
             <button
               type="button"
@@ -69,7 +86,7 @@ export function Ga4ConnectCard({
               onClick={dismiss}
             >
               {dismissMutation.isPending ? <Spinner size="xs" /> : null}
-              No
+              {t("No", "否")}
             </button>
           </div>
         </div>

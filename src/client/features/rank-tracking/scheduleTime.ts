@@ -14,6 +14,20 @@ export const WEEKDAYS = [
   "Saturday",
 ];
 
+const chineseWeekdays = [
+  "星期日",
+  "星期一",
+  "星期二",
+  "星期三",
+  "星期四",
+  "星期五",
+  "星期六",
+];
+
+export function weekdayLabel(index: number, locale: string) {
+  return (locale === "zh-CN" ? chineseWeekdays : WEEKDAYS)[index];
+}
+
 /** A weekday and time as the user picks it, in the browser's timezone. */
 export type LocalScheduleTime = {
   weekday: number;
@@ -72,9 +86,10 @@ export function browserTimeZoneLabel(): string {
 export function describeSchedule(
   interval: Exclude<RankTrackingConfig["scheduleInterval"], "manual">,
   time: LocalScheduleTime,
+  locale = "en",
 ): string {
   const date = nextLocalOccurrence(time);
-  const localTime = date.toLocaleTimeString([], {
+  const localTime = date.toLocaleTimeString(locale === "zh-CN" ? locale : [], {
     hour: "numeric",
     minute: "2-digit",
   });
@@ -85,8 +100,17 @@ export function describeSchedule(
   });
   const utcWeekday =
     interval === "weekly" && date.getUTCDay() !== date.getDay()
-      ? `${WEEKDAYS[date.getUTCDay()].slice(0, 3)} `
+      ? `${locale === "zh-CN" ? weekdayLabel(date.getUTCDay(), locale) : WEEKDAYS[date.getUTCDay()].slice(0, 3)} `
       : "";
+  if (locale === "zh-CN") {
+    const when =
+      interval === "daily"
+        ? "每天"
+        : interval === "weekly"
+          ? `每周${weekdayLabel(time.weekday, locale)}`
+          : "每月最后一天";
+    return `${when} ${localTime} 运行（${utcWeekday}${utcTime} UTC）`;
+  }
   const when =
     interval === "daily"
       ? "daily"
@@ -96,12 +120,15 @@ export function describeSchedule(
   return `Runs ${when} at ${localTime} (${utcWeekday}${utcTime} UTC)`;
 }
 
-export function formatNextCheck(nextCheckAt: string): string {
-  return parseDbTimestamp(nextCheckAt).toLocaleString([], {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+export function formatNextCheck(nextCheckAt: string, locale = "en"): string {
+  return parseDbTimestamp(nextCheckAt).toLocaleString(
+    locale === "zh-CN" ? locale : [],
+    {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    },
+  );
 }

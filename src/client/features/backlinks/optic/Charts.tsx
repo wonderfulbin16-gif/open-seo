@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
@@ -122,6 +123,7 @@ export function GrowthChart({
   metric: GrowthMetric;
   label: string;
 }) {
+  const { t } = useLocale();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = trends.slice(-12).map((entry) => ({
@@ -131,7 +133,7 @@ export function GrowthChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("No history for this site yet.", "此网站暂无历史记录。")}
       </div>
     );
   }
@@ -189,7 +191,7 @@ export function GrowthChart({
             </span>
             <span className="o-t-d">
               {change == null
-                ? "First month shown"
+                ? t("First month shown", "显示的首个月份")
                 : change === 0
                   ? `Same as ${monthOf(previous?.date ?? "")}`
                   : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))} vs ${monthOf(previous?.date ?? "")}`}
@@ -215,6 +217,7 @@ export function NewLostChart({
   rows: BacklinksOverviewData["newLostTrends"];
   grain: ChangeGrain;
 }) {
+  const { t } = useLocale();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = rows.slice(-12).map((entry) => ({
@@ -228,7 +231,7 @@ export function NewLostChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("No history for this site yet.", "此网站暂无历史记录。")}
       </div>
     );
   }

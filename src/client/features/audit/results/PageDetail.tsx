@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -6,7 +7,7 @@ import {
   ArrowSquareOutIcon,
 } from "@phosphor-icons/react";
 import { fmtInt, SectionMessage } from "@/client/components/optic";
-import { getIssueDescriptor } from "@/shared/audit-issues";
+import { auditIssueCopy } from "./issueCopy";
 import { getAuditPages } from "@/serverFunctions/audit";
 import {
   describeIssue,
@@ -48,6 +49,7 @@ export function PageDetailSlot({
   currentUrl: string | null;
   onShowIssue: (issueType: string) => void;
 }) {
+  const { t } = useLocale();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   if (tooMany || query.isError) return null;
   if (!pages) return <DetailGhost />;
@@ -58,7 +60,7 @@ export function PageDetailSlot({
     return (
       <SectionMessage
         icon={CheckCircleIcon}
-        title="No issues on this page"
+        title={t("No issues on this page", "此页面没有问题")}
         compact
       >
         {currentUrl
@@ -144,6 +146,7 @@ function PageDetail({
   canonicalHost: string;
   onShowIssue: (issueType: string) => void;
 }) {
+  const { locale, t } = useLocale();
   const facts = usePageFacts(auditRef, page.url).data;
   // The prompt covers every page with the issue: a fix at the source (a
   // template, a layout) fixes them together.
@@ -157,7 +160,7 @@ function PageDetail({
     <article className="o-idetail" aria-labelledby="page-title">
       <header className="o-idetail-head">
         <div className="o-idetail-meta">
-          <span>Page</span>
+          <span>{t("Page", "页面")}</span>
           <span className="o-tnum">
             {fmtInt(page.issues.length)}{" "}
             {page.issues.length === 1 ? "issue" : "issues"}
@@ -173,23 +176,27 @@ function PageDetail({
           rel="noreferrer"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open page
+          {t("Open page", "打开页面")}
         </a>
       </header>
       {facts ? (
         <>
           {facts.title ? <p className="o-page-name">{facts.title}</p> : null}
           <dl className="o-facts">
-            <Fact label="Status">
+            <Fact label={t("Status", "状态")}>
               <HttpCode
                 code={facts.statusCode}
                 failed={facts.fetchClass === "error"}
               />
             </Fact>
-            <Fact label="Words">{fmtInt(facts.wordCount)}</Fact>
-            <Fact label="Response">{fmtMs(facts.responseTimeMs)}</Fact>
-            <Fact label="H1 headings">{fmtInt(facts.h1Count)}</Fact>
-            <Fact label="Images">
+            <Fact label={t("Words", "词语")}>{fmtInt(facts.wordCount)}</Fact>
+            <Fact label={t("Response", "响应")}>
+              {fmtMs(facts.responseTimeMs)}
+            </Fact>
+            <Fact label={t("H1 headings", "H1 标题")}>
+              {fmtInt(facts.h1Count)}
+            </Fact>
+            <Fact label={t("Images", "图片")}>
               {facts.imagesMissingAlt > 0
                 ? `${fmtInt(facts.imagesMissingAlt)} of ${fmtInt(facts.imagesTotal)} without alt`
                 : fmtInt(facts.imagesTotal)}
@@ -197,8 +204,12 @@ function PageDetail({
             <Fact label="Internal links">
               {fmtInt(facts.internalLinkCount)}
             </Fact>
-            <Fact label="Indexable">{facts.isIndexable ? "Yes" : "No"}</Fact>
-            <Fact label="In sitemap">{facts.inSitemap ? "Yes" : "No"}</Fact>
+            <Fact label={t("Indexable", "可收录")}>
+              {facts.isIndexable ? t("Yes", "是") : t("No", "否")}
+            </Fact>
+            <Fact label={t("In sitemap", "在网站地图中")}>
+              {facts.inSitemap ? t("Yes", "是") : t("No", "否")}
+            </Fact>
           </dl>
         </>
       ) : (
@@ -210,13 +221,13 @@ function PageDetail({
       <section className="o-affected" aria-labelledby="page-issues-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="page-issues-title">
-            Issues on this page
+            {t("Issues on this page", "此页面的问题")}
             <span className="o-count o-tnum">{fmtInt(page.issues.length)}</span>
           </h4>
         </div>
         <ul className="o-pissues">
           {page.issues.map((issue) => {
-            const descriptor = getIssueDescriptor(issue.issueType);
+            const descriptor = auditIssueCopy(issue.issueType, locale);
             const group = isCrawlStop(issue.issueType)
               ? undefined
               : groups.find((item) => item.issueType === issue.issueType);
@@ -232,7 +243,10 @@ function PageDetail({
                     <button
                       type="button"
                       className="o-pissue-t"
-                      title="See every page with this issue"
+                      title={t(
+                        "See every page with this issue",
+                        "查看有此问题的所有页面",
+                      )}
                       onClick={() => onShowIssue(issue.issueType)}
                     >
                       {descriptor?.title ?? issue.issueType}
@@ -243,8 +257,14 @@ function PageDetail({
                       variant="quiet"
                       className="o-pissue-copy"
                       build={buildPrompt(group)}
-                      ariaLabel={`Copy prompt: ${group.title}`}
-                      title={`Copy a prompt for your AI coding agent to fix this issue on all ${group.count.toLocaleString("en-US")} affected ${group.count === 1 ? "page" : "pages"}`}
+                      ariaLabel={t(
+                        `Copy prompt: ${group.title}`,
+                        `复制提示词：${descriptor?.title ?? group.title}`,
+                      )}
+                      title={t(
+                        `Copy a prompt for your AI coding agent to fix this issue on all ${group.count.toLocaleString("en-US")} affected ${group.count === 1 ? "page" : "pages"}`,
+                        `复制提示词，让 AI 编程助手修复 ${group.count} 个受影响页面上的此问题`,
+                      )}
                     />
                   ) : null}
                 </div>
@@ -253,7 +273,7 @@ function PageDetail({
                   <details className="o-howto">
                     <summary>
                       <CaretRightIcon aria-hidden />
-                      How to fix
+                      {t("How to fix", "修复方法")}
                     </summary>
                     <p>
                       <Linked text={descriptor.howToFix} />

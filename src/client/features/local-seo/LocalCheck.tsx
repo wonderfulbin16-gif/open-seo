@@ -156,7 +156,10 @@ export function CheckDialog({
           <span>
             {getStandardErrorMessage(
               start.error,
-              "The check couldn't start. Please try again.",
+              t(
+                "The check couldn't start. Please try again.",
+                "无法启动检查。请重试。",
+              ),
             )}
           </span>
         </p>

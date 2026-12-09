@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, ArrowSquareOutIcon, XIcon } from "@phosphor-icons/react";
@@ -83,6 +84,7 @@ function HistoryBody({
   projectId: string;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const [sinceDays, setSinceDays] = useState(730);
   const historyQuery = useQuery({
     queryKey: [
@@ -150,15 +152,18 @@ function HistoryBody({
           })}
           target="_blank"
           rel="noopener noreferrer"
-          title="Search this keyword on Google with the tracked language, country and city"
+          title={t(
+            "Search this keyword on Google with the tracked language, country and city",
+            "在 Google 中使用已跟踪的语言、国家或地区和城市搜索此关键词",
+          )}
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open on Google
+          {t("Open on Google", "在 Google 中打开")}
         </a>
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Close"
+          aria-label={t("Close", "关闭")}
           onClick={onClose}
         >
           <XIcon aria-hidden />
@@ -171,7 +176,7 @@ function HistoryBody({
             <dt>
               {trackedDevices.length > 1
                 ? `${deviceLabel(device)} now`
-                : "Position now"}
+                : t("Position now", "当前排名")}
             </dt>
             <dd>
               <span className="o-v">
@@ -182,7 +187,7 @@ function HistoryBody({
           </div>
         ))}
         <div className="o-metric">
-          <dt>Best in this range</dt>
+          <dt>{t("Best in this range", "此范围内最佳排名")}</dt>
           <dd>
             {best ? (
               <>
@@ -204,7 +209,7 @@ function HistoryBody({
       <section className="rt-history-chart">
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Position over time
+            {t("Position over time", "排名趋势")}
             {trackedDevices.length > 1 ? (
               <span className="rt-key">
                 {trackedDevices.map((device) => (
@@ -218,7 +223,7 @@ function HistoryBody({
           </h3>
           <Seg
             size="sm"
-            label="Time range"
+            label={t("Time range", "时间范围")}
             value={sinceDays}
             onChange={setSinceDays}
             options={RANGES}
@@ -232,13 +237,16 @@ function HistoryBody({
           <div className="o-chart-empty rt-chart-msg rt-pc-msg" role="alert">
             <span>
               <WarningIcon aria-hidden />
-              Couldn't load this keyword's history.{" "}
+              {t(
+                "Couldn't load this keyword's history.",
+                "无法加载此关键词的历史记录。",
+              )}{" "}
               <button
                 type="button"
                 className="rt-link"
                 onClick={() => void historyQuery.refetch()}
               >
-                Try again
+                {t("Try again", "重试")}
               </button>
             </span>
           </div>
@@ -247,9 +255,15 @@ function HistoryBody({
             <span>
               {perDevice === 0
                 ? sinceDays < 730
-                  ? "No checks in this range."
-                  : "Not checked yet. The chart starts after the first check."
-                : "One check so far. The line fills in after the next one."}
+                  ? t("No checks in this range.", "此范围内没有检查记录。")
+                  : t(
+                      "Not checked yet. The chart starts after the first check.",
+                      "尚未检查。完成首次检查后会显示图表。",
+                    )
+                : t(
+                    "One check so far. The line fills in after the next one.",
+                    "目前仅检查一次，下次检查后将显示连线。",
+                  )}
             </span>
           </div>
         ) : (

@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useMemo, useState } from "react";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
 import {
@@ -11,7 +12,6 @@ import {
   Seg,
 } from "@/client/components/optic";
 import { exportRows } from "@/client/lib/exportRows";
-import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
 import {
   filterQueries,
   filterTopPages,
@@ -44,7 +44,7 @@ import {
   type TopPageRow,
   type TopQueryRow,
 } from "./BrandLookupCitationTables";
-import { ModelIcon } from "./marks";
+import { BrandLookupCitationCaption } from "./BrandLookupCitationCaption";
 
 /**
  * Where the brand is cited: the sampled prompts whose answers cite it, and the
@@ -57,6 +57,7 @@ export function BrandLookupCitations({
   result: BrandLookupResult;
   projectId: string;
 }) {
+  const { t } = useLocale();
   const [tab, setTab] = useState<CitationTab>("queries");
   const filters = useBrandLookupFilters(projectId);
   const [pagesSort, setPagesSort] = useState<GridSort>({
@@ -110,7 +111,7 @@ export function BrandLookupCitations({
   const applied = onPages
     ? pagesDraft(filters.pages.values)
     : queriesDraft(filters.queries.values);
-  const active = chips(tab, applied);
+  const active = chips(tab, applied, t);
   const total = onPages ? result.topPages.length : result.topQueries.length;
   const shown = onPages ? pages.length : queries.length;
   const platforms = onPages ? pagePlatforms : queryPlatforms;
@@ -156,11 +157,11 @@ export function BrandLookupCitations({
   return (
     <section
       className="o-panel o-results bl-cites o-thick o-cast"
-      aria-label="Citations"
+      aria-label={t("Citations", "引用")}
     >
       <header className="o-res-head">
         <Seg
-          label="Citations"
+          label={t("Citations", "引用")}
           value={tab}
           onChange={setTab}
           options={[
@@ -168,7 +169,7 @@ export function BrandLookupCitations({
               value: "queries",
               label: (
                 <>
-                  Prompts{" "}
+                  {t("Prompts", "提示词")}{" "}
                   <span className="bl-seg-n">{result.topQueries.length}</span>
                 </>
               ),
@@ -177,7 +178,7 @@ export function BrandLookupCitations({
               value: "pages",
               label: (
                 <>
-                  Cited pages{" "}
+                  {t("Cited pages", "被引用页面")}{" "}
                   <span className="bl-seg-n">{result.topPages.length}</span>
                 </>
               ),
@@ -224,7 +225,10 @@ export function BrandLookupCitations({
         <span className="o-grow" />
         <ExportMenu
           disabled={shown === 0}
-          label={`Export ${fmtInt(shown)} ${active.length > 0 ? "filtered " : ""}${shown === 1 ? noun.one : noun.many}`}
+          label={t(
+            `Export ${fmtInt(shown)} ${active.length > 0 ? "filtered " : ""}${shown === 1 ? noun.one : noun.many}`,
+            `导出 ${fmtInt(shown)} 项${active.length > 0 ? "筛选后的" : ""}${noun.zh}`,
+          )}
           onExport={onExport}
           onCopy={() =>
             void copyLines(
@@ -236,34 +240,19 @@ export function BrandLookupCitations({
                 : { one: "prompt", many: "prompts" },
             )
           }
-          copyLabel={onPages ? "Copy page URLs" : "Copy prompts"}
+          copyLabel={
+            onPages
+              ? t("Copy page URLs", "复制页面网址")
+              : t("Copy prompts", "复制提示词")
+          }
         />
       </header>
-      <p className="bl-caption">
-        <span>
-          {onPages ? (
-            <>
-              {isUrlScoped ? "Cited pages within " : "Pages cited alongside "}
-              <b>{result.resolvedTarget}</b>
-              {isUrlScoped ? "." : " in AI answers."} Example prompts come from
-              the fetched sample.
-            </>
-          ) : (
-            <>
-              A fetched sample of prompts whose AI answer cited{" "}
-              {isUrlScoped ? "a page within " : null}
-              <b>{result.resolvedTarget}</b>
-              {isUrlScoped ? "." : " in its text or sources."}
-            </>
-          )}
-        </span>
-        {onePlatform ? (
-          <span className="bl-caption-platform">
-            <ModelIcon k={onePlatform} />
-            {formatPlatformLabel(onePlatform)}
-          </span>
-        ) : null}
-      </p>
+      <BrandLookupCitationCaption
+        onPages={onPages}
+        isUrlScoped={isUrlScoped}
+        resolvedTarget={result.resolvedTarget}
+        platform={onePlatform}
+      />
       {total === 0 ? (
         <div className="o-msg o-msg-divider">
           <span className="o-ic">
@@ -272,14 +261,25 @@ export function BrandLookupCitations({
           <h3>
             {isUrlScoped
               ? onPages
-                ? `None of this domain's top cited pages fall under ${result.resolvedTarget}`
-                : `No sampled prompts cited a page under ${result.resolvedTarget}`
+                ? t(
+                    `None of this domain's top cited pages fall under ${result.resolvedTarget}`,
+                    `域名最常被引用的页面中，没有属于 ${result.resolvedTarget} 的页面`,
+                  )
+                : t(
+                    `No sampled prompts cited a page under ${result.resolvedTarget}`,
+                    `没有抽样提示词引用 ${result.resolvedTarget} 范围内的页面`,
+                  )
               : onPages
-                ? "No cited pages to show"
-                : "No prompts to show"}
+                ? t("No cited pages to show", "没有可显示的引用页面")
+                : t("No prompts to show", "没有可显示的提示词")}
           </h3>
           {isUrlScoped ? (
-            <p>Broaden the scope to see domain-level {noun.many}.</p>
+            <p>
+              {t(
+                `Broaden the scope to see domain-level ${noun.many}.`,
+                `扩大范围以查看域名级别的${noun.zh}。`,
+              )}
+            </p>
           ) : null}
         </div>
       ) : shown === 0 ? (
@@ -287,15 +287,25 @@ export function BrandLookupCitations({
           <span className="o-ic">
             <MagnifyingGlassMinusIcon aria-hidden />
           </span>
-          <h3>No {noun.many} match these filters</h3>
-          <p>Try fewer words, a wider range, or both platforms.</p>
+          <h3>
+            {t(
+              `No ${noun.many} match these filters`,
+              `没有符合筛选条件的${noun.zh}`,
+            )}
+          </h3>
+          <p>
+            {t(
+              "Try fewer words, a wider range, or both platforms.",
+              "可减少筛选词、扩大范围或选择两个平台。",
+            )}
+          </p>
           <div className="o-actions">
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => apply(EMPTY_DRAFT)}
             >
-              Clear all filters
+              {t("Clear all filters", "清除全部筛选")}
             </button>
           </div>
         </div>
@@ -303,12 +313,13 @@ export function BrandLookupCitations({
         <>
           {onPages ? (
             <DataGrid
-              label="Cited pages"
+              label={t("Cited pages", "被引用页面")}
               columns={pageColumns({
                 showPlatform: pagePlatforms.length > 1,
                 targetDomain,
                 projectId,
                 brand,
+                t,
               })}
               rows={pages}
               getRowId={(row) => `${row.platform}:${row.url}`}
@@ -325,11 +336,12 @@ export function BrandLookupCitations({
             />
           ) : (
             <DataGrid
-              label="Prompts"
+              label={t("Prompts", "提示词")}
               columns={queryColumns({
                 showPlatform: queryPlatforms.length > 1,
                 projectId,
                 brand,
+                t,
               })}
               rows={queries}
               getRowId={(row) => `${row.platform}:${row.question}`}
@@ -348,8 +360,14 @@ export function BrandLookupCitations({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {shown === total
-                ? `${fmtInt(total)} ${total === 1 ? noun.one : noun.many}`
-                : `${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`}
+                ? t(
+                    `${fmtInt(total)} ${total === 1 ? noun.one : noun.many}`,
+                    `${fmtInt(total)} 项${noun.zh}`,
+                  )
+                : t(
+                    `${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`,
+                    `显示 ${fmtInt(shown)} / ${fmtInt(total)} 项${noun.zh}`,
+                  )}
             </span>
           </footer>
         </>

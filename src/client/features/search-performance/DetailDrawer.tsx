@@ -133,7 +133,7 @@ function DetailBody({
         <p>
           {getStandardErrorMessage(
             query.error,
-            "Search Console didn't respond.",
+            t("Search Console didn't respond.", "Search Console 未响应。"),
           )}
         </p>
         <div className="o-actions">

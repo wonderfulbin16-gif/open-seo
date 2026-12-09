@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookmarkSimpleIcon, CopyIcon } from "@phosphor-icons/react";
 import {
@@ -30,6 +31,7 @@ export function KeywordsDock({
   selected: Map<string, KeywordRow>;
   onChange: (next: Map<string, KeywordRow>) => void;
 }) {
+  const { t } = useLocale();
   const queryClient = useQueryClient();
   const saveMutation = useSaveKeywordsMutation({ projectId, queryClient });
   const rows = [...selected.values()];
@@ -46,7 +48,11 @@ export function KeywordsDock({
         type="button"
         className="o-btn o-btn-quiet"
         disabled={!canSave || saveMutation.isPending}
-        title={canSave ? undefined : "Nothing to save for this lookup"}
+        title={
+          canSave
+            ? undefined
+            : t("Nothing to save for this lookup", "此次查询没有可保存的数据")
+        }
         onClick={() =>
           saveSelectedKeywords({
             selectedKeywords: new Set(selected.keys()),
@@ -62,7 +68,7 @@ export function KeywordsDock({
         ) : (
           <BookmarkSimpleIcon aria-hidden />
         )}
-        <span className="o-t">Save</span>
+        <span className="o-t">{t("Save", "保存")}</span>
       </button>
       <ExportMenu
         trigger="dock"
@@ -83,7 +89,7 @@ export function KeywordsDock({
         onClick={() => void copyLines(rows.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy", "复制")}</span>
       </button>
     </SelectionDock>
   );

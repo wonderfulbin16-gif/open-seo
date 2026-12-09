@@ -117,7 +117,10 @@ export function LocalTrackerDetail({
                   "It may have been deleted, or the link is from another project.",
                   "它可能已被删除，或链接来自其他项目。",
                 )
-              : getStandardErrorMessage(query.error, "Something went wrong.")}
+              : getStandardErrorMessage(
+                  query.error,
+                  t("Something went wrong.", "出现问题。"),
+                )}
           </SectionMessage>
         </section>
       </PageFrame>

@@ -107,13 +107,22 @@ export function TrackerSetupReview({
       )}
       <div className="av-review-box space-y-1">
         <p>
-          Each run collects <strong>{review.estimate.observations}</strong>{" "}
-          {review.estimate.observations === 1 ? "answer" : "answers"} for{" "}
+          {t("Each run collects ", "每次运行收集 ")}
+          <strong>{review.estimate.observations}</strong>
+          {t(
+            review.estimate.observations === 1
+              ? " answer for "
+              : " answers for ",
+            " 条回答，费用为 ",
+          )}
           <strong>{aiMoney(review.estimate.costUsd)}</strong>
         </p>
         <p>
-          <strong>{aiMoney(review.estimate.monthlyCostUsd)}</strong> estimated
-          per month if it runs {review.estimate.scheduleInterval}.
+          <strong>{aiMoney(review.estimate.monthlyCostUsd)}</strong>
+          {t(
+            ` estimated per month if it runs ${review.estimate.scheduleInterval}.`,
+            ` 为${{ daily: "按日", weekly: "按周", monthly: "按月" }[review.estimate.scheduleInterval]}运行时的预计月费用。`,
+          )}
         </p>
       </div>
       {!!error && <AiQueryError error={error} />}

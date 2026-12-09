@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { shortDate } from "./positions";
 import type { ComponentType, ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SparkleIcon } from "@phosphor-icons/react";
@@ -23,10 +24,14 @@ export function PositionValue({
   result: RankTrackingDeviceResult;
   depth: number;
 }) {
+  const { t } = useLocale();
   if (!result.checkedAt) {
     return (
-      <span className="rt-pos-note" title="Waiting for the first check">
-        Not checked
+      <span
+        className="rt-pos-note"
+        title={t("Waiting for the first check", "等待首次检查")}
+      >
+        {t("Not checked", "未检查")}
       </span>
     );
   }
@@ -92,6 +97,7 @@ export function ChangeValue({
 }
 
 export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
+  const { t } = useLocale();
   switch (move.kind) {
     case "up":
       return (
@@ -112,19 +118,19 @@ export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
     case "same":
       return (
         <span className="rt-move" data-dir="same" title={title}>
-          –<span className="o-sr">No change</span>
+          –<span className="o-sr">{t("No change", "无变化")}</span>
         </span>
       );
     case "new":
       return (
         <span className="rt-move rt-word" data-dir="up" title={title}>
-          New
+          {t("New", "新增")}
         </span>
       );
     case "lost":
       return (
         <span className="rt-move rt-word" data-dir="down" title={title}>
-          Lost
+          {t("Lost", "已丢失")}
         </span>
       );
     default:
@@ -140,6 +146,7 @@ export function RankingUrl({
   url: string | null;
   domain: string;
 }) {
+  const { t } = useLocale();
   if (!url) return <span className="o-nil">–</span>;
   const href = toFullUrl(url, domain);
   // Until a run resolves them, Google's goto links have no useful path to show.
@@ -150,10 +157,14 @@ export function RankingUrl({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      title={hidden ? "Google hid this page's address" : url}
+      title={
+        hidden
+          ? t("Google hid this page's address", "Google 隐藏了此页面的网址")
+          : url
+      }
       onClick={(event) => event.stopPropagation()}
     >
-      {hidden ? "View page" : toPath(url)}
+      {hidden ? t("View page", "查看页面") : toPath(url)}
     </a>
   );
 }

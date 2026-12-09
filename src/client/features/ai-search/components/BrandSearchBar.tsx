@@ -1,6 +1,6 @@
+import { useLocale } from "@/client/lib/locale";
 import { useId, useState, type FormEvent, type RefObject } from "react";
 import {
-  CheckIcon,
   CaretDownIcon,
   InfoIcon,
   MagnifyingGlassIcon,
@@ -16,13 +16,8 @@ import {
 import { useIsMobile } from "@/client/hooks/use-mobile";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { applyBillingMarkupUsd } from "@/shared/billing";
-import {
-  RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
-  RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
-  type ResearchScope,
-} from "@/shared/researchScope";
+import { type ResearchScope } from "@/shared/researchScope";
+import { BrandScopeMenu } from "./BrandScopeMenu";
 import { BRAND_LOOKUP_MAX_INPUT_LENGTH } from "@/types/schemas/ai-search";
 
 /** The most competitors one Share of Voice comparison takes. */
@@ -89,6 +84,7 @@ export function BrandSearchBar({
   validationError: BrandLookupError | null;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const { t } = useLocale();
   const isMobile = useIsMobile();
   const queryError = validationError?.field === "query";
   const cost =
@@ -98,7 +94,7 @@ export function BrandSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Brand lookup"
+      aria-label={t("Brand lookup", "品牌查询")}
       onSubmit={onSubmit}
     >
       <div
@@ -114,10 +110,13 @@ export function BrandSearchBar({
             maxLength={BRAND_LOOKUP_MAX_INPUT_LENGTH}
             placeholder={
               isMobile
-                ? "A brand or domain"
-                : "Enter a brand name or domain, like ahrefs.com"
+                ? t("A brand or domain", "品牌或域名")
+                : t(
+                    "Enter a brand name or domain, like ahrefs.com",
+                    "输入品牌名称或域名，例如 ahrefs.com",
+                  )
             }
-            aria-label="Brand name or domain"
+            aria-label={t("Brand name or domain", "品牌名称或域名")}
             aria-invalid={queryError || undefined}
             aria-describedby={
               validationError ? "brand-lookup-error" : undefined
@@ -129,7 +128,7 @@ export function BrandSearchBar({
         </label>
         <div className="o-search-tools">
           <span className="o-vsep" aria-hidden />
-          <ScopeMenu
+          <BrandScopeMenu
             value={scope}
             onChange={onScopeChange}
             disabledReason={scopeDisabledReason}
@@ -147,14 +146,20 @@ export function BrandSearchBar({
             className="bl-cost o-tnum"
             title={
               competitors.length > 0
-                ? `Estimated cost: $${LOOKUP_COST_USD.toFixed(2)} for the lookup, plus about $${COMPETITOR_COST_USD.toFixed(2)} to compare competitors.`
-                : `Estimated cost of one lookup. Comparing competitors adds about $${COMPETITOR_COST_USD.toFixed(2)}.`
+                ? t(
+                    `Estimated cost: $${LOOKUP_COST_USD.toFixed(2)} for the lookup, plus about $${COMPETITOR_COST_USD.toFixed(2)} to compare competitors.`,
+                    `预计费用：查询 $${LOOKUP_COST_USD.toFixed(2)}，比较竞争对手约另需 $${COMPETITOR_COST_USD.toFixed(2)}。`,
+                  )
+                : t(
+                    `Estimated cost of one lookup. Comparing competitors adds about $${COMPETITOR_COST_USD.toFixed(2)}.`,
+                    `单次查询的预计费用。比较竞争对手预计另需 $${COMPETITOR_COST_USD.toFixed(2)}。`,
+                  )
             }
           >
-            Est. ${cost.toFixed(2)}
+            {t(`Est. $${cost.toFixed(2)}`, `预计 $${cost.toFixed(2)}`)}
           </span>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("Search", "搜索")}
           </button>
         </div>
       </div>
@@ -166,79 +171,13 @@ export function BrandSearchBar({
       ) : (
         // Phones have no room for the estimate in the bar.
         <p className="o-search-note bl-cost-note o-tnum">
-          Estimated cost ${cost.toFixed(2)}
+          {t(
+            `Estimated cost $${cost.toFixed(2)}`,
+            `预计费用 $${cost.toFixed(2)}`,
+          )}
         </p>
       )}
     </form>
-  );
-}
-
-/**
- * Scope applies to domains only. For a brand name the chip stays in place,
- * greyed, so the bar doesn't reshuffle as you type.
- */
-function ScopeMenu({
-  value,
-  onChange,
-  disabledReason,
-}: {
-  value: ResearchScope;
-  onChange: (scope: ResearchScope) => void;
-  disabledReason: string | undefined;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        disabled={disabledReason != null}
-        render={
-          <button
-            type="button"
-            className="o-btn o-btn-quiet pe-chip bl-scope"
-            aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
-            title={disabledReason}
-          />
-        }
-      >
-        <span>{RESEARCH_SCOPE_LABELS[value]}</span>
-        <CaretDownIcon aria-hidden />
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        sideOffset={10}
-        className="o-pop pe-pop gap-0"
-      >
-        <div className="o-pop-h">
-          <b>Scope</b>
-        </div>
-        <div className="o-radio-list" role="radiogroup" aria-label="Scope">
-          {RESEARCH_SCOPES.map((scope) => (
-            <button
-              key={scope}
-              type="button"
-              role="radio"
-              className="o-radio"
-              aria-checked={scope === value}
-              onClick={() => {
-                onChange(scope);
-                setOpen(false);
-              }}
-            >
-              <span>
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
-                <small>
-                  {RESEARCH_SCOPE_DESCRIPTIONS[scope]}
-                  <span className="bl-scope-eg">
-                    {RESEARCH_SCOPE_EXAMPLES[scope]}
-                  </span>
-                </small>
-              </span>
-              <CheckIcon aria-hidden />
-            </button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
   );
 }
 
@@ -257,7 +196,7 @@ function addCompetitors(current: string[], text: string) {
 }
 
 /**
- * Up to five competitors for Share of Voice. Empty reads "Competitors"; once
+ * Up to five competitors for Share of Voice. Empty reads t("Competitors", "竞争对手"); once
  * some are set, the first shows with a count and a clear button takes the
  * chevron's place.
  */
@@ -276,6 +215,7 @@ function CompetitorsField({
   suggestions: string[];
   invalid: boolean;
 }) {
+  const { t } = useLocale();
   const id = useId();
   const [text, setText] = useState("");
   const set = value.length > 0;
@@ -310,15 +250,20 @@ function CompetitorsField({
               )}
               aria-label={
                 set
-                  ? `Competitors: ${value.join(", ")}`
-                  : "Add competitors to compare"
+                  ? t(
+                      `Competitors: ${value.join(", ")}`,
+                      `竞争对手：${value.join("、")}`,
+                    )
+                  : t("Add competitors to compare", "添加竞争对手进行比较")
               }
               title={set ? value.join(", ") : undefined}
             />
           }
         >
           <UsersIcon aria-hidden />
-          <span className="pe-chip-text">{set ? value[0] : "Competitors"}</span>
+          <span className="pe-chip-text">
+            {set ? value[0] : t("Competitors", "竞争对手")}
+          </span>
           {value.length > 1 ? (
             <span className="bl-chip-more o-tnum">+{value.length - 1}</span>
           ) : null}
@@ -330,9 +275,12 @@ function CompetitorsField({
           className="o-pop pe-pop bl-comp-pop gap-0"
         >
           <div className="o-pop-h">
-            <b>Compare with competitors</b>
+            <b>{t("Compare with competitors", "比较竞争对手")}</b>
             <span className="o-tnum">
-              {value.length} of {MAX_COMPETITORS}
+              {t(
+                `${value.length} of ${MAX_COMPETITORS}`,
+                `已添加 ${value.length} / ${MAX_COMPETITORS} 个`,
+              )}
             </span>
           </div>
           {set ? (
@@ -345,7 +293,7 @@ function CompetitorsField({
                   <button
                     type="button"
                     className="o-x"
-                    aria-label={`Remove ${name}`}
+                    aria-label={t(`Remove ${name}`, `移除 ${name}`)}
                     onClick={() =>
                       onChange(value.filter((item) => item !== name))
                     }
@@ -369,8 +317,14 @@ function CompetitorsField({
                 disabled={full}
                 placeholder={
                   full
-                    ? "That's the most one lookup compares"
-                    : "A brand or domain, then Enter"
+                    ? t(
+                        "That's the most one lookup compares",
+                        "已达到单次查询的竞争对手上限",
+                      )
+                    : t(
+                        "A brand or domain, then Enter",
+                        "输入品牌或域名后按回车",
+                      )
                 }
                 autoComplete="off"
                 spellCheck={false}
@@ -398,12 +352,17 @@ function CompetitorsField({
               />
             </label>
             <p className="pe-pop-hint">
-              Adds about ${COMPETITOR_COST_USD.toFixed(2)} to the lookup.
+              {t(
+                `Adds about $${COMPETITOR_COST_USD.toFixed(2)} to the lookup.`,
+                `查询预计另需 $${COMPETITOR_COST_USD.toFixed(2)}。`,
+              )}
             </p>
           </div>
           {picks.length > 0 && !full ? (
             <div className="o-pop-field">
-              <span className="o-pop-label">Competitors you track</span>
+              <span className="o-pop-label">
+                {t("Competitors you track", "你跟踪的竞争对手")}
+              </span>
               <div className="pe-picks">
                 {picks.map((name) => (
                   <button
@@ -424,7 +383,7 @@ function CompetitorsField({
         <button
           type="button"
           className="o-clear"
-          aria-label="Clear competitors"
+          aria-label={t("Clear competitors", "清空竞争对手")}
           onClick={() => onChange([])}
         >
           <XIcon aria-hidden />

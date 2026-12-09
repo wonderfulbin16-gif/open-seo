@@ -1,3 +1,4 @@
+import { researchScopeCopy } from "@/client/features/domain/components/researchScopeCopy";
 import { useLocale } from "@/client/lib/locale";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -16,7 +17,6 @@ import { projectsQueryOptions } from "@/client/features/projects/projectQueries"
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import {
   defaultScopeForInput,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
 import { Favicon } from "@/client/components/optic";
@@ -27,16 +27,23 @@ const relative = new Intl.RelativeTimeFormat("en", {
   numeric: "auto",
   style: "short",
 });
-function ago(timestamp: number) {
+const chineseRelative = new Intl.RelativeTimeFormat("zh-CN", {
+  numeric: "auto",
+  style: "short",
+});
+
+function ago(timestamp: number, locale: string) {
+  const formatter = locale === "zh-CN" ? chineseRelative : relative;
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
+  if (Math.abs(minutes) < 60) return formatter.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, "hour");
-  return relative.format(Math.round(hours / 24), "day");
+  if (Math.abs(hours) < 24) return formatter.format(hours, "hour");
+  return formatter.format(Math.round(hours / 24), "day");
 }
 
 /** The project's own site and its saved competitors, as one-click lookups. */
 function useSuggestedSites(projectId: string) {
+  const { t } = useLocale();
   const projectsQuery = useQuery(projectsQueryOptions());
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
@@ -46,28 +53,42 @@ function useSuggestedSites(projectId: string) {
     (project) => project.id === projectId,
   )?.domain;
   return [
-    ...(ownDomain ? [{ domain: ownDomain, note: "Your website" }] : []),
+    ...(ownDomain
+      ? [{ domain: ownDomain, note: t("Your website", "你的网站") }]
+      : []),
     ...(contextQuery.data?.competitors ?? [])
       .slice(0, MAX_COMPETITORS)
-      .map((competitor) => ({ domain: competitor.domain, note: "Competitor" })),
+      .map((competitor) => ({
+        domain: competitor.domain,
+        note: t("Competitor", "竞争对手"),
+      })),
   ];
 }
 
 const WHAT_YOU_GET = [
   {
     icon: LinkIcon,
-    title: "Who links to a site",
-    note: "Every linking site and link, with authority and anchor text",
+    title: ["Who links to a site", "网站的外链来源"] as const,
+    note: [
+      "Every linking site and link, with authority and anchor text",
+      "所有来源网站和链接，以及权威度和锚文本",
+    ] as const,
   },
   {
     icon: TrendUpIcon,
-    title: "Links won and lost",
-    note: "A year of growth, month by month",
+    title: ["Links won and lost", "新增与丢失的链接"] as const,
+    note: [
+      "A year of growth, month by month",
+      "过去一年逐月的增长趋势",
+    ] as const,
   },
   {
     icon: SparkleIcon,
-    title: "Pages that earn links",
-    note: "The site's most linked pages, to learn from or reclaim",
+    title: ["Pages that earn links", "获得外链的页面"] as const,
+    note: [
+      "The site's most linked pages, to learn from or reclaim",
+      "被链接最多的页面，有助于分析和找回外链",
+    ] as const,
   },
 ];
 
@@ -85,7 +106,7 @@ export function StartPanels({
   onRemove: (timestamp: number) => void;
   onLookUp: (values: { target: string; scope: ResearchScope }) => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const suggested = useSuggestedSites(projectId);
   const firstVisit = historyLoaded && history.length === 0;
 
@@ -113,12 +134,12 @@ export function StartPanels({
         {firstVisit ? (
           <ul className="o-tiles">
             {WHAT_YOU_GET.map((item) => (
-              <li key={item.title}>
+              <li key={item.title[0]}>
                 <div className="o-tile bl-tile-static">
                   <item.icon aria-hidden />
                   <span className="o-tile-main">
-                    <b>{item.title}</b>
-                    <small>{item.note}</small>
+                    <b>{t(item.title[0], item.title[1])}</b>
+                    <small>{t(item.note[0], item.note[1])}</small>
                   </span>
                 </div>
               </li>
@@ -138,14 +159,19 @@ export function StartPanels({
                   <Favicon domain={item.target.split("/")[0] ?? ""} />
                   <span className="o-tile-main">
                     <b>{item.target}</b>
-                    <small>{RESEARCH_SCOPE_LABELS[item.scope]}</small>
+                    <small>{researchScopeCopy(item.scope, locale).label}</small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.target} from recent lookups`}
+                  aria-label={t(
+                    `Remove ${item.target} from recent lookups`,
+                    `从最近查询中移除 ${item.target}`,
+                  )}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />

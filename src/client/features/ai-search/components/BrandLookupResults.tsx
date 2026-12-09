@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import {
   InfoIcon,
@@ -12,7 +13,7 @@ import {
   trendRange,
 } from "@/client/features/keywords/optic/TrendChart";
 import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
-import { RESEARCH_SCOPE_LABELS } from "@/shared/researchScope";
+import { brandScopeLabel } from "./BrandScopeMenu";
 import type { BrandLookupResult } from "@/types/schemas/ai-search";
 import { BrandLookupCitations } from "./BrandLookupCitationsCard";
 import {
@@ -49,6 +50,7 @@ export function BrandLookupResults({
   /** Focuses the search bar. */
   onSearchAgain: () => void;
 }) {
+  const { t } = useLocale();
   if (!result.hasData) {
     const failed = result.perPlatform.filter((p) => p.status === "error");
     const allFailed =
@@ -60,7 +62,10 @@ export function BrandLookupResults({
           <SectionMessage
             icon={WarningIcon}
             tone="warn"
-            title="AI mention data isn't available right now"
+            title={t(
+              "AI mention data isn't available right now",
+              "暂时无法获取 AI 提及数据",
+            )}
             actions={
               <button
                 type="button"
@@ -73,17 +78,22 @@ export function BrandLookupResults({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Try again
+                {t("Try again", "重试")}
               </button>
             }
           >
-            We couldn&apos;t reach ChatGPT or Google AI Overview data for{" "}
-            {result.resolvedTarget}. Try again in a few minutes.
+            {t(
+              `We couldn't reach ChatGPT or Google AI Overview data for ${result.resolvedTarget}. Try again in a few minutes.`,
+              `暂时无法取得 ${result.resolvedTarget} 的 ChatGPT 或 Google AI 概览数据，请稍后重试。`,
+            )}
           </SectionMessage>
         ) : (
           <SectionMessage
             icon={InfoIcon}
-            title={`No AI mentions found for ${result.resolvedTarget}`}
+            title={t(
+              `No AI mentions found for ${result.resolvedTarget}`,
+              `未找到提及 ${result.resolvedTarget} 的 AI 回答`,
+            )}
             actions={
               <button
                 type="button"
@@ -91,13 +101,19 @@ export function BrandLookupResults({
                 onClick={onSearchAgain}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                Look up another brand
+                {t("Look up another brand", "查询其他品牌")}
               </button>
             }
           >
             {failed.length > 0
-              ? `${failed.map((p) => formatPlatformLabel(p.platform)).join(" and ")} ${failed.length === 1 ? "was" : "were"} unavailable, so some mentions may be missing.`
-              : "Neither ChatGPT nor Google AI Overview cites it in the answers the provider samples."}
+              ? t(
+                  `${failed.map((p) => formatPlatformLabel(p.platform)).join(" and ")} ${failed.length === 1 ? "was" : "were"} unavailable, so some mentions may be missing.`,
+                  `${failed.map((p) => formatPlatformLabel(p.platform)).join("、")} 暂不可用，可能缺少部分提及记录。`,
+                )
+              : t(
+                  "Neither ChatGPT nor Google AI Overview cites it in the answers the provider samples.",
+                  "在数据提供商抽样的回答中，ChatGPT 和 Google AI 概览都未引用此对象。",
+                )}
           </SectionMessage>
         )}
       </section>
@@ -119,6 +135,7 @@ function Overview({
   result: BrandLookupResult;
   onAddCompetitors: () => void;
 }) {
+  const { locale, t } = useLocale();
   const sov = result.shareOfVoice;
   const target = sov?.entries.find((entry) => entry.isTarget) ?? null;
   const rank = target && sov ? sov.entries.indexOf(target) + 1 : null;
@@ -142,28 +159,39 @@ function Overview({
               {result.resolvedTarget}
             </h2>
             <span className="o-tag">
-              {result.detectedTargetType === "domain" ? "Domain" : "Brand name"}
+              {result.detectedTargetType === "domain"
+                ? t("Domain", "域名")
+                : t("Brand name", "品牌名称")}
               {result.scope ? (
                 <>
                   <span className="bl-tag-sep" aria-hidden>
                     ·
                   </span>
-                  {RESEARCH_SCOPE_LABELS[result.scope]}
+                  {brandScopeLabel(result.scope, t)}
                 </>
               ) : null}
             </span>
             {domainLevel ? (
-              <DomainLevelBadge tooltip={DOMAIN_LEVEL_TIP} />
+              <DomainLevelBadge
+                tooltip={t(
+                  DOMAIN_LEVEL_TIP,
+                  "AI 搜索数据按域名统计提及次数。此数字覆盖整个域名，下方引用页面仅显示所选范围。",
+                )}
+              />
             ) : null}
             <span className="o-grow" />
             <span className="pe-when">
-              Updated {ago(new Date(result.fetchedAt).getTime())}
+              {t("Updated", "更新于")}{" "}
+              {ago(new Date(result.fetchedAt).getTime(), locale)}
             </span>
           </div>
           <dl className="o-metrics">
             <Metric
-              label="AI mentions"
-              help="AI answers that mention the brand or cite its website."
+              label={t("AI mentions", "AI 提及次数")}
+              help={t(
+                "AI answers that mention the brand or cite its website.",
+                "提及该品牌或引用其网站的 AI 回答。",
+              )}
               value={result.totalMentions}
               split={result.perPlatform.map((p) => ({
                 platform: p,
@@ -171,8 +199,11 @@ function Overview({
               }))}
             />
             <Metric
-              label="AI search volume"
-              help="Estimated monthly searches for prompts where the brand appears in AI answers."
+              label={t("AI search volume", "AI 搜索量")}
+              help={t(
+                "Estimated monthly searches for prompts where the brand appears in AI answers.",
+                "AI 回答中出现该品牌的提示词，估算每月搜索次数。",
+              )}
               value={result.totalAiSearchVolume}
               split={result.perPlatform.map((p) => ({
                 platform: p,
@@ -181,7 +212,7 @@ function Overview({
             />
             {target && sov ? (
               <div className="o-metric">
-                <dt>Share of voice</dt>
+                <dt>{t("Share of voice", "提及份额")}</dt>
                 <dd>
                   <span
                     className={target.sharePct == null ? "o-v o-nil" : "o-v"}
@@ -193,8 +224,14 @@ function Overview({
                 </dd>
                 <p className="bl-split">
                   {rank === 1
-                    ? `Leads ${sov.entries.length - 1} ${sov.entries.length === 2 ? "competitor" : "competitors"}`
-                    : `${ordinal(rank ?? 0)} of ${sov.entries.length}, behind ${sov.entries[0]?.label}`}
+                    ? t(
+                        `Leads ${sov.entries.length - 1} ${sov.entries.length === 2 ? "competitor" : "competitors"}`,
+                        `领先 ${sov.entries.length - 1} 个竞争对手`,
+                      )
+                    : t(
+                        `${ordinal(rank ?? 0)} of ${sov.entries.length}, behind ${sov.entries[0]?.label}`,
+                        `在 ${sov.entries.length} 个对象中排名第 ${rank ?? 0}，落后于 ${sov.entries[0]?.label}`,
+                      )}
                 </p>
               </div>
             ) : null}
@@ -203,25 +240,35 @@ function Overview({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Search demand by month
+              {t("Search demand by month", "每月搜索需求")}
               {range ? <span className="o-hint">{range}</span> : null}
             </h3>
           </div>
           {trend.length > 0 ? (
             <TrendChart
               trend={trend}
-              label={`Monthly searches for prompts whose answers cite ${result.resolvedTarget}`}
+              label={t(
+                `Monthly searches for prompts whose answers cite ${result.resolvedTarget}`,
+                `回答引用 ${result.resolvedTarget} 的提示词月度搜索量`,
+              )}
             />
           ) : (
-            <div className="o-chart-empty">No monthly data for this lookup</div>
+            <div className="o-chart-empty">
+              {t("No monthly data for this lookup", "此次查询暂无月度数据")}
+            </div>
           )}
           <p className="bl-trend-note">
-            Monthly searches for the sampled prompts whose AI answers cite{" "}
-            {result.resolvedTarget}.
+            {t(
+              `Monthly searches for the sampled prompts whose AI answers cite ${result.resolvedTarget}.`,
+              `抽样提示词的月度搜索量（其 AI 回答引用了 ${result.resolvedTarget}）。`,
+            )}
           </p>
         </div>
       </div>
-      <aside className="bl-ov-side" aria-label="Share of voice">
+      <aside
+        className="bl-ov-side"
+        aria-label={t("Share of voice", "提及份额")}
+      >
         {sov ? (
           <BrandLookupShareOfVoice
             shareOfVoice={sov}
@@ -246,6 +293,7 @@ function Metric({
   value: number | null;
   split: { platform: Platform; value: number | null }[];
 }) {
+  const { t } = useLocale();
   return (
     <div className="o-metric">
       <dt title={help}>{label}</dt>
@@ -260,14 +308,17 @@ function Metric({
             key={platform.platform}
             title={
               platform.platform === "chat_gpt"
-                ? "ChatGPT data covers US English only."
+                ? t(
+                    "ChatGPT data covers US English only.",
+                    "ChatGPT 数据仅覆盖美国英语。",
+                  )
                 : undefined
             }
           >
             <ModelIcon k={platform.platform} />
             {platform.platform === "chat_gpt" ? "ChatGPT" : "Google"}{" "}
             {platform.status === "error" ? (
-              <em className="bl-bad">unavailable</em>
+              <em className="bl-bad">{t("unavailable", "不可用")}</em>
             ) : (
               <b className="o-tnum">{fmtInt(part)}</b>
             )}
@@ -279,22 +330,25 @@ function Metric({
 }
 
 function CompareInvite({ onAdd }: { onAdd: () => void }): ReactNode {
+  const { t } = useLocale();
   return (
     <div className="bl-invite">
       <span className="bl-invite-ic">
         <UsersIcon aria-hidden />
       </span>
-      <h3>Compare with competitors</h3>
+      <h3>{t("Compare with competitors", "比较竞争对手")}</h3>
       <p>
-        Add up to five brands or domains to see your share of AI mentions next
-        to theirs.
+        {t(
+          "Add up to five brands or domains to see your share of AI mentions next to theirs.",
+          "最多添加五个品牌或域名，比较你与竞争对手在 AI 回答中的提及份额。",
+        )}
       </p>
       <button
         type="button"
         className="o-btn o-btn-secondary o-sm"
         onClick={onAdd}
       >
-        Add competitors
+        {t("Add competitors", "添加竞争对手")}
       </button>
     </div>
   );

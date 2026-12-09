@@ -1,8 +1,10 @@
+import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { CheckIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import {
   monthlyCreditsFeature,
+  planDisplayName,
   type PlanOffer,
 } from "@/client/features/billing/plan-offers";
 import { Panel } from "@/client/components/optic";
@@ -26,21 +28,22 @@ export function PlanOfferCard({
   highlighted?: boolean;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   return (
     <Panel
       as="div"
       className={cn("o-plan-card", highlighted && "o-plan-highlighted")}
     >
       <div>
-        <h2 className="o-panel-title">{offer.name}</h2>
+        <h2 className="o-panel-title">{planDisplayName(offer.name, t)}</h2>
         {description ? <p className="o-plan-desc">{description}</p> : null}
         {/* The credits are what sets the plans apart, so they sit with
             the price instead of at the end of the list. */}
         <p className="o-plan-price">
           <b>${priceUsd.toLocaleString()}</b>
-          <span>/{period}</span>
+          <span>{t(`/${period}`, period === "month" ? "/月" : "/年")}</span>
         </p>
-        <p className="o-plan-credits">{monthlyCreditsFeature(offer)}</p>
+        <p className="o-plan-credits">{monthlyCreditsFeature(offer, t)}</p>
       </div>
 
       <ul className="o-plan-features">

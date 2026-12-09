@@ -183,7 +183,10 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
             <ToggleRow
               id={lighthouseId}
               label={t("Lighthouse checks", "Lighthouse 检查")}
-              help="Speed, accessibility and SEO scores for up to 10 pages, one of each page type, on mobile and desktop."
+              help={t(
+                "Speed, accessibility and SEO scores for up to 10 pages, one of each page type, on mobile and desktop.",
+                "最多检查 10 个页面，每种页面类型各取一页，评估移动端和桌面端的速度、无障碍与 SEO 表现。",
+              )}
               checked={field.state.value}
               onChange={(checked) => field.handleChange(checked)}
             />
@@ -253,8 +256,10 @@ function RenderHelp({
   }
   return (
     <>
-      Loads each page in a browser before checking it, for sites that build
-      their pages with JavaScript. Slower.
+      {t(
+        "Loads each page in a browser before checking it, for sites that build their pages with JavaScript. Slower.",
+        "在浏览器中加载每个页面再检查，适用于使用 JavaScript 生成页面的网站，速度较慢。",
+      )}
       {renderJavaScript && isHostedClientAuthMode()
         ? ` ${renderingEstimateText(clampMaxPagesInput(maxPagesInput, maxPagesLimit))}`
         : null}

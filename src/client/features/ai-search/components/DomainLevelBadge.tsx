@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import {
   Tooltip,
   TooltipContent,
@@ -9,13 +10,14 @@ import {
  * page-scoped lookup never reads as if the number belonged to that page.
  */
 export function DomainLevelBadge({ tooltip }: { tooltip: string }) {
+  const { t } = useLocale();
   return (
     <Tooltip>
       <TooltipTrigger
         delay={150}
         render={<button type="button" className="bl-domain-tag" />}
       >
-        Whole domain
+        {t("Whole domain", "整个域名")}
       </TooltipTrigger>
       <TooltipContent className="max-w-72">{tooltip}</TooltipContent>
     </Tooltip>

@@ -1,12 +1,12 @@
 import { useLocale } from "@/client/lib/locale";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ONE_CLICK_INSTALLS } from "@/client/features/ai-mcp/agentInstalls";
 import { getAgentSetupPrompt } from "@/client/features/ai-mcp/agentSetupPrompt";
 import {
   AGENT_SETUP_DESCRIPTION,
+  AGENT_SETUP_DESCRIPTION_ZH,
   AGENT_SETUP_DOCS_URL,
 } from "@/client/features/ai-mcp/AgentSetupPanel";
 import { CreateProjectModal } from "@/client/features/projects/CreateProjectModal";
@@ -16,12 +16,11 @@ import { CaretRightIcon } from "@phosphor-icons/react";
 import { organizationContextQueryOptions } from "@/client/features/team/organizationQueries";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
-import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { hasOrgPermission } from "@/lib/org-permissions";
-import { listMcpConnections } from "@/serverFunctions/mcp-connections";
 import type { DashboardSetupStep } from "@/types/schemas/dashboard";
 import { parseResearchTarget } from "@/shared/researchScope";
 import { CopyButton } from "@/client/components/optic";
+import { DashboardSkillsAction } from "./DashboardSkillsAction";
 
 const projectPrompt = `Use OpenSEO to set up a separate project for each website below. List my existing projects first and reuse matches so you don’t create duplicates. Set the country and language for each site, and ask me about anything missing.
 
@@ -55,8 +54,8 @@ export function DashboardSetupAction({
         )}
         label={t("Competitor website", "竞争对手网站")}
         placeholder="competitor.com"
-        submitLabel="Explore competitor"
-        validate={validateDomain}
+        submitLabel={t("Explore competitor", "查看竞争对手")}
+        validate={(value) => validateDomain(value, t)}
         onSubmit={(value) => {
           onComplete();
           void navigate({
@@ -75,10 +74,12 @@ export function DashboardSetupAction({
           "输入一个能描述产品或服务的关键词，即可查看相关搜索词及其搜索量和难度。",
         )}
         label={t("Seed keyword", "种子关键词")}
-        placeholder="e.g. running shoes"
-        submitLabel="Get keyword ideas"
+        placeholder={t("e.g. running shoes", "例如：跑鞋")}
+        submitLabel={t("Get keyword ideas", "查找关键词灵感")}
         validate={(value) =>
-          value.trim() ? undefined : "Enter a keyword to start from"
+          value.trim()
+            ? undefined
+            : t("Enter a keyword to start from", "请输入一个种子关键词")
         }
         onSubmit={(value) => {
           onComplete();
@@ -100,8 +101,8 @@ export function DashboardSetupAction({
         label={t("Site URL", "网站网址")}
         placeholder="https://example.com"
         defaultValue={domain ? `https://${domain}` : ""}
-        submitLabel="Set up audit"
-        validate={validateDomain}
+        submitLabel={t("Set up audit", "设置审计")}
+        validate={(value) => validateDomain(value, t)}
         onSubmit={(value) => {
           onComplete();
           void navigate({
@@ -115,7 +116,7 @@ export function DashboardSetupAction({
   if (step === "mcp")
     return (
       <div className="o-dash-action">
-        <p>{AGENT_SETUP_DESCRIPTION}</p>
+        <p>{t(AGENT_SETUP_DESCRIPTION, AGENT_SETUP_DESCRIPTION_ZH)}</p>
         <div className="o-dash-action-row">
           <CopyButton
             variant="primary"
@@ -125,7 +126,7 @@ export function DashboardSetupAction({
                 : window.location.origin,
             )}
             label={t("Copy setup prompt", "复制设置提示词")}
-            successMessage="Setup prompt copied"
+            successMessage={t("Setup prompt copied", "已复制设置提示词")}
             onCopy={() =>
               captureClientEvent("onboarding:setup_prompt_copy", {
                 source: "dashboard",
@@ -156,20 +157,31 @@ export function DashboardSetupAction({
       <div className="o-dash-action">
         <p>
           {org.isPending
-            ? "Checking workspace permissions…"
+            ? t("Checking workspace permissions…", "正在检查工作区权限…")
             : org.isError
               ? getStandardErrorMessage(org.error)
-              : "Ask an organization owner or admin to help with this step."}
+              : t(
+                  "Ask an organization owner or admin to help with this step.",
+                  "请组织所有者或管理员协助完成这一步。",
+                )}
         </p>
       </div>
     );
-  if (step === "project")
+  if (step === "project") {
+    const localizedProjectPrompt = t(
+      projectPrompt,
+      `请用 OpenSEO 为下列每个网站单独创建项目。先列出我的现有项目，并复用匹配的项目，以免重复创建。为每个网站设置国家或地区和数据语言，缺失的信息请向我确认。
+
+将以下列表换成我的网站：
+- 项目名称 — 网站 — 国家或地区 — 数据语言`,
+    );
     return (
       <div className="o-dash-action">
         <p>
-          Keep each website’s research, rankings, and connections in its own
-          project. Use the project switcher in the sidebar → New project
-          anytime.
+          {t(
+            "Keep each website’s research, rankings, and connections in its own project. Use the project switcher in the sidebar → New project anytime.",
+            "在各自的项目中管理每个网站的研究、排名和集成。你可以随时用侧栏的项目选择器新建项目。",
+          )}
         </p>
         <div className="o-dash-action-row">
           <button
@@ -183,21 +195,27 @@ export function DashboardSetupAction({
         <Collapsible.Root className="o-dash-disclose o-dash-boxed">
           <Collapsible.Trigger className="o-dash-disclose-t">
             <CaretRightIcon className="o-chev" aria-hidden />
-            Have a list of websites? Let your agent set them up.
+            {t(
+              "Have a list of websites? Let your agent set them up.",
+              "已有网站列表？让 AI 助手批量创建项目。",
+            )}
           </Collapsible.Trigger>
           <Collapsible.Panel className="o-dash-disclose-body">
             <p>
               <Link to="/ai" className="o-dash-inline-link">
                 {t("Connect your agent", "连接 AI 助手")}
               </Link>
-              , then paste this prompt with your list of websites.
+              {t(
+                ", then paste this prompt with your list of websites.",
+                "，然后将网站列表加入下方提示词并粘贴给助手。",
+              )}
             </p>
-            <pre className="o-dash-prompt">{projectPrompt}</pre>
+            <pre className="o-dash-prompt">{localizedProjectPrompt}</pre>
             <div className="o-dash-action-row">
               <CopyButton
-                value={projectPrompt}
+                value={localizedProjectPrompt}
                 label={t("Copy project prompt", "复制项目提示词")}
-                successMessage="Project prompt copied"
+                successMessage={t("Project prompt copied", "已复制项目提示词")}
               />
             </div>
           </Collapsible.Panel>
@@ -207,11 +225,14 @@ export function DashboardSetupAction({
         )}
       </div>
     );
+  }
   return (
     <div className="o-dash-action">
       <p>
-        Bring a teammate into your workspace to share projects, research, and
-        results.
+        {t(
+          "Bring a teammate into your workspace to share projects, research, and results.",
+          "邀请团队成员加入工作区，共享项目、研究和结果。",
+        )}
       </p>
       <div className="o-dash-action-row">
         <button
@@ -239,74 +260,22 @@ export function DashboardSetupAction({
   );
 }
 
-function DashboardSkillsAction({ domain }: { domain: string | null }) {
-  const { t } = useLocale();
-  const connections = useQuery({
-    queryKey: ["mcpConnections"],
-    queryFn: () => listMcpConnections(),
-    enabled: usesBetterAuthClient(),
-  });
-  const grants = connections.data ?? [];
-  const chats = ONE_CLICK_INSTALLS.filter(({ agent }) =>
-    grants.some((grant) => grant.webChat === agent),
-  );
-  const site = domain ? ` for ${domain}` : "";
-  const prompt = `Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://openseo.so/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first${site} and show me how to run it.`;
-
-  return (
-    <div className="o-dash-action o-wide">
-      <p>
-        Skills guide your agent through complete SEO workflows and save results
-        as reports.{" "}
-        {chats.length > 0
-          ? "Open a chat to check your skills setup and pick one to try."
-          : "Paste this prompt into your agent to check your skills setup and pick one to try."}
-      </p>
-      <pre className="o-dash-prompt">{prompt}</pre>
-      <div className="o-dash-action-row">
-        {chats.map(({ agent, name, newChatUrl, Icon }) => (
-          <a
-            key={agent}
-            className={
-              chats.length === 1
-                ? "o-btn o-btn-primary o-sm"
-                : "o-btn o-btn-secondary o-sm"
-            }
-            href={newChatUrl(prompt)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() =>
-              captureClientEvent("dashboard:skills_open_in_agent_click", {
-                agent,
-              })
-            }
-          >
-            <Icon aria-hidden />
-            Open in {name}
-          </a>
-        ))}
-        <CopyButton
-          value={prompt}
-          label={t("Copy prompt", "复制提示词")}
-          successMessage="Prompt copied"
-          variant={chats.length === 0 ? "primary" : "secondary"}
-          onCopy={() => captureClientEvent("dashboard:skills_prompt_copy")}
-        />
-        <Link
-          to="/ai"
-          search={{ tab: "skills" }}
-          className="o-btn o-btn-quiet o-sm"
-        >
-          Browse skills
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function validateDomain(value: string) {
+function validateDomain(
+  value: string,
+  t: (english: string, chinese: string) => string,
+) {
   const parsed = parseResearchTarget(value);
-  return parsed.ok ? undefined : parsed.message;
+  if (parsed.ok) return undefined;
+  switch (parsed.message) {
+    case "Enter a domain or URL":
+      return t(parsed.message, "请输入域名或网址");
+    case "Enter a valid domain like example.com":
+      return t(parsed.message, "请输入有效的域名，例如 example.com");
+    case "URLs with embedded credentials are not supported":
+      return t(parsed.message, "网址中不能包含用户名或密码");
+    default:
+      return parsed.message;
+  }
 }
 
 function parseDomain(value: string) {
@@ -335,7 +304,7 @@ function StepInputForm({
     defaultValues: { value: defaultValue },
     onSubmit: ({ value }) => onSubmit(value.value),
   });
-  const id = `step-${label.toLowerCase().replace(/\W+/g, "-")}`;
+  const id = useId();
   return (
     <form
       className="o-dash-action"

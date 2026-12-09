@@ -1,3 +1,4 @@
+import { useLocale } from "@/client/lib/locale";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon } from "@phosphor-icons/react";
@@ -52,6 +53,7 @@ export function RunningView({
   projectId: string;
   status: StatusData;
 }) {
+  const { t } = useLocale();
   const now = useNow(1000);
   const phase = phaseOf(status);
   const feedQuery = useQuery({
@@ -114,12 +116,12 @@ export function RunningView({
   }
 
   const steps: { id: Phase; label: string }[] = [
-    { id: "discovery", label: "Find pages" },
-    { id: "crawling", label: "Crawl" },
+    { id: "discovery", label: t("Find pages", "查找页面") },
+    { id: "crawling", label: t("Crawl", "抓取") },
     ...(showLighthouse
       ? [{ id: "lighthouse" as const, label: "Lighthouse" }]
       : []),
-    { id: "finalizing", label: "Report" },
+    { id: "finalizing", label: t("Report", "报告") },
   ];
   const order: Phase[] = [
     "start",
@@ -150,7 +152,7 @@ export function RunningView({
           {detail}
         </p>
         <ProgressBar value={progress} label={title} />
-        <ol className="o-steps" aria-label="Steps">
+        <ol className="o-steps" aria-label={t("Steps", "步骤")}>
           {steps.map((step) => {
             const index = order.indexOf(step.id);
             const state = index < at ? "done" : index === at ? "now" : "next";
@@ -172,8 +174,10 @@ export function RunningView({
           })}
         </ol>
         <p className="o-run-leave">
-          You can leave this page. The audit keeps running, and you can come
-          back to it from Site Audit.
+          {t(
+            "You can leave this page. The audit keeps running, and you can come back to it from Site Audit.",
+            "你可以离开此页面，审计会继续运行，之后可从「网站审计」返回。",
+          )}
         </p>
       </section>
 
@@ -183,12 +187,12 @@ export function RunningView({
       >
         <PanelHead
           id="feed-title"
-          title="Latest pages"
+          title={t("Latest pages", "最新页面")}
           count={feed.length > 0 ? fmtInt(status.pagesCrawled) : undefined}
           actions={
             feed[0] ? (
               <span className="o-hint o-tnum">
-                Updated{" "}
+                {t("Updated", "已更新")}{" "}
                 {new Date(feed[0].crawledAt).toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
@@ -201,10 +205,18 @@ export function RunningView({
         {feed.length === 0 ? (
           <div className="o-load-line o-feed-wait" role="status">
             <Spinner />
-            <span>Pages show up here as they are crawled.</span>
+            <span>
+              {t(
+                "Pages show up here as they are crawled.",
+                "页面抓取后会逐步显示在这里。",
+              )}
+            </span>
           </div>
         ) : (
-          <ul className="o-feed" aria-label="Latest pages crawled">
+          <ul
+            className="o-feed"
+            aria-label={t("Latest pages crawled", "最近抓取的页面")}
+          >
             {feed.slice(0, FEED_ROWS).map((entry, index) => (
               <li
                 key={`${entry.url}-${entry.crawledAt}`}

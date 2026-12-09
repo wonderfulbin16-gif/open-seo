@@ -1,3 +1,4 @@
+import { answerResultLabel } from "./marks";
 import { useLocale } from "@/client/lib/locale";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +16,6 @@ import { getAiVisibilityAnswer } from "@/serverFunctions/ai-visibility";
 import { safeHttpUrl } from "@/shared/safe-url";
 import {
   aiBrandLabel,
-  aiNoAnswerLabel,
   type AiAnswer,
   type AiBrandResult,
 } from "@/shared/ai-visibility";
@@ -78,8 +78,11 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
           <p className="o-notice av-notice av-notice-flat" role="status">
             <InfoIcon aria-hidden />
             <span>
-              {aiNoAnswerLabel(observation.engine)}. This collection is left out
-              of visibility rates.
+              {answerResultLabel(observation.engine, "no-answer", t)}
+              {t(
+                ". This collection is left out of visibility rates.",
+                "。此次结果不计入可见率。",
+              )}
             </span>
           </p>
         ) : null}
@@ -242,14 +245,14 @@ function BrandEvidence({
 }) {
   const { t } = useLocale();
   const status = !answered
-    ? "No answer"
+    ? t("No answer", "没有回答")
     : brand.mentioned && brand.cited
-      ? "Mentioned and cited"
+      ? t("Mentioned and cited", "已提及并引用")
       : brand.mentioned
-        ? "Mentioned"
+        ? t("Mentioned", "已提及")
         : brand.cited
-          ? "Cited, not mentioned"
-          : "Not mentioned";
+          ? t("Cited, not mentioned", "已引用，未提及")
+          : t("Not mentioned", "未提及");
   return (
     <li
       className="av-ev-brand"

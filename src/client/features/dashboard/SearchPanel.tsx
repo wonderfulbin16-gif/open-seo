@@ -27,22 +27,22 @@ import {
 } from "./parts";
 import { Legend, TrendLines } from "./TrendLines";
 
-const RANGES: { value: SearchPerformanceDateRange; label: string }[] = [
-  { value: "last_7_days", label: "7 days" },
-  { value: "last_28_days", label: "28 days" },
-  { value: "last_3_months", label: "3 months" },
-];
+const RANGES = [
+  { value: "last_7_days", label: ["7 days", "7 天"] },
+  { value: "last_28_days", label: ["28 days", "28 天"] },
+  { value: "last_3_months", label: ["3 months", "3 个月"] },
+] as const;
 
 const SERIES = [
   {
     key: "clicks",
-    label: "Clicks",
+    label: ["Clicks", "点击次数"] as const,
     color: "var(--o-dash-c1)",
     format: formatCount,
   },
   {
     key: "impressions",
-    label: "Impressions",
+    label: ["Impressions", "展示次数"] as const,
     color: "var(--o-dash-c2)",
     format: formatCount,
   },
@@ -85,7 +85,15 @@ export function SearchPanel({
     );
   }
 
-  const vs = `vs the previous ${RANGES.find((range) => range.value === dateRange)?.label ?? "period"}`;
+  const rangeLabel = RANGES.find((range) => range.value === dateRange)?.label;
+  const vs = t(
+    `vs the previous ${rangeLabel?.[0] ?? "period"}`,
+    `与之前${rangeLabel ? ` ${rangeLabel[1]}` : "一段时间"}相比`,
+  );
+  const series = SERIES.map((item) => ({
+    ...item,
+    label: t(item.label[0], item.label[1]),
+  }));
 
   return (
     <DashPanel
@@ -100,14 +108,17 @@ export function SearchPanel({
             label={t("Date range", "日期范围")}
             value={dateRange}
             onChange={setDateRange}
-            options={RANGES}
+            options={RANGES.map(({ value, label }) => ({
+              value,
+              label: t(label[0], label[1]),
+            }))}
           />
           <PanelLink
             to="/p/$projectId/search-performance"
             params={{ projectId }}
             search={{ range: dateRange }}
           >
-            GSC insights
+            {t("GSC insights", "Search Console 数据")}
           </PanelLink>
         </>
       }
@@ -202,11 +213,11 @@ export function SearchPanel({
               </dl>
               <div className="o-dash-chart-head">
                 <h3 className="o-sub-title">{t("Daily", "每日")}</h3>
-                <Legend series={SERIES} />
+                <Legend series={series} />
               </div>
               {report.totals.impressions > 0 ? (
                 <TrendLines
-                  series={SERIES}
+                  series={series}
                   data={report.trend}
                   label={t(
                     "Daily clicks and impressions from Google Search",

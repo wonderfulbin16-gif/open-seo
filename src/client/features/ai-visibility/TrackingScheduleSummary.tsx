@@ -18,7 +18,7 @@ export function TrackingScheduleSummary({
   onSchedule: () => void;
   onPause: () => void;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   return (
     <section className="space-y-3">
       <h3 className="text-sm font-semibold">{t("Schedule", "检查计划")}</h3>
@@ -28,7 +28,8 @@ export function TrackingScheduleSummary({
             {scheduleLabel(tracker.scheduleInterval)}
             <span className="text-(--o-ink-2)">
               {" "}
-              · Next run {aiDate(tracker.nextCheckAt)}
+              {t("· Next run", "· 下次运行")}{" "}
+              {aiDate(tracker.nextCheckAt, locale)}
             </span>
           </p>
           <div className="flex flex-wrap gap-2">
